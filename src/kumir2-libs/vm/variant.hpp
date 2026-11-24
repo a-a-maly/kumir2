@@ -17,7 +17,7 @@ namespace VM
 
 using Kumir::Char;
 using Kumir::String;
-using Kumir::real;
+using Kumir::Real;
 using namespace Bytecode;
 
 class AnyValue;
@@ -33,7 +33,7 @@ class VM_DLL AnyValue
 	Record *uvalue_;
 	union {
 		int ivalue_;
-		real rvalue_;
+		Real rvalue_;
 		Char cvalue_;
 		bool bvalue_;
 	};
@@ -108,7 +108,7 @@ public:
 		ivalue_ = v;
 	}
 
-	explicit AnyValue(real v): svalue_(0), avalue_(0), uvalue_(0)
+	explicit AnyValue(Real v): svalue_(0), avalue_(0), uvalue_(0)
 	{
 		__init__();
 		type_ = VT_real;
@@ -157,7 +157,7 @@ public:
 		ivalue_ = v;
 	}
 
-	void operator=(real v)
+	void operator=(Real v)
 	{
 		__init__();
 		type_ = VT_real;
@@ -230,10 +230,10 @@ public:
 		}
 	}
 
-	real toReal() const
+	Real toReal() const
 	{
 		if (type_ == VT_bool || type_ == VT_int) {
-			return static_cast<real>(toInt());
+			return static_cast<Real>(toInt());
 		} else {
 			return rvalue_;
 		}
@@ -691,7 +691,7 @@ public:
 		return value().toInt();
 	}
 
-	real toReal() const
+	Real toReal() const
 	{
 		return value().toReal();
 	}

@@ -12,54 +12,54 @@ void KumirVM::do_stdcall(uint16_t alg)
 	switch (alg) {
 	/* алг вещ abs(вещ x) */
 	case 0x0000: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::abs(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::abs(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг вещ arccos(вещ x) */
 	case 0x0001: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::arccos(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::arccos(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ arcctg(вещ x) */
 	case 0x0002: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::arcctg(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::arcctg(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ arcsin(вещ x) */
 	case 0x0003: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::arcsin(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::arcsin(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ arctg(вещ x) */
 	case 0x0004: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::arctg(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::arctg(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ cos(вещ x) */
 	case 0x0005: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::cos(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::cos(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг вещ ctg(вещ x) */
 	case 0x0006: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::ctg(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::ctg(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
@@ -86,8 +86,8 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг вещ exp(вещ x) */
 	case 0x0009: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::exp(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::exp(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
@@ -118,7 +118,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел int(вещ x) */
 	case 0x000d: {
-		real x = valuesStack_.pop().toReal();
+		Real x = valuesStack_.pop().toReal();
 		int y = Kumir::Math::intt(x);
 		valuesStack_.push(Variable(y));
 		break;
@@ -141,33 +141,33 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг вещ lg(вещ x) */
 	case 0x0010: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::lg(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::lg(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ ln(вещ x) */
 	case 0x0011: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::ln(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::ln(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ max(вещ x, вещ y) */
 	case 0x0012: {
-		real  y = valuesStack_.pop().toReal();
-		real  x = valuesStack_.pop().toReal();
-		real  r = Kumir::Math::rmax(x, y);
+		Real  y = valuesStack_.pop().toReal();
+		Real  x = valuesStack_.pop().toReal();
+		Real  r = Kumir::Math::rmax(x, y);
 		valuesStack_.push(Variable(r));
 		break;
 	}
 	/* алг вещ min(вещ x, вещ y) */
 	case 0x0013: {
-		real  y = valuesStack_.pop().toReal();
-		real  x = valuesStack_.pop().toReal();
-		real  r = Kumir::Math::rmin(x, y);
+		Real  y = valuesStack_.pop().toReal();
+		Real  x = valuesStack_.pop().toReal();
+		Real  r = Kumir::Math::rmin(x, y);
 		valuesStack_.push(Variable(r));
 		break;
 	}
@@ -182,52 +182,52 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг вещ rand(вещ x, вещ y) */
 	case 0x0015: {
-		real  y = valuesStack_.pop().toReal();
-		real  x = valuesStack_.pop().toReal();
-		real  r = Kumir::Random::rrand(x, y);
+		Real  y = valuesStack_.pop().toReal();
+		Real  x = valuesStack_.pop().toReal();
+		Real  r = Kumir::Random::rrand(x, y);
 		valuesStack_.push(Variable(r));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ rnd(вещ x) */
 	case 0x0016: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Random::rrnd(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Random::rrnd(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг цел sign(вещ x) */
 	case 0x0017: {
-		real x = valuesStack_.pop().toReal();
+		Real x = valuesStack_.pop().toReal();
 		int y = Kumir::Math::sign(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг вещ sin(вещ x) */
 	case 0x0018: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::sin(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::sin(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг вещ sqrt(вещ x) */
 	case 0x0019: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::sqrt(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::sqrt(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг вещ tg(вещ x) */
 	case 0x001a: {
-		real x = valuesStack_.pop().toReal();
-		real y = Kumir::Math::tg(x);
+		Real x = valuesStack_.pop().toReal();
+		Real y = Kumir::Math::tg(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг вещ МАКСВЕЩ */
 	case 0x001b: {
-		real r = Kumir::Math::maxreal();
+		Real r = Kumir::Math::maxReal();
 		valuesStack_.push(Variable(r));
 		break;
 	}
@@ -239,7 +239,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг лит вещ_в_лит(вещ x) */
 	case 0x001d: {
-		real x = valuesStack_.pop().toReal();
+		Real x = valuesStack_.pop().toReal();
 		const Kumir::String y = Kumir::Converter::realToString(x);
 		valuesStack_.push(Variable(y));
 		break;
@@ -271,7 +271,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 		Variable sf = valuesStack_.pop().toReference();
 		const String x = valuesStack_.pop().toString();
 		bool ok;
-		real y = Kumir::Converter::stringToReal(x, ok);
+		Real y = Kumir::Converter::stringToReal(x, ok);
 		valuesStack_.push(Variable(y));
 		sf.setValue(AnyValue(ok));
 		break;
@@ -327,9 +327,9 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг вещ Вещ(лит строка, вещ по умолчанию) */
 	case 0x0028: {
-		Kumir::real def = valuesStack_.pop().toReal();
+		Kumir::Real def = valuesStack_.pop().toReal();
 		String sv = valuesStack_.pop().toString();
-		Kumir::real v = Kumir::Converter::stringToRealDef(sv, def);
+		Kumir::Real v = Kumir::Converter::stringToRealDef(sv, def);
 		valuesStack_.push(Variable(v));
 		break;
 	}

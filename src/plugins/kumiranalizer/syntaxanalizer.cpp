@@ -4079,7 +4079,7 @@ QVariant SyntaxAnalizer::parseConstant(const std::list<LexemPtr> &constant,
 			) {
 				ct = AST::TypeReal;
 				Kumir::Converter::ParseError local_error = Kumir::Converter::NoError;
-				Kumir::real value = Kumir::Converter::parseReal(val.toStdWString(), Kumir::Char('.'), local_error);
+				Kumir::Real value = Kumir::Converter::parseReal(val.toStdWString(), Kumir::Char('.'), local_error);
 				QString err;
 				if (local_error == Kumir::Converter::WrongReal) {
 					err = _("Wrong real number");

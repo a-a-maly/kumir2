@@ -1071,14 +1071,14 @@ int IO::readInteger(InputStream &is)
 	return result;
 }
 
-real IO::readReal(InputStream &is)
+Real IO::readReal(InputStream &is)
 {
 	String word = readWord(is);
 	if (is.hasError()) {
 		return 0;
 	}
 	Converter::ParseError error = Converter::NoError;
-	real result = Converter::parseReal(word, '.', error);
+	Real result = Converter::parseReal(word, '.', error);
 	if (error == Converter::EmptyWord) {
 		is.setError(Core::fromUtf8("Ошибка ввода вещественного числа: текст закончился"));
 	} else if (error == Converter::BadSymbol) {
@@ -1170,7 +1170,7 @@ void IO::writeInteger(OutputStream &os, int value, int width)
 	os.writeRawString(strval);
 }
 
-void IO::writeReal(OutputStream &os, real value, int width, int decimals)
+void IO::writeReal(OutputStream &os, Real value, int width, int decimals)
 {
 	String strval = Converter::sprintfReal(value, '.', false, width, decimals, 'r');
 	os.writeRawString(strval);
@@ -1272,7 +1272,7 @@ int IO::readInteger(FileType fileNo, bool fromStdIn)
 	return readInteger(stream);
 }
 
-real IO::readReal(FileType fileNo, bool fromStdIn)
+Real IO::readReal(FileType fileNo, bool fromStdIn)
 {
 	InputStream stream = makeInputStream(fileNo, fromStdIn);
 	if (Core::getError().length() > 0) {
@@ -1327,7 +1327,7 @@ void IO::writeInteger(int width, int value, FileType fileNo, bool toStdOut)
 	writeInteger(stream, value, width);
 }
 
-void IO::writeReal(int width, int decimals, real value, FileType fileNo, bool toStdOut)
+void IO::writeReal(int width, int decimals, Real value, FileType fileNo, bool toStdOut)
 {
 	OutputStream stream = makeOutputStream(fileNo, toStdOut);
 	if (Core::getError().length() > 0) {

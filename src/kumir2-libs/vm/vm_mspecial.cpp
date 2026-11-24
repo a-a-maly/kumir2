@@ -58,7 +58,7 @@ void KumirVM::do_specialcall(uint16_t alg)
 					int value = Kumir::IO::readInteger(fileReference, !fileIO);
 					references.at(i).setValue(AnyValue(value));
 				} else if (references.at(i).baseType() == VT_real) {
-					real value = Kumir::IO::readReal(fileReference, !fileIO);
+					Real value = Kumir::IO::readReal(fileReference, !fileIO);
 					references.at(i).setValue(AnyValue(value));
 				} else if (references.at(i).baseType() == VT_bool) {
 					bool value = Kumir::IO::readBool(fileReference, !fileIO);

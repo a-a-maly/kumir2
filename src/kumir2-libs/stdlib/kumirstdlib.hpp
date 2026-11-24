@@ -13,7 +13,7 @@ namespace Kumir
 
 typedef wchar_t Char;
 typedef std::wstring String;
-typedef double real;
+typedef double Real;
 
 inline String &operator+(String &s1, const /*utf8*/ char *s2)
 {
@@ -192,35 +192,35 @@ public:
 	static bool checkDiff(int32_t l, int32_t r);
 	static bool checkProd(int32_t l, int32_t r);
 
-	static bool isCorrectReal(real val) { return isCorrectDouble(val); }
-	static real maxreal();
+	static bool isCorrectReal(Real val) { return isCorrectDouble(val); }
+	static Real maxReal();
 
 	static int imax(int x, int y) { return x > y ? x : y; }
 	static int imin(int x, int y) { return x < y ? x : y; }
 
-	static real rmax(real x, real y) { return x > y ? x : y; }
-	static real rmin(real x, real y) { return x < y ? x : y; }
+	static Real rmax(Real x, Real y) { return x > y ? x : y; }
+	static Real rmin(Real x, Real y) { return x < y ? x : y; }
 
-	static real abs(real x);
+	static Real abs(Real x);
 	static int iabs(int x);
-	static int intt(real x);
+	static int intt(Real x);
 
-	static real arcsin(real x);
-	static real arccos(real x);
-	static real arctg(real x);
-	static real arcctg(real x);
+	static Real arcsin(Real x);
+	static Real arccos(Real x);
+	static Real arctg(Real x);
+	static Real arcctg(Real x);
 
-	static real sin(real x);
-	static real cos(real x);
-	static real tg(real x);
-	static real ctg(real x);
+	static Real sin(Real x);
+	static Real cos(Real x);
+	static Real tg(Real x);
+	static Real ctg(Real x);
 
-	static real exp(real x);
-	static real ln(real x);
-	static real lg(real x);
+	static Real exp(Real x);
+	static Real ln(Real x);
+	static Real lg(Real x);
 
-	static real sqrt(real x);
-	static real pow(real a, real b);
+	static Real sqrt(Real x);
+	static Real pow(Real a, Real b);
 	static int ipow(int a, int b);
 
 	static int div(int a, int b);
@@ -250,8 +250,8 @@ public:
 
 	static int irand(int a, int b);
 	static int irnd(int x);
-	static real rrand(real a, real b);
-	static real rrnd(real x);
+	static Real rrand(Real a, Real b);
+	static Real rrnd(Real x);
 };
 
 
@@ -259,7 +259,7 @@ class KS_DLL Converter
 {
 private:
 	static bool validDecimal(const String &astring);
-	static real fromDecimal(const String &astring);
+	static Real fromDecimal(const String &astring);
 
 public:
 	enum ParseError {
@@ -276,18 +276,18 @@ public:
 	static void finalize() {}
 
 	static int parseInt(String word, unsigned int base, ParseError &error);
-	static real parseReal(String word, Char dot, ParseError &error);
+	static Real parseReal(String word, Char dot, ParseError &error);
 
 	static bool isCorrectIntegerConstant(const String &v);
 
 	static String sprintfInt(int value, unsigned int base, unsigned int width, char al);
 
 	static String sprintfReal(
-		real value, Char dot, bool expform,
+		Real value, Char dot, bool expform,
 		unsigned int width, int decimals, char al
 	);
 
-	static String sprintfReal(real value, unsigned int precision = 16);
+	static String sprintfReal(Real value, unsigned int precision = 16);
 
 	static int stringToInt(const String &str, bool &ok)
 	{
@@ -297,10 +297,10 @@ public:
 		return result;
 	}
 
-	static real stringToReal(const String &str, bool &ok)
+	static Real stringToReal(const String &str, bool &ok)
 	{
 		ParseError error = NoError;
-		real result = parseReal(str, '.', error);
+		Real result = parseReal(str, '.', error);
 		ok = (error == NoError);
 		return result;
 	}
@@ -312,16 +312,16 @@ public:
 		return ok ? val : def;
 	}
 
-	static real stringToRealDef(const String &str, real def)
+	static Real stringToRealDef(const String &str, Real def)
 	{
 		bool ok = false;
-		real val = stringToReal(str, ok);
+		Real val = stringToReal(str, ok);
 		return ok ? val : def;
 	}
 
 	static bool stringToBoolDef(const String &str, bool def);
 
-	static String realToString(real value)
+	static String realToString(Real value)
 	{
 		return sprintfReal(value, '.', false, 0, -1, 'l');
 	}
@@ -621,13 +621,13 @@ public:
 	static String readLine(InputStream &is);
 	static Char readChar(InputStream &is);
 	static int readInteger(InputStream &is);
-	static real readReal(InputStream &is);
+	static Real readReal(InputStream &is);
 	static bool readBool(InputStream &is);
 
 	static void writeString(OutputStream &os, const String &str, int width);
 	static void writeChar(OutputStream &os, const Char &chr, int width);
 	static void writeInteger(OutputStream &os, int value, int width);
-	static void writeReal(OutputStream &os, real value, int width, int decimals);
+	static void writeReal(OutputStream &os, Real value, int width, int decimals);
 	static void writeBool(OutputStream &os, bool value, int width);
 
 	// Actual functions to be in use while input from stream
@@ -640,13 +640,13 @@ public:
 	static String readLine(FileType fileNo = FileType(), bool fromStdIn = true);
 	static Char readChar(FileType fileNo = FileType(), bool fromStdIn = true);
 	static int readInteger(FileType fileNo = FileType(), bool fromStdIn = true);
-	static real readReal(FileType fileNo = FileType(), bool fromStdIn = true);
+	static Real readReal(FileType fileNo = FileType(), bool fromStdIn = true);
 	static bool readBool(FileType fileNo = FileType(), bool fromStdIn = true);
 
 	static void writeString(int width, const String &value, FileType fileNo = FileType(), bool toStdOut = true);
 	static void writeChar(int width, Char value, FileType fileNo = FileType(), bool toStdOut = true);
 	static void writeInteger(int width, int value, FileType fileNo = FileType(), bool toStdOut = true);
-	static void writeReal(int width, int decimals, real value, FileType fileNo = FileType(), bool toStdOut = true);
+	static void writeReal(int width, int decimals, Real value, FileType fileNo = FileType(), bool toStdOut = true);
 	static void writeBool(int width, bool value, FileType fileNo = FileType(), bool toStdOut = true);
 
 }; // end class IO

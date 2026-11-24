@@ -97,7 +97,7 @@ int Random::irnd(int x)
 }
 
 
-real Random::rrand(real a, real b)
+Real Random::rrand(Real a, Real b)
 {
 	if (!(a < b)) {
 		if (!(a <= b)) {
@@ -107,22 +107,22 @@ real Random::rrand(real a, real b)
 		return a;
 	}
 
-	real d = b - a;
+	Real d = b - a;
 	if (!std::isfinite(d)) {
 		Core::abort(Core::fromUtf8("Слишком широкий диапазон чисел"));
 		return 0.0;
 	}
 
-	real rd = get_max() + 1.0;
-	real v = get_sample() + 0.5;
-	real res = v / rd * d;
+	Real rd = get_max() + 1.0;
+	Real v = get_sample() + 0.5;
+	Real res = v / rd * d;
 	if (d < res) {
 		res = d;
 	}
 	return a + res;
 }
 
-real Random::rrnd(real x)
+Real Random::rrnd(Real x)
 {
 	return rrand(0, x);
 }
@@ -196,12 +196,12 @@ bool Math::isCorrectDouble(double x)
 	return exponent != expMask;
 }
 
-real Math::maxreal()
+Real Math::maxReal()
 {
 	return 1.7976931348623157e+308;
 }
 
-real Math::abs(real x)
+Real Math::abs(Real x)
 {
 	return ::fabs(x);
 }
@@ -217,7 +217,7 @@ int Math::iabs(int x)
 	return x >= 0 ? x : -x;
 }
 
-int Math::intt(real x)
+int Math::intt(Real x)
 {
 	double y = ::floor((double) x);
 	if (!(INT32_MIN <= y && y <= INT32_MAX)) {
@@ -227,7 +227,7 @@ int Math::intt(real x)
 	return (int) y;
 }
 
-real Math::arcsin(real x)
+Real Math::arcsin(Real x)
 {
 	if (-1.0 <= x && x <= 1.0) {
 		return ::asin(x);
@@ -237,7 +237,7 @@ real Math::arcsin(real x)
 	}
 }
 
-real Math::arccos(real x)
+Real Math::arccos(Real x)
 {
 	if (-1.0 <= x && x <= 1.0) {
 		return ::acos(x);
@@ -247,9 +247,9 @@ real Math::arccos(real x)
 	}
 }
 
-real Math::arctg(real x)
+Real Math::arctg(Real x)
 {
-	real res = ::atan(x);
+	Real res = ::atan(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -258,9 +258,9 @@ real Math::arctg(real x)
 	}
 }
 
-real Math::arcctg(real x)
+Real Math::arcctg(Real x)
 {
-	real res = ::atan2(1.0, x);
+	Real res = ::atan2(1.0, x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -270,9 +270,9 @@ real Math::arcctg(real x)
 }
 
 
-real Math::sin(real x)
+Real Math::sin(Real x)
 {
-	real res = ::sin(x);
+	Real res = ::sin(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -281,9 +281,9 @@ real Math::sin(real x)
 	}
 }
 
-real Math::cos(real x)
+Real Math::cos(Real x)
 {
-	real res = ::cos(x);
+	Real res = ::cos(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -292,9 +292,9 @@ real Math::cos(real x)
 	}
 }
 
-real Math::tg(real x)
+Real Math::tg(Real x)
 {
-	real res = ::tan(x);
+	Real res = ::tan(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -303,9 +303,9 @@ real Math::tg(real x)
 	}
 }
 
-real Math::ctg(real x)
+Real Math::ctg(Real x)
 {
-	real res = ::cos(x) / ::sin(x);
+	Real res = ::cos(x) / ::sin(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -314,9 +314,9 @@ real Math::ctg(real x)
 	}
 }
 
-real Math::exp(real x)
+Real Math::exp(Real x)
 {
-	real res = ::exp(x);
+	Real res = ::exp(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -325,13 +325,13 @@ real Math::exp(real x)
 	}
 }
 
-real Math::ln(real x)
+Real Math::ln(Real x)
 {
 	if (!(x > 0.0)) {
 		Core::abort(Core::fromUtf8("Логарифм от не положительного числа"));
 		return 0.0;
 	}
-	real res = ::log(x);
+	Real res = ::log(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -340,13 +340,13 @@ real Math::ln(real x)
 	}
 }
 
-real Math::lg(real x)
+Real Math::lg(Real x)
 {
 	if (!(x > 0.0)) {
 		Core::abort(Core::fromUtf8("Логарифм от не положительного числа"));
 		return 0.0;
 	}
-	real res = ::log10(x);
+	Real res = ::log10(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -355,14 +355,14 @@ real Math::lg(real x)
 	}
 }
 
-real Math::sqrt(real x)
+Real Math::sqrt(Real x)
 {
 	if (!(x > 0.0)) {
 		if (x != 0.0)
 			Core::abort(L"Нельзя извлечь квадратный корень из отрицательного числа");
 		return 0.0;
 	}
-	real res = ::sqrt(x);
+	Real res = ::sqrt(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
@@ -371,9 +371,9 @@ real Math::sqrt(real x)
 	}
 }
 
-real Math::pow(real a, real b)
+Real Math::pow(Real a, Real b)
 {
-	real res = ::pow(a, b);
+	Real res = ::pow(a, b);
 	if (!Math::isCorrectReal(res)) {
 		Core::abort(L"Ошибка возведения в степень");
 		return 0.0;
@@ -491,12 +491,12 @@ bool Converter::validDecimal(const String &astring)
 	return true;
 }
 
-real Converter::fromDecimal(const String &astring)
+Real Converter::fromDecimal(const String &astring)
 {
-	real result = 0;
-	real power = 1;
+	Real result = 0;
+	Real power = 1;
 	size_t index;
-	real digit;
+	Real digit;
 	static const String digits = Core::fromAscii("0123456789");
 	for (int i = astring.length() - 1; i >= 0; i--) {
 		if (i == 0 && astring[i] == '-') {
@@ -510,7 +510,7 @@ real Converter::fromDecimal(const String &astring)
 		if (index == String::npos) {
 			return 0.0;
 		}
-		digit = static_cast<real>(index);
+		digit = static_cast<Real>(index);
 		result += power * digit;
 		power *= 10;
 	}
@@ -598,7 +598,7 @@ bool Converter::isCorrectIntegerConstant(const String &v)
 	return e == NoError;
 }
 
-real Converter::parseReal(String word, Char dot, ParseError &error)
+Real Converter::parseReal(String word, Char dot, ParseError &error)
 {
 	error = NoError;
 	if (word.length() == 0) {
@@ -613,9 +613,9 @@ real Converter::parseReal(String word, Char dot, ParseError &error)
 	} else if (word.at(pos) == Char('+')) {
 		pos += 1;
 	}
-	real mantissa = 0.0;
-	real exponenta = 0.0;
-	real fraction = 0.0;
+	Real mantissa = 0.0;
+	Real exponenta = 0.0;
+	Real fraction = 0.0;
 	String sIntegral, sFractional, sExponenta;
 	sIntegral.reserve(30);
 	sFractional.reserve(30);
@@ -709,7 +709,7 @@ real Converter::parseReal(String word, Char dot, ParseError &error)
 	}
 	mantissa += fraction;
 	exponenta = fromDecimal(sExponenta);
-	real result = mantissa * ::pow(10, exponenta);
+	Real result = mantissa * ::pow(10, exponenta);
 	if (negative && result != 0) {
 		result *= -1;
 	}
@@ -768,7 +768,7 @@ String Converter::sprintfInt(int value, unsigned int base, unsigned int width, c
 	return result;
 }
 
-String Converter::sprintfReal(real value, unsigned int prec)
+String Converter::sprintfReal(Real value, unsigned int prec)
 {
     char buf[32];
     snprintf(buf, sizeof(buf), "%.*g", prec, value);
@@ -776,7 +776,7 @@ String Converter::sprintfReal(real value, unsigned int prec)
 }
 
 String Converter::sprintfReal(
-	real value, Char dot, bool expform,
+	Real value, Char dot, bool expform,
 	unsigned int width, int decimals, char al
 )
 {
