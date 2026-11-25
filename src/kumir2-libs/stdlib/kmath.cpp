@@ -63,7 +63,7 @@ unsigned int Random::get_sample()
 }
 
 
-int Random::irand(int a, int b)
+Int Random::irand(Int a, Int b)
 {
 	if (a >= b) {
 		if (a > b) {
@@ -91,7 +91,7 @@ int Random::irand(int a, int b)
 	}
 }
 
-int Random::irnd(int x)
+Int Random::irnd(Int x)
 {
 	return irand(1, x);
 }
@@ -128,7 +128,7 @@ Real Random::rrnd(Real x)
 }
 
 
-int System::time()
+Int System::time()
 {
 	int hours = 0, mins = 0, secs = 0, msecs = 0;
 
@@ -161,25 +161,45 @@ int System::time()
 // CLang completely removes the standard check technique due to optimization.
 // Use another method: cast to 64 bit
 
-bool Math::checkSumm(int32_t l, int32_t r)
+bool Math::checkSumm(int64_t x, int64_t y)
 {
-	int64_t res = (int64_t) l + (int64_t) r;
-	bool result = (INT32_MIN <= res && res <= INT32_MAX);
-	return result;
+	if (x >= 0) {
+		return y <= INT64_MAX - x;
+	} else {
+		return y >= INT64_MIN - x;
+	}
 }
 
-bool Math::checkDiff(int32_t l, int32_t r)
+bool Math::checkDiff(int64_t x, int64_t y)
 {
-	int64_t res = (int64_t) l - (int64_t) r;
-	bool result = (INT32_MIN <= res && res <= INT32_MAX);
-	return result;
+	if (y >= 0) {
+		return x >= INT64_MIN + y;
+	} else {
+		return x <= INT64_MAX + y;
+	}
 }
 
-bool Math::checkProd(int32_t l, int32_t r)
+bool Math::checkProd(int64_t x, int64_t y)
 {
-	int64_t res = (int64_t) l * (int64_t) r;
-	bool result = (INT32_MIN <= res && res <= INT32_MAX);
-	return result;
+	if ((x & 1) == x) // x == 0 or x == 1
+		return true;
+	if (x == -1)
+		return y != INT64_MIN;
+
+	if (x > 0) {
+		return (INT64_MIN / x <= y) && (y <= INT64_MAX / x);
+	} else {
+		return (INT64_MAX / x <= y) && (y <= INT64_MIN / x);
+	} 
+}
+
+bool Math::checkDiv(int64_t x, int64_t y)
+{
+	if (y == 0)
+		return false;
+	if (y == -1 && x == INT64_MIN)
+		return false;
+	return true;
 }
 
 bool Math::isCorrectDouble(double x)
@@ -198,7 +218,7 @@ bool Math::isCorrectDouble(double x)
 
 Real Math::maxReal()
 {
-	return 1.7976931348623157e+308;
+	return DBL_MAX; // 1.7976931348623157e+308
 }
 
 Real Math::abs(Real x)
@@ -206,7 +226,7 @@ Real Math::abs(Real x)
 	return ::fabs(x);
 }
 
-int Math::iabs(int x)
+Int Math::iabs(Int x)
 {
 	unsigned int y = (unsigned int) x;
 	if (y == 0x80000000U) {
@@ -217,14 +237,14 @@ int Math::iabs(int x)
 	return x >= 0 ? x : -x;
 }
 
-int Math::intt(Real x)
+Int Math::intt(Real x)
 {
-	double y = ::floor((double) x);
-	if (!(INT32_MIN <= y && y <= INT32_MAX)) {
+	Real y = ::floor(x);
+	if (!(INT64_MIN <= y && y <= INT64_MAX)) {
 		Core::abort(L"Целочисленное переполнение");
 		return 0;
 	}
-	return (int) y;
+	return (Int) y;
 }
 
 Real Math::arcsin(Real x)
@@ -381,63 +401,82 @@ Real Math::pow(Real a, Real b)
 	return res;
 }
 
-int Math::ipow(int a, int b)
+Int Math::ipow(Int a, Int b)
 {
 	static const String e_unwhole = L"Результат - не целое число";
 	static const String e_ovfl = L"Целочисленное переполнение";
 	static const String e_divz = L"Деление на ноль";
 
-	if (b <= 1) {
-		if (b == 1) {
-			return a;
-		}
-		if (b == 0) {
-			return 1;
-		}
-		if (a != 1 && a != -1) {
-			Core::abort(a == 0 ? e_divz : e_unwhole);
-			return 0;
-		}
+	if (b == 0) {
+		return 1;
 	}
 
-	if (a == 0 || a == 1) {
+	if (b == 1) {
 		return a;
 	}
 
+	if (a == 1) {
+		return 1;
+	}
+
 	if (a == -1) {
-		return (b & 1) ? -1 : 1;
+		return (b & 1) ? -1 : 1;		
+	}
+
+	if (a == 0) {
+		if (b < 0) {
+			Core::abort(e_divz);
+		}
+		return 0;
+	}
+
+	if (b < 0) {
+		Core::abort(e_unwhole);
+		return 0;
 	}
 
 	if (a == 2) {
-		if (31 <= b) {
+		if (63 <= b) {
 			Core::abort(e_ovfl);
 			return 0;
 		}
-		return 1 << b;
+		return Int(1) << b;
 	}
 
 	if (a == -2) {
-		if (31 < b) {
+		if (63 < b) {
 			Core::abort(e_ovfl);
 			return 0;
 		}
-		unsigned int res = 1U << b;
+		uint64_t res = 1;
+		res <<= b;
 		return (b & 1) ? 0 - res : res;
 	}
 
-	int64_t y = a, res = 1;
-	bool ok = true;
-	while (0 < b && ok) {
-		if (b & 1) {
-			res *= y;
-			ok = ok && (INT32_MIN <= res && res <= INT32_MAX);
+	Int res = 1, p = a, _b = b;
+	Int rr = INT64_MAX, rp = INT64_MAX / a;
+	bool ok = (rp != 0);
+
+	while (ok) {
+		if (_b & 1) {
+			rr /= p;
+			if (rr == 0) {
+				ok = false;
+				break;
+			}
+			res *= p;
 		}
-		b /= 2;
-		if (b == 0) {
+		_b /= 2;
+		if (_b == 0) {
 			break;
 		}
-		y *= y;
-		ok = ok && (INT32_MIN <= y && y <= INT32_MAX);
+
+		rp /= p;
+		if (rp == 0) {
+			ok = false;
+			break;
+		}
+		p *= p;
 	}
 
 	if (!ok) {
@@ -445,24 +484,24 @@ int Math::ipow(int a, int b)
 		return 0;
 	}
 
-	return (int) res;
+	return res;
 }
 
-int Math::div(int a, int b)
+Int Math::div(Int a, Int b)
 {
 	if (b <= 0) {
 		Core::abort(L"Деление на ненатуральное число");
 		return 0;
 	}
 
-	int q = a / b, r = a % b;
+	Int q = a / b, r = a % b;
 	if (r < 0) {
 		q--;
 	}
 	return q;
 }
 
-int Math::mod(int a, int b)
+Int Math::mod(Int a, Int b)
 {
 	if (b <= 0) {
 		Core::abort(L"Деление на ненатуральное число");
@@ -517,7 +556,7 @@ Real Converter::fromDecimal(const String &astring)
 	return result;
 }
 
-int Converter::parseInt(String word, unsigned int base, ParseError &error)
+Int Converter::parseInt(String word, unsigned int base, ParseError &error)
 {
 	error = NoError;
 	size_t l = word.length(), pos = 0;
@@ -719,13 +758,13 @@ Real Converter::parseReal(String word, Char dot, ParseError &error)
 	return result;
 }
 
-String Converter::sprintfInt(int value, unsigned int base, unsigned int width, char al)
+String Converter::sprintfInt(Int value, unsigned int base, unsigned int width, char al)
 {
 	String result;
-	result.reserve(10);
+	result.reserve(20);
 	static const char *digits = "0123456789abcdefghijklmnopqrstuvwxyz";
 	bool negative = value < 0;
-	unsigned int va = negative ? -value : value;
+	uint64_t va = negative ? -value : value;
 #if 0
 	fprintf(stderr, "%s:%d value=%d, base=%u, width = %u, char = %d \n",
 		__FILE__, __LINE__, value, base, width, (int) al);

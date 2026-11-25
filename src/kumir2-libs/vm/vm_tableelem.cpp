@@ -1,7 +1,6 @@
 #include "vm_tableelem.hpp"
 #include <sstream>
 
-
 namespace Bytecode
 {
 
@@ -204,13 +203,13 @@ static void scalarConstantFromDataStream(
 ) {
 	switch (type) {
 	case VT_int: {
-		int32_t ival;
+		Int ival;
 		valueFromDataStream(stream, ival);
 		val = VM::AnyValue(ival);
 		break;
 	}
 	case VT_real: {
-		double rval;
+		Real rval;
 		valueFromDataStream(stream, rval);
 		val = VM::AnyValue(rval);
 		break;

@@ -17,6 +17,7 @@ namespace VM
 
 using Kumir::Char;
 using Kumir::String;
+using Kumir::Int;
 using Kumir::Real;
 using namespace Bytecode;
 
@@ -32,7 +33,7 @@ class VM_DLL AnyValue
 	std::vector<AnyValue> *avalue_;
 	Record *uvalue_;
 	union {
-		int ivalue_;
+		Int ivalue_;
 		Real rvalue_;
 		Char cvalue_;
 		bool bvalue_;
@@ -101,7 +102,7 @@ public:
 		ivalue_ = 0;
 	}
 
-	explicit AnyValue(int v): svalue_(0), avalue_(0), uvalue_(0)
+	explicit AnyValue(Int v): svalue_(0), avalue_(0), uvalue_(0)
 	{
 		__init__();
 		type_ = VT_int;
@@ -150,7 +151,7 @@ public:
 		svalue_ = t == VT_string ? new String() : 0;
 	}
 
-	void operator=(int v)
+	void operator=(Int v)
 	{
 		__init__();
 		type_ = VT_int;
@@ -219,7 +220,7 @@ public:
 		}
 	}
 
-	int toInt() const
+	Int toInt() const
 	{
 		if (type_ == VT_bool) {
 			return bvalue_ ? 1 : 0;
@@ -421,14 +422,14 @@ public:
 		create();
 	}
 
-	explicit Variable(int v)
+	explicit Variable(Int v)
 	{
 		create() ;
 		baseType_ = VT_int;
 		value_ = v;
 	}
 
-	explicit Variable(double v)
+	explicit Variable(Real v)
 	{
 		create();
 		baseType_ = VT_real;
@@ -686,7 +687,7 @@ public:
 	void setReferenceIndeces(int v[4]);
 	void getReferenceIndeces(int result[4]) const;
 
-	int toInt() const
+	Int toInt() const
 	{
 		return value().toInt();
 	}

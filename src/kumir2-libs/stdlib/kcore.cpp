@@ -198,11 +198,10 @@ void Core::abort(const String &e)
 }
 
 
-int StringUtils::code(Char ch)
+uint16_t StringUtils::code(Char ch)
 {
-	unsigned char value = 0;
 	EncodingError error;
-	value = CP1251CodingTable::enc(ch, error);
+	unsigned char value = CP1251CodingTable::enc(ch, error);
 	if (error) {
 		if (OutOfTable == error) {
 			Core::abort(Core::fromUtf8("Символ вне кодировки CP-1251"));
@@ -210,10 +209,10 @@ int StringUtils::code(Char ch)
 			Core::abort(Core::fromUtf8("Ошибка кодирования символа"));
 		}
 	}
-	return static_cast<int>(value);
+	return static_cast<uint16_t>(value);
 }
 
-Char StringUtils::symbol(int code)
+Char StringUtils::symbol(Int code)
 {
 	if (code < 0 || code > 255) {
 		Core::abort(Core::fromUtf8("Код вне диапазона [0..255]"));
@@ -230,7 +229,7 @@ Char StringUtils::symbol(int code)
 	}
 }
 
-Char StringUtils::unisymbol(int code)
+Char StringUtils::unisymbol(Int code)
 {
 	if (code < 0 || code > 65535) {
 		Core::abort(Core::fromUtf8("Код вне диапазона [0..65535]"));
@@ -240,7 +239,7 @@ Char StringUtils::unisymbol(int code)
 	}
 }
 
-int StringUtils::find(int from, const String &substr, const String &s)
+Int StringUtils::find(Int from, const String &substr, const String &s)
 {
 	if (from < 1) {
 		Core::abort(Core::fromUtf8("Индекс меньше 1"));
@@ -251,15 +250,15 @@ int StringUtils::find(int from, const String &substr, const String &s)
 	if (pos == String::npos) {
 		return 0;
 	} else {
-		return static_cast<int>(pos + 1);
+		return static_cast<Int>(pos + 1);
 	}
 }
 
-void StringUtils::insert(const String &substr, String &s, int pos)
+void StringUtils::insert(const String &substr, String &s, Int pos)
 {
 	if (pos < 1) {
 		Core::abort(Core::fromUtf8("Индекс меньше 1"));
-	} else if (pos - 1 >= (int)(s.length())) {
+	} else if (pos - 1 >= (Int)(s.length())) {
 		s.append(substr);
 	} else {
 		size_t spos = static_cast<size_t>(pos - 1);
@@ -267,7 +266,7 @@ void StringUtils::insert(const String &substr, String &s, int pos)
 	}
 }
 
-void StringUtils::remove(String &s, int pos, int count)
+void StringUtils::remove(String &s, Int pos, Int count)
 {
 	if (pos < 1) {
 		Core::abort(Core::fromUtf8("Индекс меньше 1"));
@@ -280,7 +279,7 @@ void StringUtils::remove(String &s, int pos, int count)
 	if (count == 0) {
 		return;
 	}
-	if (pos - 1 + count > (int)(s.length())) {
+	if (pos - 1 + count > (Int)(s.length())) {
 		s.resize(static_cast<size_t>(pos - 1));
 	} else {
 		s.replace(static_cast<size_t>(pos - 1), static_cast<size_t>(count), String());

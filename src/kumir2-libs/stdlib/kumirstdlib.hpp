@@ -14,6 +14,7 @@ namespace Kumir
 typedef wchar_t Char;
 typedef std::wstring String;
 typedef double Real;
+typedef int64_t Int;
 
 inline String &operator+(String &s1, const /*utf8*/ char *s2)
 {
@@ -88,8 +89,8 @@ struct FileType {
 	}
 
 	String fullPath;
-	int mode;
-	int type;
+	Int mode;
+	Int type;
 	bool valid;
 	bool autoClose;
 	FILE *handle;
@@ -188,22 +189,23 @@ public:
 	static void init() {}
 	static void finalize() {}
 
-	static bool checkSumm(int32_t l, int32_t r);
-	static bool checkDiff(int32_t l, int32_t r);
-	static bool checkProd(int32_t l, int32_t r);
+	static bool checkSumm(Int x, Int y);
+	static bool checkDiff(Int x, Int y);
+	static bool checkProd(Int x, Int y);
+	static bool checkDiv(Int x, Int y);
 
 	static bool isCorrectReal(Real val) { return isCorrectDouble(val); }
 	static Real maxReal();
 
-	static int imax(int x, int y) { return x > y ? x : y; }
-	static int imin(int x, int y) { return x < y ? x : y; }
+	static Int imax(Int x, Int y) { return x > y ? x : y; }
+	static Int imin(Int x, Int y) { return x < y ? x : y; }
 
 	static Real rmax(Real x, Real y) { return x > y ? x : y; }
 	static Real rmin(Real x, Real y) { return x < y ? x : y; }
 
 	static Real abs(Real x);
-	static int iabs(int x);
-	static int intt(Real x);
+	static Int iabs(Int x);
+	static Int intt(Real x);
 
 	static Real arcsin(Real x);
 	static Real arccos(Real x);
@@ -221,12 +223,12 @@ public:
 
 	static Real sqrt(Real x);
 	static Real pow(Real a, Real b);
-	static int ipow(int a, int b);
+	static Int ipow(Int a, Int b);
 
-	static int div(int a, int b);
-	static int mod(int a, int b);
+	static Int div(Int a, Int b);
+	static Int mod(Int a, Int b);
 
-	template <typename T> static int sign(T x)
+	template <typename T> static Int sign(T x)
 	{
 		if (x > 0) {
 			return 1;
@@ -248,8 +250,8 @@ public:
 	static void init();
 	static void finalize() {}
 
-	static int irand(int a, int b);
-	static int irnd(int x);
+	static Int irand(Int a, Int b);
+	static Int irnd(Int x);
 	static Real rrand(Real a, Real b);
 	static Real rrnd(Real x);
 };
@@ -275,12 +277,12 @@ public:
 	static void init() {}
 	static void finalize() {}
 
-	static int parseInt(String word, unsigned int base, ParseError &error);
+	static Int parseInt(String word, unsigned int base, ParseError &error);
 	static Real parseReal(String word, Char dot, ParseError &error);
 
 	static bool isCorrectIntegerConstant(const String &v);
 
-	static String sprintfInt(int value, unsigned int base, unsigned int width, char al);
+	static String sprintfInt(Int value, unsigned int base, unsigned int width, char al);
 
 	static String sprintfReal(
 		Real value, Char dot, bool expform,
@@ -289,10 +291,10 @@ public:
 
 	static String sprintfReal(Real value, unsigned int precision = 16);
 
-	static int stringToInt(const String &str, bool &ok)
+	static Int stringToInt(const String &str, bool &ok)
 	{
 		ParseError error = NoError;
-		int result = parseInt(str, 0, error);
+		Int result = parseInt(str, 0, error);
 		ok = (error == NoError);
 		return result;
 	}
@@ -305,10 +307,10 @@ public:
 		return result;
 	}
 
-	static int stringToIntDef(const String &str, int def)
+	static Int stringToIntDef(const String &str, int def)
 	{
 		bool ok = false;
-		int val = stringToInt(str, ok);
+		Int val = stringToInt(str, ok);
 		return ok ? val : def;
 	}
 
@@ -326,7 +328,7 @@ public:
 		return sprintfReal(value, '.', false, 0, -1, 'l');
 	}
 
-	static String intToString(int value)
+	static String intToString(Int value)
 	{
 		return sprintfInt(value, 10, 0, 'l');
 	}
@@ -339,15 +341,15 @@ public:
 	static void init() {}
 	static void finalize() {}
 
-	static int code(Char ch);
-	static Char symbol(int code);
+	static uint16_t code(Char ch);
+	static Char symbol(Int code);
 
-	static int unicode(Char ch)
+	static uint16_t unicode(Char ch)
 	{
-		return static_cast<int>(ch);
+		return static_cast<uint16_t>(ch);
 	}
 
-	static Char unisymbol(int code);
+	static Char unisymbol(Int code);
 
 	template <class S, typename C>
 	inline static void trim(S &s)
@@ -381,9 +383,9 @@ public:
 		return Core::toUpperCaseW(s);
 	}
 
-	static int find(int from, const String &substr, const String &s);
-	static void insert(const String &substr, String &s, int pos);
-	static void remove(String &s, int pos, int count);
+	static Int find(Int from, const String &substr, const String &s);
+	static void insert(const String &substr, String &s, Int pos);
+	static void remove(String &s, Int pos, Int count);
 	static void replace(
 		String &s, const String &oldSubstr,
 		const String &newSubstr,
@@ -620,13 +622,13 @@ public:
 	static String readString(InputStream &is);
 	static String readLine(InputStream &is);
 	static Char readChar(InputStream &is);
-	static int readInteger(InputStream &is);
+	static Int readInteger(InputStream &is);
 	static Real readReal(InputStream &is);
 	static bool readBool(InputStream &is);
 
 	static void writeString(OutputStream &os, const String &str, int width);
 	static void writeChar(OutputStream &os, const Char &chr, int width);
-	static void writeInteger(OutputStream &os, int value, int width);
+	static void writeInteger(OutputStream &os, Int value, int width);
 	static void writeReal(OutputStream &os, Real value, int width, int decimals);
 	static void writeBool(OutputStream &os, bool value, int width);
 
@@ -639,13 +641,13 @@ public:
 	static String readString(FileType fileNo = FileType(), bool fromStdIn = true);
 	static String readLine(FileType fileNo = FileType(), bool fromStdIn = true);
 	static Char readChar(FileType fileNo = FileType(), bool fromStdIn = true);
-	static int readInteger(FileType fileNo = FileType(), bool fromStdIn = true);
+	static Int readInteger(FileType fileNo = FileType(), bool fromStdIn = true);
 	static Real readReal(FileType fileNo = FileType(), bool fromStdIn = true);
 	static bool readBool(FileType fileNo = FileType(), bool fromStdIn = true);
 
 	static void writeString(int width, const String &value, FileType fileNo = FileType(), bool toStdOut = true);
 	static void writeChar(int width, Char value, FileType fileNo = FileType(), bool toStdOut = true);
-	static void writeInteger(int width, int value, FileType fileNo = FileType(), bool toStdOut = true);
+	static void writeInteger(int width, Int value, FileType fileNo = FileType(), bool toStdOut = true);
 	static void writeReal(int width, int decimals, Real value, FileType fileNo = FileType(), bool toStdOut = true);
 	static void writeBool(int width, bool value, FileType fileNo = FileType(), bool toStdOut = true);
 
@@ -658,7 +660,7 @@ public:
 	static void init() {}
 	static void finalize() {}
 
-	static int time();
+	static Int time();
 };
 
 inline void initStandardLibrary()

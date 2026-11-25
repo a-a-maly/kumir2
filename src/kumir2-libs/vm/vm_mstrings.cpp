@@ -33,8 +33,8 @@ void KumirVM::do_stringscall(uint16_t alg)
 	case 0x0007: {
 		const String s = valuesStack_.pop().toString();
 		const String sub = valuesStack_.pop().toString();
-		const int from = valuesStack_.pop().toInt();
-		const int y = Kumir::StringUtils::find(from + 1, sub, s);
+		const Int from = valuesStack_.pop().toInt();
+		const Int y = Kumir::StringUtils::find(from + 1, sub, s);
 		Variable res(y);
 		valuesStack_.push(res);
 		error_ = Kumir::Core::getError();
@@ -45,7 +45,7 @@ void KumirVM::do_stringscall(uint16_t alg)
 	case 0x0008: {
 		const String s = valuesStack_.pop().toString();
 		const String sub = valuesStack_.pop().toString();
-		const int y = Kumir::StringUtils::find(1, sub, s);
+		const Int y = Kumir::StringUtils::find(1, sub, s);
 		Variable res(y);
 		valuesStack_.push(res);
 		error_ = Kumir::Core::getError();
@@ -53,7 +53,7 @@ void KumirVM::do_stringscall(uint16_t alg)
 	}
 	/* алг вставить(лит фрагмент, аргрез лит строка, цел позиция) */
 	case 0x0004: {
-		const int from = valuesStack_.pop().toInt();
+		const Int from = valuesStack_.pop().toInt();
 		Variable sr = valuesStack_.pop().toReference();
 		String s = sr.value().toString();
 		const String sub = valuesStack_.pop().toString();
@@ -76,8 +76,8 @@ void KumirVM::do_stringscall(uint16_t alg)
 	}
 	/* алг удалить(аргрез лит строка, цел начало, цел количество) */
 	case 0x0006: {
-		const int count = valuesStack_.pop().toInt();
-		const int from = valuesStack_.pop().toInt();
+		const Int count = valuesStack_.pop().toInt();
+		const Int from = valuesStack_.pop().toInt();
 		Variable sr = valuesStack_.pop().toReference();
 		String s = sr.value().toString();
 		Kumir::StringUtils::remove(s, from, count);

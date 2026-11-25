@@ -457,12 +457,12 @@ QVariant Run::valueStackTopItem() const
 {
 	VMMutex_->lock();
 	AnyValue value;
-	value = vm->returnCode();
+	value = Int(vm->returnCode());
 	VMMutex_->unlock();
 	QVariant result;
 	if (value.isValid()) {
 		if (value.type() == VT_int) {
-			result = QVariant(value.toInt());
+			result = QVariant(qlonglong(value.toInt()));
 		} else if (value.type() == VT_real) {
 			result = QVariant(value.toReal());
 		} else if (value.type() == VT_bool) {

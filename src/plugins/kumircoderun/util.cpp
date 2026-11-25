@@ -15,7 +15,7 @@ QVariant VariableToQVariant(const Variable &var)
 		if (!var.isValid()) {
 			result = QVariant::Invalid;
 		} else if (var.baseType() == VT_int) {
-			result = QVariant(var.toInt());
+			result = QVariant(qlonglong(var.toInt()));
 		} else if (var.baseType() == VT_real) {
 			result = QVariant(var.toReal());
 		} else if (var.baseType() == VT_bool) {
@@ -31,7 +31,7 @@ QVariant VariableToQVariant(const Variable &var)
 			for (int j = 0; j < (int)record.fields.size(); j++) {
 				const VM::AnyValue &field = record.fields[j];
 				if (field.type() == VT_int) {
-					recData << QVariant(field.toInt());
+					recData << QVariant(qlonglong(field.toInt()));
 				} else if (field.type() == VT_real) {
 					recData << QVariant(field.toReal());
 				} else if (field.type() == VT_bool) {
@@ -58,7 +58,7 @@ AnyValue QVariantToValue(const QVariant &var, int dim)
 	}
 	if (dim == 0) {
 		if (var.type() == QVariant::Int) {
-			aval = AnyValue(var.toInt());
+			aval = AnyValue(Int(var.toLongLong()));
 		} else if (var.type() == QVariant::Double) {
 			aval = AnyValue(var.toDouble());
 		} else if (var.type() == QVariant::Bool) {
@@ -69,18 +69,18 @@ AnyValue QVariantToValue(const QVariant &var, int dim)
 			aval = AnyValue(var.toString().toStdWString());
 		} else if (var.type() == QVariant::List) {
 			Record record;
-			const QVariantList &recvals = var.toList();
+			QVariantList recvals = var.toList();
 			for (int i = 0; i < recvals.size(); i++) {
 				AnyValue fieldVal;
 				const QVariant &rval = recvals.at(i);
 				if (rval.type() == QVariant::Int) {
-					fieldVal = AnyValue(rval.toInt());
+					fieldVal = AnyValue(Int(rval.toLongLong()));
 				} else if (rval.type() == QVariant::Double) {
 					fieldVal = AnyValue(rval.toDouble());
 				} else if (rval.type() == QVariant::Bool) {
 					fieldVal = AnyValue(rval.toBool());
 				} else if (rval.type() == QVariant::Char) {
-					fieldVal = AnyValue(rval.toChar().unicode());
+					fieldVal = AnyValue(Char(rval.toChar().unicode()));
 				} else if (rval.type() == QVariant::String) {
 					fieldVal = AnyValue(rval.toString().toStdWString());
 				}

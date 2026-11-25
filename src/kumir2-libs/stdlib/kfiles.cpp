@@ -1052,7 +1052,7 @@ Char IO::readChar(InputStream &is)
 	return result;
 }
 
-int IO::readInteger(InputStream &is)
+Int IO::readInteger(InputStream &is)
 {
 	String word = readWord(is);
 	//fprintf(stderr, "%s:%d word='%S' \n", __FILE__, __LINE__, word.c_str());
@@ -1060,7 +1060,7 @@ int IO::readInteger(InputStream &is)
 		return 0;
 	}
 	Converter::ParseError error = Converter::NoError;
-	int result = Converter::parseInt(word, 0, error);
+	Int result = Converter::parseInt(word, 0, error);
 	if (error == Converter::EmptyWord) {
 		is.setError(Core::fromUtf8("Ошибка ввода целого числа: текст закончился"));
 	} else if (error == Converter::BadSymbol) {
@@ -1109,7 +1109,8 @@ static class BoolCode {
 	{0, L"ложь"},
 	{0, L"нет"},
 }; // should be lexicographically ordered
-static int boolCodesSize = sizeof(boolCodes) / sizeof(boolCodes[0]);
+
+static unsigned int boolCodesSize = sizeof(boolCodes) / sizeof(boolCodes[0]);
 
 static bool operator <(const BoolCode &x, const BoolCode &y) {
 	return String(x.name) < String(y.name);
@@ -1164,7 +1165,7 @@ void IO::writeChar(OutputStream &os, const Char &chr, int width)
 	os.writeRawString(data);
 }
 
-void IO::writeInteger(OutputStream &os, int value, int width)
+void IO::writeInteger(OutputStream &os, Int value, int width)
 {
 	String strval = Converter::sprintfInt(value, 10, width, 'r');
 	os.writeRawString(strval);
@@ -1263,7 +1264,7 @@ String IO::readLine(FileType fileNo, bool fromStdIn)
 	return readLine(stream);
 }
 
-int IO::readInteger(FileType fileNo, bool fromStdIn)
+Int IO::readInteger(FileType fileNo, bool fromStdIn)
 {
 	InputStream stream = makeInputStream(fileNo, fromStdIn);
 	if (Core::getError().length() > 0) {
@@ -1318,7 +1319,7 @@ void IO::writeChar(int width, Char value, FileType fileNo, bool toStdOut)
 	writeChar(stream, value, width);
 }
 
-void IO::writeInteger(int width, int value, FileType fileNo, bool toStdOut)
+void IO::writeInteger(int width, Int value, FileType fileNo, bool toStdOut)
 {
 	OutputStream stream = makeOutputStream(fileNo, toStdOut);
 	if (Core::getError().length() > 0) {

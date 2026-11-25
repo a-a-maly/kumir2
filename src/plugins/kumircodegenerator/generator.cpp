@@ -9,6 +9,8 @@ namespace KumirCodeGenerator
 {
 
 using namespace Shared;
+using Kumir::Int;
+using Kumir::Char;
 
 template <typename T> std::vector<T> &operator<<(std::vector<T> &vec, const T &value)
 {
@@ -72,7 +74,7 @@ static VM::AnyValue makeAnyValue(const QVariant &val
 	}
 	switch (vt.front()) {
 	case Bytecode::VT_int:
-		result = VM::AnyValue(val.toInt());
+		result = VM::AnyValue(Int(val.toLongLong()));
 		break;
 	case Bytecode::VT_real:
 		result = VM::AnyValue(val.toDouble());
@@ -93,7 +95,7 @@ static VM::AnyValue makeAnyValue(const QVariant &val
 			Bytecode::ValueType fieldType = vt.at(i);
 			switch (fieldType) {
 			case Bytecode::VT_int:
-				record.fields.push_back(VM::AnyValue(valueFields[i - 1].toInt()));
+				record.fields.push_back(VM::AnyValue(Int(valueFields[i - 1].toLongLong())));
 				break;
 			case Bytecode::VT_real:
 				record.fields.push_back(VM::AnyValue(valueFields[i - 1].toDouble()));
@@ -102,7 +104,7 @@ static VM::AnyValue makeAnyValue(const QVariant &val
 				record.fields.push_back(VM::AnyValue(valueFields[i - 1].toBool()));
 				break;
 			case Bytecode::VT_char:
-				record.fields.push_back(VM::AnyValue(valueFields[i - 1].toChar().unicode()));
+				record.fields.push_back(VM::AnyValue(Char(valueFields[i - 1].toChar().unicode())));
 				break;
 			case Bytecode::VT_string:
 				record.fields.push_back(VM::AnyValue(valueFields[i - 1].toString().toStdWString()));

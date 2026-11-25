@@ -77,9 +77,9 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел div(цел x, цел y) */
 	case 0x0008: {
-		int y = valuesStack_.pop().toInt();
-		int x = valuesStack_.pop().toInt();
-		int r = Kumir::Math::div(x, y);
+		Int y = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
+		Int r = Kumir::Math::div(x, y);
 		valuesStack_.push(Variable(r));
 		error_ = Kumir::Core::getError();
 		break;
@@ -94,48 +94,48 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел iabs(цел x) */
 	case 0x000a: {
-		int x = valuesStack_.pop().toInt();
-		int y = Kumir::Math::iabs(x);
+		Int x = valuesStack_.pop().toInt();
+		Int y = Kumir::Math::iabs(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг цел imax(цел x, цел y) */
 	case 0x000b: {
-		int y = valuesStack_.pop().toInt();
-		int x = valuesStack_.pop().toInt();
-		int r = Kumir::Math::imax(x, y);
+		Int y = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
+		Int r = Kumir::Math::imax(x, y);
 		valuesStack_.push(Variable(r));
 		break;
 	}
 	/* алг цел imin(цел x, цел y) */
 	case 0x000c: {
-		int y = valuesStack_.pop().toInt();
-		int x = valuesStack_.pop().toInt();
-		int r = Kumir::Math::imin(x, y);
+		Int y = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
+		Int r = Kumir::Math::imin(x, y);
 		valuesStack_.push(Variable(r));
 		break;
 	}
 	/* алг цел int(вещ x) */
 	case 0x000d: {
 		Real x = valuesStack_.pop().toReal();
-		int y = Kumir::Math::intt(x);
+		Int y = Kumir::Math::intt(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
 	/* алг цел irand(цел x, цел y) */
 	case 0x000e: {
-		int y = valuesStack_.pop().toInt();
-		int x = valuesStack_.pop().toInt();
-		int r = Kumir::Random::irand(x, y);
+		Int y = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
+		Int r = Kumir::Random::irand(x, y);
 		valuesStack_.push(Variable(r));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг цел irnd(цел x) */
 	case 0x000f: {
-		int x = valuesStack_.pop().toInt();
-		int y = Kumir::Random::irnd(x);
+		Int x = valuesStack_.pop().toInt();
+		Int y = Kumir::Random::irnd(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
@@ -173,9 +173,9 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел mod(цел x, цел y) */
 	case 0x0014: {
-		int y = valuesStack_.pop().toInt();
-		int x = valuesStack_.pop().toInt();
-		int r = Kumir::Math::mod(x, y);
+		Int y = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
+		Int r = Kumir::Math::mod(x, y);
 		valuesStack_.push(Variable(r));
 		error_ = Kumir::Core::getError();
 		break;
@@ -199,7 +199,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	/* алг цел sign(вещ x) */
 	case 0x0017: {
 		Real x = valuesStack_.pop().toReal();
-		int y = Kumir::Math::sign(x);
+		Int y = Kumir::Math::sign(x);
 		valuesStack_.push(Variable(y));
 		break;
 	}
@@ -233,7 +233,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел МАКСЦЕЛ */
 	case 0x001c: {
-		int r = INT32_MAX;
+		Int r = INT32_MAX;
 		valuesStack_.push(Variable(r));
 		break;
 	}
@@ -246,7 +246,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел время */
 	case 0x001e: {
-		int r = Kumir::System::time();
+		Int r = Kumir::System::time();
 		valuesStack_.push(Variable(r));
 		break;
 	}
@@ -255,13 +255,13 @@ void KumirVM::do_stdcall(uint16_t alg)
 		const String &s = valuesStack_.top().toStringRef();
 		size_t l = s.length();
 		valuesStack_.pop();
-		valuesStack_.push(Variable((int) l));
+		valuesStack_.push(Variable(Int(l)));
 		break;
 	}
 	/* алг цел код(сим ch) */
 	case 0x0020: {
 		Char x = valuesStack_.pop().toChar();
-		int y = Kumir::StringUtils::code(x);
+		Int y = Kumir::StringUtils::code(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
@@ -281,14 +281,14 @@ void KumirVM::do_stdcall(uint16_t alg)
 		Variable sf = valuesStack_.pop().toReference();
 		const String x = valuesStack_.pop().toString();
 		bool ok;
-		int y = Kumir::Converter::stringToInt(x, ok);
+		Int y = Kumir::Converter::stringToInt(x, ok);
 		valuesStack_.push(Variable(y));
 		sf.setValue(AnyValue(ok));
 		break;
 	}
 	/* алг сим символ(цел n) */
 	case 0x0023: {
-		int x = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
 		Char y = Kumir::StringUtils::symbol(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
@@ -296,7 +296,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг сим символ2(цел n) */
 	case 0x0024: {
-		int x = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
 		Char y = Kumir::StringUtils::unisymbol(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
@@ -304,7 +304,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг лит цел_в_лит(цел n) */
 	case 0x0025: {
-		int x = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
 		String y = Kumir::Converter::intToString(x);
 		valuesStack_.push(Variable(y));
 		break;
@@ -312,16 +312,16 @@ void KumirVM::do_stdcall(uint16_t alg)
 	/* алг цел юникод(сим ch) */
 	case 0x0026: {
 		Char x = valuesStack_.pop().toChar();
-		int y = Kumir::StringUtils::unicode(x);
+		Int y = Kumir::StringUtils::unicode(x);
 		valuesStack_.push(Variable(y));
 		error_ = Kumir::Core::getError();
 		break;
 	}
 	/* алг цел Цел(лит строка, цел по умолчанию) */
 	case 0x0027: {
-		int def = valuesStack_.pop().toInt();
+		Int def = valuesStack_.pop().toInt();
 		String sv = valuesStack_.pop().toString();
-		int v = Kumir::Converter::stringToIntDef(sv, def);
+		Int v = Kumir::Converter::stringToIntDef(sv, def);
 		valuesStack_.push(Variable(v));
 		break;
 	}
@@ -343,7 +343,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг @поставить оценку(цел значение) */
 	case 0x002A: {
-		int value = valuesStack_.pop().toInt();
+		Int value = valuesStack_.pop().toInt();
 		if (value < 0) {
 			value = 0;
 		}

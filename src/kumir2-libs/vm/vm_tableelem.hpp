@@ -13,6 +13,8 @@
 namespace Bytecode
 {
 
+using Kumir::Int;
+using Kumir::Real;
 using Kumir::String;
 
 
