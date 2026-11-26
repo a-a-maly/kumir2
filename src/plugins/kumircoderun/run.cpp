@@ -435,7 +435,7 @@ void Run::reset()
 {
 	breakHitFlag_ = false;
 	ignoreLineChangeFlag_ = false;
-	vm->reset();
+	vm->reset_vm();
 }
 
 bool Run::hasMoreInstructions() const

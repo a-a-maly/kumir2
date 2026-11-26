@@ -519,7 +519,7 @@ void KumirVM::removeBreakpoint(const Kumir::String &fileName, const uint32_t lin
 	}
 }
 
-void KumirVM::reset()
+void KumirVM::reset_vm()
 {
 	// Clear everything
 	if (stacksMutex_) {

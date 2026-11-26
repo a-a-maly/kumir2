@@ -271,7 +271,7 @@ int main(int argc, char *argv[])
 		vm.setEntryPoint(VM::KumirVM::EP_Testing);
 	}
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);
-	vm.reset();
+	vm.reset_vm();
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);
 	vm.setDebugOff(true);
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);

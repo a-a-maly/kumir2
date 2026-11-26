@@ -19,49 +19,44 @@
 #include <sys/time.h>
 #endif
 
-#if !defined(APPLE) && !defined(__MINGW32__)
 #include <random>
-static std::random_device rd;
-#endif
+#include <chrono>
 
 namespace Kumir
 {
 
+std::random_device rd;
+std::mt19937_64 gen;
+
+static int64_t get_useconds()
+{
+    auto now = std::chrono::system_clock::now();
+    auto duration = now.time_since_epoch();
+
+    return std::chrono::duration_cast<std::chrono::microseconds>(duration).count();
+}
+
+
 void Random::init()
 {
+	uint64_t seed = rd();
 #if defined(APPLE)
-	unsigned int seed = 0xDEADBEEF;
 	FILE *urandom = fopen("/dev/urandom", "rb");
 	fread(&seed, 1, sizeof(seed), urandom);
 	fclose(urandom);
-	srand(seed);
 #elif defined(__MINGW32__)
 	struct timeval tv;
 	gettimeofday(&tv, 0);
-	unsigned int seed = tv.tv_sec * 1000 + tv.tv_usec / 1000;
-	srand(seed);
+	seed = uint64_t(tv.tv_sec) * 1000000 + tv.tv_usec;
 #endif
+	gen.seed(seed);
 }
 
-inline unsigned int Random::get_max()
+
+void Random::rand_seed(Int seed)
 {
-#if defined(APPLE) || defined(__MINGW32__)
-	return RAND_MAX;
-#else
-	return std::random_device::max() - std::random_device::min();
-#endif
+	gen.seed(seed);
 }
-
-
-unsigned int Random::get_sample()
-{
-#if defined(APPLE) || defined(__MINGW32__)
-	return rand();
-#else
-	return rd() - rd.min();
-#endif
-}
-
 
 Int Random::irand(Int a, Int b)
 {
@@ -73,22 +68,8 @@ Int Random::irand(Int a, Int b)
 		return a;
 	}
 
-	unsigned int d = b - a, rd = get_max();
-	if ((d + 1 == 0) || (d > rd)) {
-		Core::abort(Core::fromUtf8("Слишком широкий диапазон чисел"));
-		return 0;
-	}
-
-	d += 1;
-	unsigned int rq = rd / d + (rd % d + 1) / d;
-	assert (0 < rq);
-
-	for (;;) {
-		unsigned int v = get_sample(), res = v / rq;
-		if (res < d) {
-			return a + res;
-		}
-	}
+	std::uniform_int_distribution<Int> dist(a, b);
+	return dist(gen);
 }
 
 Int Random::irnd(Int x)
@@ -99,37 +80,31 @@ Int Random::irnd(Int x)
 
 Real Random::rrand(Real a, Real b)
 {
-	if (!(a < b)) {
-		if (!(a <= b)) {
-			Core::abort(Core::fromUtf8("Неверный диапазон чисел"));
-			return 0.0;
-		}
-		return a;
-	}
-
-	Real d = b - a;
-	if (!std::isfinite(d)) {
-		Core::abort(Core::fromUtf8("Слишком широкий диапазон чисел"));
+	if (!std::isfinite(a) || !std::isfinite(b) || !(a <= b)) {
+		Core::abort(Core::fromUtf8("Неверный диапазон чисел"));
 		return 0.0;
 	}
 
-	Real rd = get_max() + 1.0;
-	Real v = get_sample() + 0.5;
-	Real res = v / rd * d;
-	if (d < res) {
-		res = d;
+	if (a == b) {
+		return a;
 	}
-	return a + res;
+
+	std::uniform_real_distribution<Real> dist;	
+	Real x = dist(gen);
+	return a * (1.0 - x) + b * x;
 }
 
 Real Random::rrnd(Real x)
 {
-	return rrand(0, x);
+	return rrand(0.0, x);
 }
 
 
 Int System::time()
 {
+#if 1
+	return get_useconds() / 1000;
+#else
 	int hours = 0, mins = 0, secs = 0, msecs = 0;
 
 #if defined(WIN32) || defined(_WIN32)
@@ -155,6 +130,7 @@ Int System::time()
 
 	int result = ((hours * 60 + mins) * 60 + secs) * 1000 + msecs;
 	return result % 86400000;
+#endif
 }
 
 // Check for integer overflow

@@ -57,7 +57,7 @@ public /*methods*/:
 	}
 
 	/** Reset program to initial state */
-	void reset();
+	void reset_vm();
 
 	bool hasTestingAlgorithm() const;
 	unsigned long int stepsDone() const

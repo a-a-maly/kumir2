@@ -242,14 +242,11 @@ public:
 
 class KS_DLL Random
 {
-private:
-	static unsigned int get_max();
-	static unsigned int get_sample();
-
 public:
 	static void init();
 	static void finalize() {}
 
+	static void rand_seed(Int x);
 	static Int irand(Int a, Int b);
 	static Int irnd(Int x);
 	static Real rrand(Real a, Real b);
@@ -663,7 +660,7 @@ public:
 	static Int time();
 };
 
-inline void initStandardLibrary()
+static inline void initStandardLibrary()
 {
 	Core::init();
 	Math::init();
@@ -674,7 +671,7 @@ inline void initStandardLibrary()
 	System::init();
 }
 
-inline void finalizeStandardLibrary()
+static inline void finalizeStandardLibrary()
 {
 	Core::finalize();
 	Math::finalize();
