@@ -1,30 +1,34 @@
 #include "vm_tableelem.hpp"
+#include <assert.h>
 #include <sstream>
 
 namespace Bytecode
 {
 
-static void stdStringToDataStream(std::list<char> &stream, const std::string &str)
+static void stdStringToDataStream(stream_t &stream, const std::string &str)
 {
-	uint16_t size = uint16_t(str.length());
-	valueToDataStream(stream, size);
-	for (int i = 0; i < (int)str.length(); i++) {
+	size_t size = str.length();
+	uint32_t size32 = uint32_t(size);
+	assert (size == size32);
+	valueToDataStream(stream, size32);
+	for (size_t i = 0; i < size32; i++) {
 		stream.push_back(str[i]);
 	}
 }
 
-static void stringToDataStream(std::list<char> &stream, const String &str)
+static void stringToDataStream(stream_t &stream, const String &str)
 {
 	Kumir::EncodingError encodingError;
-	const std::string utf = Kumir::Coder::encode(Kumir::UTF8, str, encodingError);
+	std::string utf = Kumir::Coder::encode(Kumir::UTF8, str, encodingError);
 	stdStringToDataStream(stream, utf);
 }
 
-static void stdStringFromDataStream(std::list<char> &stream, std::string &str)
+static void stdStringFromDataStream(stream_t &stream, std::string &str)
 {
-	uint16_t u16size;
-	valueFromDataStream(stream, u16size);
-	size_t size = size_t(u16size);
+	uint32_t size32;
+	valueFromDataStream(stream, size32);
+	size_t size = size32;
+	assert (size <= stream.size());
 	str.resize(size);
 	for (size_t i = 0; i < size; i++) {
 		str[i] = stream.front();
@@ -32,7 +36,7 @@ static void stdStringFromDataStream(std::list<char> &stream, std::string &str)
 	}
 }
 
-static void stringFromDataStream(std::list<char> &stream, String &str)
+static void stringFromDataStream(stream_t &stream, String &str)
 {
 	std::string utf;
 	stdStringFromDataStream(stream, utf);
@@ -40,41 +44,42 @@ static void stringFromDataStream(std::list<char> &stream, String &str)
 	str = Kumir::Coder::decode(Kumir::UTF8, utf, encodingError);
 }
 
-static void scalarConstantToDataStream(std::list<char> &stream, ValueType type, const VM::AnyValue &val)
+static void scalarConstantToDataStream(stream_t &stream, ValueType type, const VM::AnyValue &val)
 {
 	switch (type) {
 	case VT_int: {
-		const int32_t ival = val.toInt();
+		Int ival = val.toInt();
 		valueToDataStream(stream, ival);
 		break;
 	}
 	case VT_real: {
-		const double rval = val.toReal();
+		Real rval = val.toReal();
 		valueToDataStream(stream, rval);
 		break;
 	}
 	case VT_bool: {
-		const uint8_t bval = val.toBool() ? 1 : 0;
+		uint8_t bval = val.toBool() ? 1 : 0;
 		valueToDataStream(stream, bval);
 		break;
 	}
 	case VT_char: {
-		const String &cval = val.toString();
+		String cval = val.toString();
 		stringToDataStream(stream, cval);
 		break;
 	}
 	case VT_string: {
-		const String &sval = val.toString();
+		String sval = val.toString();
 		stringToDataStream(stream, sval);
 		break;
 	}
 	default:
+		assert (0);
 		break;
 	}
 }
 
 static void scalarConstantToDataStream(
-	std::list<char> &stream,
+	stream_t &stream,
 	const std::list<ValueType> &type,
 	const VM::Variable &val
 ) {
@@ -90,7 +95,7 @@ static void scalarConstantToDataStream(
 }
 
 static void constantToDataStream(
-	std::list<char> &stream,
+	stream_t &stream,
 	const std::list<ValueType> &baseType,
 	const VM::Variable &val,
 	uint8_t dimension
@@ -117,7 +122,7 @@ static void constantToDataStream(
 	}
 }
 
-static void vtypeToDataStream(std::list<char> &ds, const std::list<ValueType> &vtype)
+static void vtypeToDataStream(stream_t &ds, const std::list<ValueType> &vtype)
 {
 	valueToDataStream(ds, uint8_t(vtype.front()));
 	if (vtype.front() == VT_record) {
@@ -130,7 +135,7 @@ static void vtypeToDataStream(std::list<char> &ds, const std::list<ValueType> &v
 	}
 }
 
-static void vtypeFromDataStream(std::list<char> &ds, std::list<ValueType> &vtype)
+static void vtypeFromDataStream(stream_t &ds, std::list<ValueType> &vtype)
 {
 	uint8_t u8;
 	valueFromDataStream(ds, u8);
@@ -148,7 +153,7 @@ static void vtypeFromDataStream(std::list<char> &ds, std::list<ValueType> &vtype
 	}
 }
 
-void tableElemToBinaryStream(std::list<char> &ds, const TableElem &e)
+void tableElemToBinaryStream(stream_t &ds, const TableElem &e)
 {
 	valueToDataStream(ds, uint8_t(e.type));
 	vtypeToDataStream(ds, e.vtype);
@@ -198,7 +203,7 @@ void tableElemToBinaryStream(std::list<char> &ds, const TableElem &e)
 }
 
 static void scalarConstantFromDataStream(
-	std::list<char> &stream,
+	stream_t &stream,
 	ValueType type, VM::AnyValue &val
 ) {
 	switch (type) {
@@ -233,12 +238,13 @@ static void scalarConstantFromDataStream(
 		break;
 	}
 	default:
+		assert (0);
 		break;
 	}
 }
 
 static void scalarConstantFromDataStream(
-	std::list<char> &stream,
+	stream_t &stream,
 	const std::list<ValueType> &type,
 	VM::AnyValue &val
 ) {
@@ -258,7 +264,7 @@ static void scalarConstantFromDataStream(
 }
 
 static void constantFromDataStream(
-	std::list<char> &stream,
+	stream_t &stream,
 	const std::list<ValueType> &baseType,
 	VM::Variable &val,
 	uint8_t dimension
@@ -293,7 +299,7 @@ static void constantFromDataStream(
 	}
 }
 
-void tableElemFromBinaryStream(std::list<char> &ds, TableElem &e)
+void tableElemFromBinaryStream(stream_t &ds, TableElem &e)
 {
 	uint8_t t;
 	uint8_t d;
@@ -467,47 +473,6 @@ static std::string vtypeToString(const std::list<ValueType> &type, uint8_t dim)
 	return result;
 }
 
-extern inline  void vtypeFromString(
-	const std::string &ss,
-	std::list<ValueType> &type,
-	uint8_t &dim
-) {
-	size_t brackPos = ss.find_first_of('[');
-	std::string s = Kumir::Core::toLowerCase(ss.substr(0, brackPos));
-	Kumir::StringUtils::trim<std::string, char>(s);
-	ValueType t;
-	if (s == "int") {
-		t = VT_int;
-	} else if (s == "real") {
-		t = VT_real;
-	} else if (s == "char") {
-		t = VT_char;
-	} else if (s == "string") {
-		t = VT_string;
-	} else if (s == "bool") {
-		t = VT_bool;
-	} else if (s.length() >= std::string("record").length()) {
-		t = VT_record;
-	} else {
-		t = VT_void;
-	}
-	dim = 0;
-	if (brackPos != std::string::npos) {
-		std::string brackets = s.substr(brackPos);
-		for (size_t i = 0; i < brackets.length(); i++) {
-			if (brackets[i] == '[') {
-				dim++;
-			}
-		}
-	}
-	type.clear();
-	type.push_back(t);
-	if (t == VT_record) {
-		// TODO implement me!
-	}
-}
-
-
 static std::string kindToString(ValueKind k)
 {
 	if (k == VK_Plain) {
@@ -544,17 +509,6 @@ static String screenString(String s)
 	return s;
 }
 
-#if 0
-static String unscreenString(String s)
-{
-	replaceAll(s, Kumir::Core::fromAscii("\\n"), Kumir::Core::fromAscii("\n"));
-	replaceAll(s, Kumir::Core::fromAscii("\\\""), Kumir::Core::fromAscii("\""));
-	replaceAll(s, Kumir::Core::fromAscii("\\s"), Kumir::Core::fromAscii(" "));
-	replaceAll(s, Kumir::Core::fromAscii("\\t"), Kumir::Core::fromAscii("\t"));
-	replaceAll(s, Kumir::Core::fromAscii("\\\\"), Kumir::Core::fromAscii("\\"));
-	return s;
-}
-#endif
 
 static std::string constantToTextStream(const TableElem &e)
 {

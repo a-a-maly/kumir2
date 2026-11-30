@@ -6,9 +6,11 @@
 #include "variant.hpp"
 #include "vm_instruction.hpp"
 
+#include <assert.h>
 #include <string>
 #include <vector>
 #include <list>
+#include <deque>
 
 namespace Bytecode
 {
@@ -61,11 +63,13 @@ static inline bool isLittleEndian()
 	return buf[0] == 0x00;
 }
 
+typedef std::deque<char> stream_t;
+
 template <typename T> inline void valueToDataStream(
-	std::list<char> &stream, T value
+	stream_t &stream, T value
 ) {
-	static const bool le = isLittleEndian();
-	const char *buf = reinterpret_cast<char *>(&value);
+	static bool le = isLittleEndian();
+	const char *buf = reinterpret_cast<const char *>(&value);
 	if (le) {
 		for (size_t i = sizeof(T); i --> 0; ) {
 			stream.push_back(buf[i]);
@@ -78,28 +82,29 @@ template <typename T> inline void valueToDataStream(
 }
 
 template <typename T> inline void valueFromDataStream(
-	std::list<char> &stream,
+	stream_t &stream,
 	T &value
 ) {
 	char buf[sizeof(T)];
 	static const bool le = isLittleEndian();
+	assert (sizeof(T) <= stream.size());
 	if (le) {
-		for (size_t i = sizeof(value); i --> 0 ; ) {
+		for (size_t i = sizeof(T); i --> 0 ; ) {
 			buf[i] = stream.front();
 			stream.pop_front();
 		}
 	} else {
-		for (size_t i = 0; i < sizeof(value); i++) {
+		for (size_t i = 0; i < sizeof(T); i++) {
 			buf[i] = stream.front();
 			stream.pop_front();
 		}
 	}
-	const T *t = reinterpret_cast<T *>(&buf);
+	const T *t = reinterpret_cast<const T *>(&buf);
 	value = *t;
 }
 
-void tableElemToBinaryStream(std::list<char> &ds, const TableElem &e);
-void tableElemFromBinaryStream(std::list<char> &ds, TableElem &e);
+void tableElemToBinaryStream(stream_t &ds, const TableElem &e);
+void tableElemFromBinaryStream(stream_t &ds, TableElem &e);
 
 void tableElemToTextStream(
 	std::ostream &ts,

@@ -4,7 +4,7 @@
 namespace Bytecode
 {
 
-bool isValidSignature(const std::list<char> &ds)
+bool isValidSignature(const stream_t &ds)
 {
 	static const size_t MaxLineSize = 255;
 	static const char *Signature1 = "#!/usr/bin/env kumir2-run";
@@ -12,7 +12,7 @@ bool isValidSignature(const std::list<char> &ds)
 
 	char first[MaxLineSize];
 
-	typedef std::list<char>::const_iterator CIt;
+	typedef stream_t::const_iterator CIt;
 	size_t index = 0u;
 
 	for (CIt it = ds.begin(); it != ds.end() && index < MaxLineSize; ++it, index++) {
@@ -28,7 +28,7 @@ bool isValidSignature(const std::list<char> &ds)
 	return firstMatch || secondMatch;
 }
 
-void bytecodeToDataStream(std::list<char> &ds, const Data &data)
+void bytecodeToDataStream(stream_t &ds, const Data &data)
 {
 	static const char *header = "#!/usr/bin/env kumir2-run\n";
 	for (size_t i = 0; i < strlen(header); i++) {
@@ -46,11 +46,11 @@ void bytecodeToDataStream(std::list<char> &ds, const Data &data)
 
 void bytecodeToDataStream(std::ostream &ds, const Data &data)
 {
-	std::list<char> bytes;
+	stream_t bytes;
 	bytecodeToDataStream(bytes, data);
 	char *buffer = reinterpret_cast<char *>(calloc(bytes.size(), sizeof(char)));
 	size_t i = 0;
-	for (std::list<char>::const_iterator it = bytes.begin(); it != bytes.end(); ++it) {
+	for (stream_t::const_iterator it = bytes.begin(); it != bytes.end(); ++it) {
 		buffer[i] = *it;
 		i++;
 	}
@@ -58,7 +58,7 @@ void bytecodeToDataStream(std::ostream &ds, const Data &data)
 	free(buffer);
 }
 
-void bytecodeFromDataStream(std::list<char> &ds, Data &data)
+void bytecodeFromDataStream(stream_t &ds, Data &data)
 {
 	if (ds.size() > 0 && ds.front() == '#') {
 		char cur;
@@ -92,7 +92,7 @@ void bytecodeFromDataStream(std::list<char> &ds, Data &data)
 
 void bytecodeFromDataStream(std::istream &is, Data &data)
 {
-	std::list<char> bytes;
+	stream_t bytes;
 	while (!is.eof()) {
 		char buffer;
 		is.read(&buffer, 1);

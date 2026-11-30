@@ -438,6 +438,15 @@ namespace StdLibModules
 		func.arguments << Argument("path", String);
 		result << func;
 
+		/* алг цел rand_seed(цел x) */
+		func.localizedNames.clear();
+		func.arguments.clear();
+		func.id = 0x0032;
+		func.asciiName = "rand_seed";
+		func.returnType = Void;
+		func.arguments << Argument("seed", Int);
+		result << func;
+
 		return result;
 	}
 

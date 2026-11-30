@@ -32,7 +32,7 @@ public /*methods*/:
 		programDirectory_ = path;
 	}
 
-	bool loadProgramFromBinaryBuffer(std::list<char> &stream, bool isMain, const String &filename, String &error);
+	bool loadProgramFromBinaryBuffer(stream_t &stream, bool isMain, const String &filename, String &error);
 
 	/** Set entry point to Main or Testing algorithm */
 	void setEntryPoint(EntryPoint ep)

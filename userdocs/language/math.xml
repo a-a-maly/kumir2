@@ -647,6 +647,21 @@
     </section>
 
     <section>
+        <title>rand_seed</title>
+        <funcsynopsis role="кумир">
+            <funcprototype>
+                <funcdef>алг <function>rand_seed</function></funcdef>
+                <paramdef>цел <parameter>s</parameter></paramdef>
+            </funcprototype>
+        </funcsynopsis>
+        <para>
+            Задаёт состояние генератора случайных чисел, чтобы далее можно было получить
+            одну и ту же последовательность случайных чисел, соответствующую числу
+            <code role="кумир">s</code>.
+        </para>
+    </section>
+
+    <section>
         <title>МАКСЦЕЛ</title>
         <funcsynopsis role="кумир">
             <funcprototype>
@@ -657,7 +672,7 @@
             Самое большое целое число, которое можно использовать в языке Кумир:
             <mathml:math><mathml:mrow>
                 <mathml:mn>2</mathml:mn>
-                <mathml:msup><mathml:mn>31</mathml:mn></mathml:msup>
+                <mathml:msup><mathml:mn>63</mathml:mn></mathml:msup>
                 <mathml:mo>-</mathml:mo>
                 <mathml:mn>1</mathml:mn>
             </mathml:mrow></mathml:math>.

@@ -383,7 +383,7 @@ int Run::effectiveLineNo() const
 	return vm->effectiveLineNo();
 }
 
-bool Run::loadProgramFromBinaryBuffer(std::list<char> &stream, const String &filename)
+bool Run::loadProgramFromBinaryBuffer(stream_t &stream, const String &filename)
 {
 	breakpoints_.clear();
 	Kumir::EncodingError encodingError;

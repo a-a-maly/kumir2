@@ -66,12 +66,16 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг ждать(цел x) */
 	case 0x0007: {
-		int x = valuesStack_.pop().toInt();
+		Int x = valuesStack_.pop().toInt();
 		if (x < 0) {
 			error_ = Kumir::Core::fromUtf8("Отрицательное время");
 		} else {
-			uint32_t msec = static_cast<uint32_t>(x);
-			(*delay_)(msec);
+			uint64_t msec = static_cast<uint64_t>(x);
+			if (uint32_t(msec) != msec) {
+				error_ = Kumir::Core::fromUtf8("Слишком большое время");
+			} else {
+				(*delay_)(uint32_t(msec));
+			}
 		}
 		break;
 	}
@@ -130,6 +134,12 @@ void KumirVM::do_stdcall(uint16_t alg)
 		Int r = Kumir::Random::irand(x, y);
 		valuesStack_.push(Variable(r));
 		error_ = Kumir::Core::getError();
+		break;
+	}
+	/* алг цел rand_seed(цел x) */
+	case 0x0032: {
+		Int x = valuesStack_.pop().toInt();
+		Kumir::Random::seed(x);
 		break;
 	}
 	/* алг цел irnd(цел x) */
@@ -233,7 +243,7 @@ void KumirVM::do_stdcall(uint16_t alg)
 	}
 	/* алг цел МАКСЦЕЛ */
 	case 0x001c: {
-		Int r = INT32_MAX;
+		Int r = INT64_MAX;
 		valuesStack_.push(Variable(r));
 		break;
 	}

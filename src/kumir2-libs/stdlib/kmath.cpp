@@ -53,9 +53,9 @@ void Random::init()
 }
 
 
-void Random::rand_seed(Int seed)
+void Random::seed(Int s)
 {
-	gen.seed(seed);
+	gen.seed(s);
 }
 
 Int Random::irand(Int a, Int b)

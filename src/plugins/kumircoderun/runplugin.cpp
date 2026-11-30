@@ -96,10 +96,10 @@ QPair<quint32, quint32> KumirRunPlugin::currentColumn() const
 
 bool KumirRunPlugin::loadProgram(const RunnableProgram &program)
 {
-	const QString programFileName = program.sourceFileName.isEmpty()
+	QString programFileName = program.sourceFileName.isEmpty()
 		? program.executableFileName : program.sourceFileName;
 	bool ok = false;
-	std::list<char> buffer;
+	Bytecode::stream_t buffer;
 	for (int i = 0; i < program.executableData.size(); i++) {
 		buffer.push_back(program.executableData[i]);
 	}

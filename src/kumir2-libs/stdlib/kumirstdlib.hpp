@@ -246,7 +246,7 @@ public:
 	static void init();
 	static void finalize() {}
 
-	static void rand_seed(Int x);
+	static void seed(Int s);
 	static Int irand(Int a, Int b);
 	static Int irnd(Int x);
 	static Real rrand(Real a, Real b);

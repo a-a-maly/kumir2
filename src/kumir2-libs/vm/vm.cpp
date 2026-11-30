@@ -2185,7 +2185,7 @@ bool KumirVM::canStepOut() const
 	}
 }
 
-bool KumirVM::loadProgramFromBinaryBuffer(std::list<char> &stream, bool isMain, const String &filename, String &error)
+bool KumirVM::loadProgramFromBinaryBuffer(stream_t &stream, bool isMain, const String &filename, String &error)
 {
 	breakpointsTable_.reset();
 	error.clear();

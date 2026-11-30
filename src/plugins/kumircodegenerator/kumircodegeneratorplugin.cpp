@@ -133,7 +133,7 @@ void KumirCodeGeneratorPlugin::generateExecutable(
     data.versionMaj = 2;
     data.versionMin = 0;
     data.versionRel = 90;
-    std::list<char> buffer;
+    Bytecode::stream_t buffer;
     if (textMode_) {
         std::ostringstream stream;
         Bytecode::bytecodeToTextStream(stream, data);
@@ -146,7 +146,7 @@ void KumirCodeGeneratorPlugin::generateExecutable(
     else {
         out.clear();
         Bytecode::bytecodeToDataStream(buffer, data);
-        for (std::list<char>::const_iterator it=buffer.begin(); it!=buffer.end(); ++it) {
+        for (Bytecode::stream_t::const_iterator it=buffer.begin(); it!=buffer.end(); ++it) {
             out.push_back(*it);
         }
         mimeType = MIME_BYTECODE_BINARY;

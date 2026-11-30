@@ -3,6 +3,7 @@
 
 #define DO_NOT_DECLARE_STATIC
 #include <kumir2-libs/vm/vm.hpp>
+#include <kumir2-libs/vm/vm_tableelem.hpp>
 //#include <kumir2-libs/vm/vm_abstract_handlers.h>
 #include <kumir2/runinterface.h>
 //#include "kumvariablesmodel.h"
@@ -91,7 +92,7 @@ public:
 	int effectiveLineNo() const;
 
 	bool loadProgramFromBinaryBuffer(
-		std::list<char> &stream,
+		Bytecode::stream_t &stream,
 		const Kumir::String &filename
 	);
 

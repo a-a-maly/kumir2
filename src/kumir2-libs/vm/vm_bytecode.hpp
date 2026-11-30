@@ -19,10 +19,10 @@ struct Data {
 	unsigned long lastModified;
 };
 
-bool isValidSignature(const std::list<char> &ds);
+bool isValidSignature(const stream_t &ds);
 VM_DLL void bytecodeToDataStream(std::ostream &ds, const Data &data);
-VM_DLL void bytecodeToDataStream(std::list<char> &ds, const Data &data);
-VM_DLL void bytecodeFromDataStream(std::list<char> &ds, Data &data);
+VM_DLL void bytecodeToDataStream(stream_t &ds, const Data &data);
+VM_DLL void bytecodeFromDataStream(stream_t &ds, Data &data);
 VM_DLL void bytecodeFromDataStream(std::istream &is, Data &data);
 VM_DLL void bytecodeToTextStream(std::ostream &ts, const Data &data);
 
