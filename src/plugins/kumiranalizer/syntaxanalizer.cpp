@@ -5,6 +5,8 @@
 #include <iostream>
 #include <fstream>
 
+#include <kumir2-libs/stdlib/kqstring.hpp>
+#include <kumir2-libs/stdlib/kmath.hpp>
 #include <kumir2-libs/dataformats/ast_variable.h>
 #include <kumir2-libs/dataformats/ast_type.h>
 #include <kumir2-libs/errormessages/errormessages.h>
@@ -1237,14 +1239,14 @@ void SyntaxAnalizer::buildTables(bool isInternalBuild)
 				for (size_t e = 0; e < programData.d.size(); e++) {
 					const Bytecode::TableElem &elem = programData.d.at(e);
 					if (elem.type == Bytecode::EL_FUNCTION || elem.type == Bytecode::EL_MAIN) {
-						const QString algName = QString::fromStdWString(elem.name);
+						QString algName = Kumir::fromKString(elem.name);
 						if (algName.length() > 0 && !algName.startsWith("_")) {
 							AST::AlgorithmPtr  alg = AST::AlgorithmPtr(new AST::Algorithm);
 							alg->header.name = algName;
 							alg->header.implType = AST::AlgorhitmExternal;
 							alg->header.external.moduleName = canonicalName;
 							alg->header.external.id = elem.id;
-							const QString signature = QString::fromStdWString(elem.signature);
+							const QString signature = Kumir::fromKString(elem.signature);
 							QStringList algSig = signature.split(":");
 							alg->header.returnType = typeFromSignature(algSig[0]);
 							if (algSig.size() > 1) {
@@ -1846,14 +1848,14 @@ AST::ModulePtr SyntaxAnalizer::loadKodFile(const QString &name, QString &error)
 		for (size_t e = 0; e < programData.d.size(); e++) {
 			const Bytecode::TableElem &elem = programData.d.at(e);
 			if (elem.type == Bytecode::EL_FUNCTION || elem.type == Bytecode::EL_MAIN) {
-				const QString algName = QString::fromStdWString(elem.name);
+				QString algName = Kumir::fromKString(elem.name);
 				if (algName.length() > 0 && !algName.startsWith("_")) {
 					AST::Algorithm *alg = new AST::Algorithm;
 					alg->header.name = algName;
 					alg->header.implType = AST::AlgorhitmExternal;
 					alg->header.external.moduleName = canonicalName;
 					alg->header.external.id = elem.id;
-					const QString signature = QString::fromStdWString(elem.signature);
+					const QString signature = Kumir::fromKString(elem.signature);
 					QStringList algSig = signature.split(":");
 					alg->header.returnType = typeFromSignature(algSig[0]);
 					if (algSig.size() > 1) {
@@ -4053,7 +4055,8 @@ QVariant SyntaxAnalizer::parseConstant(const std::list<LexemPtr> &constant,
 			bool isHex = false;
 
 			if (pt == AST::TypeInteger) {
-				integerOverflow = !Kumir::Converter::isCorrectIntegerConstant(val.toStdWString());
+				Kumir::String ks = Kumir::toKString(val);
+				integerOverflow = !Kumir::Converter::isCorrectIntegerConstant(ks);
 				isHex = val.startsWith("$") || val.startsWith("-$") || val.startsWith("0x") || val.startsWith("-0x");
 				if (!isHex) {
 					// Check for leading zeroes
@@ -4079,7 +4082,8 @@ QVariant SyntaxAnalizer::parseConstant(const std::list<LexemPtr> &constant,
 			) {
 				ct = AST::TypeReal;
 				Kumir::Converter::ParseError local_error = Kumir::Converter::NoError;
-				Kumir::Real value = Kumir::Converter::parseReal(val.toStdWString(), Kumir::Char('.'), local_error);
+				Kumir::String ks = Kumir::toKString(val);
+				Kumir::Real value = Kumir::Converter::parseReal(ks, Kumir::Char('.'), local_error);
 				QString err;
 				if (local_error == Kumir::Converter::WrongReal) {
 					err = _("Wrong real number");

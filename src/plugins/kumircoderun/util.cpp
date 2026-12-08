@@ -1,5 +1,6 @@
 #include "util.h"
 
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/actorinterface.h>
 
@@ -23,7 +24,7 @@ QVariant VariableToQVariant(const Variable &var)
 		} else if (var.baseType() == VT_char) {
 			result = QVariant(QChar(var.toChar()));
 		} else if (var.baseType() == VT_string) {
-			result = QVariant(QString::fromStdWString(var.toString()));
+			result = QVariant(fromKString(var.toString()));
 		} else if (var.baseType() == VT_record) {
 			QVariantList recData;
 			const AnyValue &val = var.value();
@@ -39,7 +40,7 @@ QVariant VariableToQVariant(const Variable &var)
 				} else if (field.type() == VT_char) {
 					recData << QVariant(QChar(field.toChar()));
 				} else if (field.type() == VT_string) {
-					recData << QVariant(QString::fromStdWString(field.toString()));
+					recData << QVariant(fromKString(field.toString()));
 				}
 			}
 			result = recData;
@@ -64,9 +65,9 @@ AnyValue QVariantToValue(const QVariant &var, int dim)
 		} else if (var.type() == QVariant::Bool) {
 			aval = AnyValue(var.toBool());
 		} else if (var.type() == QVariant::Char) {
-			aval = AnyValue(wchar_t(var.toChar().unicode()));
+			aval = AnyValue(Char(var.toChar().unicode()));
 		} else if (var.type() == QVariant::String) {
-			aval = AnyValue(var.toString().toStdWString());
+			aval = AnyValue(toKString(var.toString()));
 		} else if (var.type() == QVariant::List) {
 			Record record;
 			QVariantList recvals = var.toList();
@@ -82,7 +83,7 @@ AnyValue QVariantToValue(const QVariant &var, int dim)
 				} else if (rval.type() == QVariant::Char) {
 					fieldVal = AnyValue(Char(rval.toChar().unicode()));
 				} else if (rval.type() == QVariant::String) {
-					fieldVal = AnyValue(rval.toString().toStdWString());
+					fieldVal = AnyValue(toKString(rval.toString()));
 				}
 				record.fields.push_back(fieldVal);
 			}

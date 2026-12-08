@@ -1,6 +1,7 @@
 #include "consolerun.h"
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/actorinterface.h>
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include "util.h"
 
 #include <QWidget>
@@ -20,9 +21,6 @@ ExternalModuleLoadFunctor::operator()(
 	const Kumir::String &moduleLocalizedName,
 	Kumir::String *error
 ) {
-	using namespace ExtensionSystem;
-	using namespace Shared;
-
 	std::string moduleCanonicalFileName;
 	bool forceUpper = true;
 	for (int i = 0; i < (int)moduleAsciiName.size(); i++) {
@@ -40,17 +38,17 @@ ExternalModuleLoadFunctor::operator()(
 		}
 	}
 
-	ActorInterface *actor = Util::findActor(moduleAsciiName);
+	Shared::ActorInterface *actor = Util::findActor(moduleAsciiName);
 
 	if (!actor) {
-		QString localError =
-			PluginManager::instance()->loadExtraModule(moduleCanonicalFileName);
+		QString localError = ExtensionSystem::PluginManager::instance() ->
+			loadExtraModule(moduleCanonicalFileName);
 		if (localError.length() > 0) {
-			QString qModuleName = QString::fromStdWString(moduleLocalizedName);
-			Kumir::String errorMessage =
-				QString::fromUtf8(
-					"Ошибка загрузки исполнителя %1: %2"
-				).arg(qModuleName).arg(localError).toStdWString();
+			QString qModuleName = Kumir::fromKString(moduleLocalizedName);
+			QString qe = QString::fromUtf8(
+				"Ошибка загрузки исполнителя %1: %2"
+			).arg(qModuleName).arg(localError);
+			Kumir::String errorMessage = Kumir::toKString(qe);
 			if (error) {
 				error->assign(errorMessage);
 			}
@@ -60,7 +58,7 @@ ExternalModuleLoadFunctor::operator()(
 	}
 
 	if (! actor) {
-		QString qModuleName = QString::fromStdWString(moduleLocalizedName);
+		QString qModuleName = Kumir::fromKString(moduleLocalizedName);
 		QString qFileName = QString::fromStdString(moduleCanonicalFileName);
 #if defined(Q_OS_WIN32)
 		qFileName += ".dll";
@@ -69,10 +67,11 @@ ExternalModuleLoadFunctor::operator()(
 #else
 		qFileName = "lib" + qFileName + ".so";
 #endif
-		Kumir::String errorMessage = QString::fromUtf8(
+		QString qe = QString::fromUtf8(
 			"Ошибка загрузки исполнителя %1: "
 			"модуль %2 не содежит данного исполнителя"
-		).arg(qModuleName).arg(qFileName).toStdWString();
+		).arg(qModuleName).arg(qFileName);
+		Kumir::String errorMessage = Kumir::toKString(qe);
 		if (error) {
 			error->assign(errorMessage);
 			return NamesList();
@@ -81,7 +80,7 @@ ExternalModuleLoadFunctor::operator()(
 
 	NamesList namesList;
 	if (actor) { /* must check in case of exceptions disabled */
-		foreach (const ActorInterface::Function &function, actor->functionList()) {
+		foreach (const Shared::ActorInterface::Function &function, actor->functionList()) {
 			namesList.push_back(std::string(function.asciiName.constData()));
 		}
 	}
@@ -103,10 +102,8 @@ void ExternalModuleResetFunctor::operator()(
 	const Kumir::String &moduleLocalizedName,
 	Kumir::String *error
 ) {
-	using namespace Shared;
-	using namespace ExtensionSystem;
 
-	ActorInterface *actor = Util::findActor(moduleAsciiName);
+	Shared::ActorInterface *actor = Util::findActor(moduleAsciiName);
 
 	if (actor) {
 		actor->reset();
@@ -118,11 +115,12 @@ void ExternalModuleResetFunctor::operator()(
 			actorWindow->setVisible(true);
 		}
 	} else {
-		QString qModuleName = QString::fromStdWString(moduleLocalizedName);
-		Kumir::String errorMessage = QString::fromUtf8(
+		QString qModuleName = Kumir::fromKString(moduleLocalizedName);
+		QString qe = QString::fromUtf8(
 			"Ошибка инициализации исполнителя: нет исполнителя "
 			"с именем %1"
-		).arg(qModuleName).toStdWString();
+		).arg(qModuleName);
+		Kumir::String errorMessage = Kumir::toKString(qe);
 		if (error) {
 			error->assign(errorMessage);
 		}

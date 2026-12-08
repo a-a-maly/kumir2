@@ -1,4 +1,5 @@
 #include "generator.h"
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <kumir2-libs/vm/vm_tableelem.hpp>
 #include <kumir2-libs/vm/vm.hpp>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
@@ -11,6 +12,8 @@ namespace KumirCodeGenerator
 using namespace Shared;
 using Kumir::Int;
 using Kumir::Char;
+using Kumir::String;
+using Kumir::toKString;
 
 template <typename T> std::vector<T> &operator<<(std::vector<T> &vec, const T &value)
 {
@@ -83,10 +86,10 @@ static VM::AnyValue makeAnyValue(const QVariant &val
 		result = VM::AnyValue(bool(val.toBool()));
 		break;
 	case Bytecode::VT_char:
-		result = VM::AnyValue(Kumir::Char(val.toChar().unicode()));
+		result = VM::AnyValue(Char(val.toChar().unicode()));
 		break;
 	case Bytecode::VT_string:
-		result = VM::AnyValue(val.toString().toStdWString());
+		result = VM::AnyValue(toKString(val.toString()));
 		break;
 	case Bytecode::VT_record: {
 		QVariantList valueFields = val.toList();
@@ -107,7 +110,7 @@ static VM::AnyValue makeAnyValue(const QVariant &val
 				record.fields.push_back(VM::AnyValue(Char(valueFields[i - 1].toChar().unicode())));
 				break;
 			case Bytecode::VT_string:
-				record.fields.push_back(VM::AnyValue(valueFields[i - 1].toString().toStdWString()));
+				record.fields.push_back(VM::AnyValue(toKString(valueFields[i - 1].toString())));
 				break;
 			default:
 				break;
@@ -128,8 +131,8 @@ static Bytecode::TableElem makeConstant(const ConstValue &val)
 	e.type = Bytecode::EL_CONST;
 	e.vtype = val.baseType.toStdList();
 	e.dimension = val.dimension;
-	e.recordModuleLocalizedName = val.recordModuleName.toStdWString();
-	e.recordClassLocalizedName  = val.recordClassLocalizedName.toStdWString();
+	e.recordModuleLocalizedName = toKString(val.recordModuleName);
+	e.recordClassLocalizedName  = toKString(val.recordClassLocalizedName);
 	if (val.dimension == 0) {
 		VM::Variable var;
 		VM::AnyValue vv = makeAnyValue(val.value,
@@ -352,10 +355,10 @@ void Generator::generateExternTable()
 			moduleFileName = mod->header.name;
 		}
 		e.moduleAsciiName = std::string(mod->header.asciiName.constData());
-		e.moduleLocalizedName = mod->header.name.toStdWString();
-		e.name = alg->header.name.toStdWString();
-		e.signature = signature.toStdWString();
-		e.fileName = moduleFileName.toStdWString();
+		e.moduleLocalizedName = toKString(mod->header.name);
+		e.name = toKString(alg->header.name);
+		e.signature = toKString(signature);
+		e.fileName = toKString(moduleFileName);
 		byteCode_->d.push_front(e);
 	}
 	QSet<AST::ModulePtr> modulesExplicitlyImported;
@@ -384,7 +387,7 @@ void Generator::generateExternTable()
 		e.type = Bytecode::EL_EXTERN_INIT;
 		e.module = 0xFF;
 		e.algId = e.id = 0xFFFF;
-		e.moduleLocalizedName = module->header.name.toStdWString();
+		e.moduleLocalizedName = toKString(module->header.name);
 		QString moduleFileName;
 		QList<ExtensionSystem::KPlugin *> plugins =
 			ExtensionSystem::PluginManager::instance()->loadedPlugins("Actor*");
@@ -400,8 +403,8 @@ void Generator::generateExternTable()
 			}
 		}
 		e.moduleAsciiName = std::string(module->header.asciiName.constData());
-		e.moduleLocalizedName = module->header.name.toStdWString();
-		e.fileName = moduleFileName.toStdWString();
+		e.moduleLocalizedName = toKString(module->header.name);
+		e.fileName = toKString(moduleFileName);
 		byteCode_->d.push_front(e);
 	}
 }
@@ -500,15 +503,15 @@ void Generator::addKumirModule(int id, const AST::ModulePtr mod)
 		glob.type = Bytecode::EL_GLOBAL;
 		glob.module = quint8(id);
 		glob.id = quint16(i);
-		glob.name = var->name.toStdWString();
+		glob.name = toKString(var->name);
 		glob.dimension = quint8(var->dimension);
 		glob.vtype = valueType(var->baseType).toStdList();
 		glob.refvalue = valueKind(var->accessType);
 		glob.recordModuleAsciiName = var->baseType.actor ?
 			std::string(var->baseType.actor->asciiModuleName().constData()) : std::string();
 		glob.recordModuleLocalizedName = var->baseType.actor ?
-			var->baseType.actor->localizedModuleName(QLocale::Russian).toStdWString() : std::wstring();
-		glob.recordClassLocalizedName = var->baseType.name.toStdWString();
+			toKString(var->baseType.actor->localizedModuleName(QLocale::Russian)) : String();
+		glob.recordClassLocalizedName = toKString(var->baseType.name);
 		byteCode_->d.push_back(glob);
 	}
 	Bytecode::TableElem initElem;
@@ -516,7 +519,7 @@ void Generator::addKumirModule(int id, const AST::ModulePtr mod)
 	returnFromInit.type = Bytecode::RET;
 	initElem.type = Bytecode::EL_INIT;
 	initElem.module = quint8(id);
-	initElem.moduleLocalizedName = mod->header.name.toStdWString();
+	initElem.moduleLocalizedName = toKString(mod->header.name);
 	initElem.instructions = instructions(id, -1, 0, mod->impl.initializerBody).toVector().toStdVector();
 	if (!initElem.instructions.empty()) {
 		initElem.instructions << returnFromInit;
@@ -576,7 +579,7 @@ void Generator::addInputArgumentsMainAlgorhitm(int moduleId, int algorhitmId, co
 		loc.module = moduleId;
 		loc.algId = algId;
 		loc.id = 0;
-		loc.name = tr("Function return value").toStdWString();
+		loc.name = toKString(tr("Function return value"));
 		loc.dimension = 0;
 		loc.vtype = valueType(retval->baseType).toStdList();
 		loc.refvalue = Bytecode::VK_Plain;
@@ -593,14 +596,14 @@ void Generator::addInputArgumentsMainAlgorhitm(int moduleId, int algorhitmId, co
 		loc.module = moduleId;
 		loc.algId = algId;
 		loc.id = locOffset + i;
-		loc.name = var->name.toStdWString();
+		loc.name = toKString(var->name);
 		loc.dimension = var->dimension;
 		loc.vtype = valueType(var->baseType).toStdList();
 		loc.recordModuleAsciiName = var->baseType.actor ?
 			std::string(var->baseType.actor->asciiModuleName().constData()) : std::string();
 		loc.recordModuleLocalizedName = var->baseType.actor ?
-			var->baseType.actor->localizedModuleName(QLocale::Russian).toStdWString() : std::wstring();
-		loc.recordClassLocalizedName = var->baseType.name.toStdWString();
+			toKString(var->baseType.actor->localizedModuleName(QLocale::Russian)) : String();
+		loc.recordClassLocalizedName = toKString(var->baseType.name);
 		loc.recordClassAsciiName = std::string(var->baseType.asciiName.constData());
 		loc.refvalue = Bytecode::VK_Plain;
 		byteCode_->d.push_back(loc);
@@ -737,8 +740,8 @@ void Generator::addInputArgumentsMainAlgorhitm(int moduleId, int algorhitmId, co
 	func.type = Bytecode::EL_BELOWMAIN;
 	func.algId = func.id = algId;
 	func.module = moduleId;
-	func.moduleLocalizedName = mod->header.name.toStdWString();
-	func.name = QString::fromLatin1("@below_main").toStdWString();
+	func.moduleLocalizedName = toKString(mod->header.name);
+	func.name = toKString(QString::fromLatin1("@below_main"));
 	func.instructions = instrs.toVector().toStdVector();
 	byteCode_->d.push_back(func);
 
@@ -824,25 +827,25 @@ void Generator::addFunction(int id, int moduleId, Bytecode::ElemType type, const
 		loc.module = moduleId;
 		loc.algId = id;
 		loc.id = i;
-		loc.name = var->name.toStdWString();
+		loc.name = toKString(var->name);
 		loc.dimension = var->dimension;
 		loc.vtype = valueType(var->baseType).toStdList();
 		loc.refvalue = valueKind(var->accessType);
 		loc.recordModuleAsciiName = var->baseType.actor ?
 			std::string(var->baseType.actor->asciiModuleName().constData()) : std::string();
 		loc.recordModuleLocalizedName = var->baseType.actor ?
-			var->baseType.actor->localizedModuleName(QLocale::Russian).toStdWString() : std::wstring();
+			toKString(var->baseType.actor->localizedModuleName(QLocale::Russian)) : String();
 		loc.recordClassAsciiName = std::string(var->baseType.asciiName);
-		loc.recordClassLocalizedName = var->baseType.name.toStdWString();
+		loc.recordClassLocalizedName = toKString(var->baseType.name);
 		byteCode_->d.push_back(loc);
 	}
 	Bytecode::TableElem func;
 	func.type = type;
 	func.module = moduleId;
 	func.algId = func.id = id;
-	func.name = alg->header.name.toStdWString();
-	func.signature = signature.toStdWString();
-	func.moduleLocalizedName = mod->header.name.toStdWString();
+	func.name = toKString(alg->header.name);
+	func.signature = toKString(signature);
+	func.moduleLocalizedName = toKString(mod->header.name);
 	QList<Bytecode::Instruction> argHandle;
 
 	argHandle += makeLineInstructions(alg->impl.headerLexems);

@@ -2,18 +2,10 @@
 #define ENCODINGS_HPP
 
 #include "kstdlib_dll.h"
-#include <string>
-#include <stdint.h>
+#include "ktypes.hpp"
 
 namespace Kumir
 {
-
-enum Encoding {
-	DefaultEncoding, ASCII, UTF8, UTF16INTEL,
-	UTF16MOTOROLA, CP866, CP1251, KOI8R
-};
-
-enum EncodingError { NoEncodingError = 0, OutOfTable, StreamEnded };
 
 typedef const char *charptr;
 
@@ -62,11 +54,11 @@ class KS_DLL Coder
 public:
 	static std::string encode(
 		Encoding E,
-		const std::wstring &src,
+		const String &src,
 		EncodingError &error
 	);
 
-	static std::wstring decode(
+	static String decode(
 		Encoding E,
 		const std::string &src,
 		EncodingError &error

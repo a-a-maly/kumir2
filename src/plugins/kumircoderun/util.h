@@ -3,7 +3,6 @@
 
 #define DO_NOT_DECLARE_STATIC
 #include <kumir2-libs/vm/variant.hpp>
-//#include <kumir2/actorinterface.h>
 #include <QVariant>
 #include <QThread>
 

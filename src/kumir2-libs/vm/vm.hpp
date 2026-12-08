@@ -13,6 +13,13 @@
 #include "vm_abstract_handlers.h"
 #include "vm_breakpoints_table.hpp"
 
+namespace Kumir {
+	class AbstractInputBuffer;
+	class AbstractOutputBuffer;
+	struct FileType;
+}
+
+
 namespace VM
 {
 
@@ -143,24 +150,16 @@ public /*methods*/:
 		}
 	}
 
-	void setConsoleInputBuffer(Kumir::AbstractInputBuffer *b)
-	{
-		consoleInputBuffer_ = b;
-		Kumir::Files::setConsoleInputBuffer(b);
-	}
+	void setConsoleInputBuffer(Kumir::AbstractInputBuffer *b);
 
-	Kumir::AbstractInputBuffer *consoleInputBuffer() const
+	Kumir::AbstractInputBuffer *getConsoleInputBuffer() const
 	{
 		return consoleInputBuffer_;
 	}
 
-	void setConsoleOutputBuffer(Kumir::AbstractOutputBuffer *b)
-	{
-		consoleOutputBuffer_ = b;
-		Kumir::Files::setConsoleOutputBuffer(b);
-	}
+	void setConsoleOutputBuffer(Kumir::AbstractOutputBuffer *b);
 
-	Kumir::AbstractOutputBuffer *consoleOutputBuffer() const
+	Kumir::AbstractOutputBuffer *getConsoleOutputBuffer() const
 	{
 		return consoleOutputBuffer_;
 	}

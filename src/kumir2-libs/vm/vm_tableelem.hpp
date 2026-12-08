@@ -1,8 +1,6 @@
 #ifndef BYTECODE_TABLEELEM_H
 #define BYTECODE_TABLEELEM_H
 
-//#define DO_NOT_DECLARE_STATIC
-//#include <kumir2-libs/stdlib/kumirstdlib.hpp>
 #include "variant.hpp"
 #include "vm_instruction.hpp"
 

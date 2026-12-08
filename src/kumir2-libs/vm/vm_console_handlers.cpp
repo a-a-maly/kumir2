@@ -1,22 +1,19 @@
 #include "vm_console_handlers.hpp"
-#include <stdio.h>
+#include "kumir2-libs/stdlib/kmath.hpp"
 
 
 namespace VM {
 namespace Console {
 
-static void do_output(const String &s, const Encoding locale)
+static inline void do_output(const std::string &s)
 {
-	EncodingError encodingError;
-	std::string ls = Coder::encode(locale, s, encodingError);
-	fwrite(ls.data(), 1, ls.size(), stdout);
-}
-
-static void do_output(const std::string &s, const Encoding locale)
-{
-//	do_output(Core::fromUtf8(s), locale);
 	fwrite(s.data(), 1, s.size(), stdout);
 }
+static inline void do_output(const String &s, Encoding locale)
+{
+	do_output(Core::toEncoding(locale, s));
+}
+
 
 
 InputFunctor::InputFunctor() :
@@ -177,7 +174,7 @@ void ReturnMainValueFunctor::operator()(
 	} else if (reference.dimension() == 1) {
 		int bounds[7];
 		reference.getEffectiveBounds(bounds);
-		do_output("{ ", locale_);
+		do_output("{ ");
 		for (int x = bounds[0]; x <= bounds[1]; x++) {
 			repr.clear();
 			if (reference.hasValue(x)) {
@@ -190,16 +187,16 @@ void ReturnMainValueFunctor::operator()(
 			}
 			do_output(repr, locale_);
 			if (x < bounds[1]) {
-				do_output(", ", locale_);
+				do_output(", ");
 			}
 		}
-		do_output(" }", locale_);
+		do_output(" }");
 	} else if (reference.dimension() == 2) {
 		int bounds[7];
 		reference.getEffectiveBounds(bounds);
-		do_output("{ ", locale_);
+		do_output("{ ");
 		for (int y = bounds[0]; y <= bounds[1]; y++) {
-			do_output("{ ", locale_);
+			do_output("{ ");
 			for (int x = bounds[2]; x <= bounds[3]; x++) {
 				repr.clear();
 				if (reference.hasValue(y, x)) {
@@ -212,23 +209,23 @@ void ReturnMainValueFunctor::operator()(
 				}
 				do_output(repr, locale_);
 				if (x < bounds[1]) {
-					do_output(", ", locale_);
+					do_output(", ");
 				}
 			}
-			do_output(" }", locale_);
+			do_output(" }");
 			if (y < bounds[1]) {
-				do_output(", ", locale_);
+				do_output(", ");
 			}
 		}
-		do_output(" }", locale_);
+		do_output(" }");
 	} else if (reference.dimension() == 3) {
 		int bounds[7];
 		reference.getEffectiveBounds(bounds);
-		do_output("{ ", locale_);
+		do_output("{ ");
 		for (int z = bounds[0]; z <= bounds[1]; z++) {
-			do_output("{ ", locale_);
+			do_output("{ ");
 			for (int y = bounds[2]; y <= bounds[3]; y++) {
-				do_output("{ ", locale_);
+				do_output("{ ");
 				for (int x = bounds[4]; x <= bounds[5]; x++) {
 					repr.clear();
 					if (reference.hasValue(z, y, x)) {
@@ -241,23 +238,23 @@ void ReturnMainValueFunctor::operator()(
 					}
 					do_output(repr, locale_);
 					if (x < bounds[1]) {
-						do_output(", ", locale_);
+						do_output(", ");
 					}
 				}
-				do_output(" }", locale_);
+				do_output(" }");
 				if (y < bounds[1]) {
-					do_output(", ", locale_);
+					do_output(", ");
 				}
 			}
-			do_output(" }", locale_);
+			do_output(" }");
 			if (z < bounds[1]) {
-				do_output(", ", locale_);
+				do_output(", ");
 			}
 		}
-		do_output(" }", locale_);
+		do_output(" }");
 	}
 	if (true) {
-		do_output("\n", locale_);
+		do_output("\n");
 	}
 	fflush(stdout);
 }
@@ -279,7 +276,7 @@ void GetMainArgumentFunctor::init(const std::deque<std::string> args)
 {
 	currentArgument_ = 0;
 	bool argumentsScope = false;
-	for (int i = 1; i < (int)args.size(); i++) {
+	for (int i = 1; i < (int) args.size(); i++) {
 		const std::string &arg = args[i];
 		if (arg.length() == 0) {
 			continue;
@@ -291,8 +288,7 @@ void GetMainArgumentFunctor::init(const std::deque<std::string> args)
 				argumentsScope = true;
 			}
 		} else {
-			EncodingError encodingError;
-			m_arguments.push_back(Coder::decode(locale_, arg, encodingError));
+			m_arguments.push_back(Core::fromEncoding(locale_, arg));
 		}
 	}
 }
@@ -314,7 +310,6 @@ String GetMainArgumentFunctor::decodeHttpStringValue(const std::string &s)
 	size_t cpos = 0;
 	std::string utf8string;
 	utf8string.reserve(s.length());
-	EncodingError encodingError;
 	while (cpos < s.length()) {
 		if (s[cpos] == '%'
 			&& cpos + 2 < s.length()
@@ -323,7 +318,7 @@ String GetMainArgumentFunctor::decodeHttpStringValue(const std::string &s)
 		) {
 			std::string hexcode = std::string("0x") + s.substr(cpos + 1, 2);
 			bool ok;
-			int value = Converter::stringToInt(Coder::decode(ASCII, hexcode, encodingError), ok);
+			int value = Converter::stringToInt(Core::fromAscii(hexcode), ok);
 			char ch = (char)value;
 			utf8string.push_back(ch);
 			cpos += 3;
@@ -333,7 +328,7 @@ String GetMainArgumentFunctor::decodeHttpStringValue(const std::string &s)
 		}
 
 	}
-	result = Coder::decode(UTF8, utf8string, encodingError);
+	result = Core::fromUtf8(utf8string);
 	return result;
 }
 
@@ -381,7 +376,6 @@ bool GetMainArgumentFunctor::readScalarArgument(
 		if (!quietMode_) {
 			IO::writeString(0, message);
 		}
-		//stream = IO::InputStream(stdin, locale_);
 	}
 	if (type == VM::VT_int) {
 		val = IO::readInteger(stdin_);

@@ -1,7 +1,10 @@
 #include "kumirstdlib.hpp"
+#include "kmath.hpp"
+#include "encodings.hpp"
 
 #if defined(WIN32) || defined(_WIN32)
-# define NOMINMAX
+# undef  NOMINMAX
+# define NOMINMAX 1
 # include <Windows.h>
 #else
 # include <sys/time.h>
@@ -206,7 +209,7 @@ Int Math::iabs(Int x)
 {
 	unsigned int y = (unsigned int) x;
 	if (y == 0x80000000U) {
-		Core::abort(L"Целочисленное переполнение");
+		Core::abort(u"Целочисленное переполнение");
 		return 0;
 	}
 
@@ -217,7 +220,7 @@ Int Math::intt(Real x)
 {
 	Real y = ::floor(x);
 	if (!(INT64_MIN <= y && y <= INT64_MAX)) {
-		Core::abort(L"Целочисленное переполнение");
+		Core::abort(u"Целочисленное переполнение");
 		return 0;
 	}
 	return (Int) y;
@@ -228,7 +231,7 @@ Real Math::arcsin(Real x)
 	if (-1.0 <= x && x <= 1.0) {
 		return ::asin(x);
 	} else {
-		Core::abort(L"Неверный аргумент обратной тригонометрической функции");
+		Core::abort(u"Неверный аргумент обратной тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -238,7 +241,7 @@ Real Math::arccos(Real x)
 	if (-1.0 <= x && x <= 1.0) {
 		return ::acos(x);
 	} else {
-		Core::abort(L"Неверный аргумент обратной тригонометрической функции");
+		Core::abort(u"Неверный аргумент обратной тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -249,7 +252,7 @@ Real Math::arctg(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент обратной тригонометрической функции");
+		Core::abort(u"Неверный аргумент обратной тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -260,7 +263,7 @@ Real Math::arcctg(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент обратной тригонометрической функции");
+		Core::abort(u"Неверный аргумент обратной тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -272,7 +275,7 @@ Real Math::sin(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент тригонометрической функции");
+		Core::abort(u"Неверный аргумент тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -283,7 +286,7 @@ Real Math::cos(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент тригонометрической функции");
+		Core::abort(u"Неверный аргумент тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -294,7 +297,7 @@ Real Math::tg(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент тригонометрической функции");
+		Core::abort(u"Неверный аргумент тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -305,7 +308,7 @@ Real Math::ctg(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент тригонометрической функции");
+		Core::abort(u"Неверный аргумент тригонометрической функции");
 		return 0.0;
 	}
 }
@@ -316,7 +319,7 @@ Real Math::exp(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент экспоненты");
+		Core::abort(u"Неверный аргумент экспоненты");
 		return 0.0;
 	}
 }
@@ -331,7 +334,7 @@ Real Math::ln(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент логарифма");
+		Core::abort(u"Неверный аргумент логарифма");
 		return 0.0;
 	}
 }
@@ -346,7 +349,7 @@ Real Math::lg(Real x)
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Неверный аргумент логарифма");
+		Core::abort(u"Неверный аргумент логарифма");
 		return 0.0;
 	}
 }
@@ -355,14 +358,14 @@ Real Math::sqrt(Real x)
 {
 	if (!(x > 0.0)) {
 		if (x != 0.0)
-			Core::abort(L"Нельзя извлечь квадратный корень из отрицательного числа");
+			Core::abort(u"Нельзя извлечь квадратный корень из отрицательного числа");
 		return 0.0;
 	}
 	Real res = ::sqrt(x);
 	if (isCorrectReal(res)) {
 		return res;
 	} else {
-		Core::abort(L"Квадратный корень из бесконечности слишком велик");
+		Core::abort(u"Квадратный корень из бесконечности слишком велик");
 		return 0.0;
 	}
 }
@@ -371,7 +374,7 @@ Real Math::pow(Real a, Real b)
 {
 	Real res = ::pow(a, b);
 	if (!Math::isCorrectReal(res)) {
-		Core::abort(L"Ошибка возведения в степень");
+		Core::abort(u"Ошибка возведения в степень");
 		return 0.0;
 	}
 	return res;
@@ -379,9 +382,9 @@ Real Math::pow(Real a, Real b)
 
 Int Math::ipow(Int a, Int b)
 {
-	static const String e_unwhole = L"Результат - не целое число";
-	static const String e_ovfl = L"Целочисленное переполнение";
-	static const String e_divz = L"Деление на ноль";
+	static const String e_unwhole = u"Результат - не целое число";
+	static const String e_ovfl = u"Целочисленное переполнение";
+	static const String e_divz = u"Деление на ноль";
 
 	if (b == 0) {
 		return 1;
@@ -466,7 +469,7 @@ Int Math::ipow(Int a, Int b)
 Int Math::div(Int a, Int b)
 {
 	if (b <= 0) {
-		Core::abort(L"Деление на ненатуральное число");
+		Core::abort(u"Деление на ненатуральное число");
 		return 0;
 	}
 
@@ -480,7 +483,7 @@ Int Math::div(Int a, Int b)
 Int Math::mod(Int a, Int b)
 {
 	if (b <= 0) {
-		Core::abort(L"Деление на ненатуральное число");
+		Core::abort(u"Деление на ненатуральное число");
 		return 0;
 	}
 
@@ -858,10 +861,10 @@ String Converter::sprintfReal(
 		}
 	}
 
-	EncodingError encodingError;
-	String result = Coder::decode(ASCII, ascii, encodingError);
+	String result = Core::fromAscii(ascii);
 	return result;
 }
+
 
 bool Converter::stringToBoolDef(const String &str, bool def)
 {
@@ -892,6 +895,116 @@ bool Converter::stringToBoolDef(const String &str, bool def)
 		}
 	}
 	return def;
+}
+
+
+uint16_t StringUtils::code(Char ch)
+{
+	EncodingError error;
+	unsigned char value = CP1251CodingTable::enc(ch, error);
+	if (error) {
+		if (OutOfTable == error) {
+			Core::abort(Core::fromUtf8("Символ вне кодировки CP-1251"));
+		} else {
+			Core::abort(Core::fromUtf8("Ошибка кодирования символа"));
+		}
+	}
+	return static_cast<uint16_t>(value);
+}
+
+Char StringUtils::symbol(Int code)
+{
+	if (code < 0 || code > 255) {
+		Core::abort(Core::fromUtf8("Код вне диапазона [0..255]"));
+		return u'\0';
+	} else {
+		char buf[2] = { static_cast<char>(code), '\0' };
+		charptr p = reinterpret_cast<charptr>(&buf);
+		EncodingError encodingError;
+		uint32_t val = CP1251CodingTable::dec(p, encodingError);
+		if (OutOfTable == encodingError) {
+			Core::abort(Core::fromUtf8("Символ с таким кодом не определен в кодировке CP-1251"));
+		}
+		return static_cast<Char>(val);
+	}
+}
+
+Char StringUtils::unisymbol(Int code)
+{
+	if (code < 0 || code > 65535) {
+		Core::abort(Core::fromUtf8("Код вне диапазона [0..65535]"));
+		return u'\0';
+	} else {
+		return static_cast<Char>(code);
+	}
+}
+
+Int StringUtils::find(Int from, const String &substr, const String &s)
+{
+	if (from < 1) {
+		Core::abort(Core::fromUtf8("Индекс меньше 1"));
+		return 0;
+	}
+	size_t start = static_cast<size_t>(from - 1);
+	size_t pos = s.find(substr, start);
+	if (pos == String::npos) {
+		return 0;
+	} else {
+		return static_cast<Int>(pos + 1);
+	}
+}
+
+void StringUtils::insert(const String &substr, String &s, Int pos)
+{
+	if (pos < 1) {
+		Core::abort(Core::fromUtf8("Индекс меньше 1"));
+	} else if (pos - 1 >= (Int)(s.length())) {
+		s.append(substr);
+	} else {
+		size_t spos = static_cast<size_t>(pos - 1);
+		s.insert(spos, substr);
+	}
+}
+
+void StringUtils::remove(String &s, Int pos, Int count)
+{
+	if (pos < 1) {
+		Core::abort(Core::fromUtf8("Индекс меньше 1"));
+		return;
+	}
+	if (count < 0) {
+		Core::abort(Core::fromUtf8("Количество удаляемых символов меньше 0"));
+		return;
+	}
+	if (count == 0) {
+		return;
+	}
+	if (pos - 1 + count > (Int)(s.length())) {
+		s.resize(static_cast<size_t>(pos - 1));
+	} else {
+		s.replace(static_cast<size_t>(pos - 1), static_cast<size_t>(count), String());
+	}
+}
+
+void StringUtils::replace(
+	String &s,
+	const String &oldSubstr,
+	const String &newSubstr,
+	bool all
+) {
+	size_t pos = 0;
+	while (true) {
+		pos = s.find(oldSubstr, pos);
+		if (pos == String::npos) {
+			break;
+		}
+		s.replace(pos, oldSubstr.length(), newSubstr);
+		if (all) {
+			pos += newSubstr.length();
+		} else {
+			break;
+		}
+	}
 }
 
 

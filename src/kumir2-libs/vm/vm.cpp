@@ -1,4 +1,6 @@
 #include "vm.hpp"
+#include "kumir2-libs/stdlib/kfiles.hpp"
+#include "kumir2-libs/stdlib/kmath.hpp"
 #include <fstream>
 #include <set>
 
@@ -6,6 +8,18 @@ const int MAX_RECURSION_SIZE = 4000;
 
 namespace VM
 {
+
+void KumirVM::setConsoleInputBuffer(Kumir::AbstractInputBuffer *b)
+{
+	consoleInputBuffer_ = b;
+	Kumir::Files::setConsoleInputBuffer(b);
+}
+
+void KumirVM::setConsoleOutputBuffer(Kumir::AbstractOutputBuffer *b)
+{
+	consoleOutputBuffer_ = b;
+	Kumir::Files::setConsoleOutputBuffer(b);
+}
 
 uint8_t KumirVM::returnCode() const
 {
@@ -208,8 +222,7 @@ void KumirVM::setProgram(const Bytecode::Data &program, bool isMain, const Strin
 					modulePath.push_back(Kumir::Char('/'));
 					modulePath += e.fileName;
 				}
-				Kumir::EncodingError encodingError;
-				const std::string filename = Kumir::Coder::encode(VM_LOCALE, modulePath, encodingError);
+				std::string filename = Kumir::Core::toEncoding(VM_LOCALE, modulePath);
 				std::ifstream externalfile(filename.c_str());
 				if (
 					!Kumir::Files::exist(modulePath)
@@ -280,11 +293,9 @@ void KumirVM::setProgram(const Bytecode::Data &program, bool isMain, const Strin
 			reference.moduleAsciiName = e.moduleAsciiName;
 			reference.moduleLocalizedName = e.moduleLocalizedName;
 			reference.fileName = e.fileName;
-			Kumir::EncodingError encodingError;
-			reference.platformModuleName = Kumir::Coder::encode(
+			reference.platformModuleName = Kumir::Core::toEncoding(
 					VM_LOCALE,
-					makeCanonicalName(e.fileName),
-					encodingError
+					makeCanonicalName(e.fileName)
 				);
 			moduleContexts_[currentModuleContext].externInits.push_back(reference);
 			if (externalModuleLoad_) {
@@ -305,11 +316,9 @@ void KumirVM::setProgram(const Bytecode::Data &program, bool isMain, const Strin
 			reference.moduleAsciiName = e.moduleAsciiName;
 			reference.moduleLocalizedName = e.moduleLocalizedName;
 			reference.fileName = e.fileName;
-			Kumir::EncodingError encodingError;
-			reference.platformModuleName = Kumir::Coder::encode(
+			reference.platformModuleName = Kumir::Core::toEncoding(
 					VM_LOCALE,
-					makeCanonicalName(e.fileName),
-					encodingError
+					makeCanonicalName(e.fileName)
 				);
 			moduleContexts_[currentModuleContext].externs[key] = reference;
 			if (externalModuleLoad_) {
@@ -974,14 +983,14 @@ void KumirVM::do_call(uint8_t mod, uint16_t alg)
 				}
 			} else if (externalModuleCall_) {
 				uint16_t algKey = reference.funcKey & 0xffff;
-				const std::string moduleAsciiName = reference.moduleAsciiName;
-				const Kumir::String moduleLocalizedName = reference.moduleLocalizedName;
+				std::string moduleAsciiName = reference.moduleAsciiName;
+				Kumir::String moduleLocalizedName = reference.moduleLocalizedName;
 				if (stacksMutex_) {
 					stacksMutex_->lock();
 				}
-				int argsCount = valuesStack_.pop().toInt();
+				Int argsCount = valuesStack_.pop().toInt();
 				std::deque<Variable> args;
-				for (int i = 0; i < argsCount; i++) {
+				for (Int i = 0; i < argsCount; i++) {
 					Variable arg = valuesStack_.pop();
 					args.push_front(arg);
 				}
@@ -1062,7 +1071,7 @@ void KumirVM::do_setarr(uint8_t s, uint16_t id)
 		stacksMutex_->lock();
 	}
 	Variable &var = findVariable(s, id);
-	const int dim = var.dimension();
+	int dim = var.dimension();
 	int bounds[7];
 	if (dim > 0) {
 		String name;
@@ -1119,7 +1128,7 @@ void KumirVM::do_updarr(uint8_t s, uint16_t id)
 		stacksMutex_->lock();
 	}
 	Variable &var = findVariable(s, id);
-	const int dim = var.dimension();
+	int dim = var.dimension();
 	int bounds[7];
 	if (dim > 0) {
 		String name;
@@ -2061,10 +2070,10 @@ void KumirVM::do_inrange()
 	Variable from = valuesStack_.pop();
 	Variable step = valuesStack_.pop();
 
-	int iValue = value.toInt();
-	int iStep = step.toInt();
-	int iFrom = from.toInt();
-	int iTo = to.toInt();
+	Int iValue = value.toInt();
+	Int iStep = step.toInt();
+	Int iFrom = from.toInt();
+	Int iTo = to.toInt();
 	bool res = iStep >= 0
 		? (iFrom <= iValue) && (iValue <= iTo)
 		: (iFrom >= iValue) && (iValue >= iTo);

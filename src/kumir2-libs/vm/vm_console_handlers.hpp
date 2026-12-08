@@ -2,6 +2,8 @@
 #define VM_CONSOLE_HANDLERS_HPP
 
 #include "vm_abstract_handlers.h"
+#include "kumir2-libs/stdlib/kfiles.hpp"
+
 
 namespace VM
 {

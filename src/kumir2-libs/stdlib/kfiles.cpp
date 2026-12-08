@@ -1,12 +1,17 @@
 #include "kumirstdlib.hpp"
+#include "kfiles.hpp"
+#include "kmath.hpp"
+#include "encodings.hpp"
 
 #if defined(WIN32) || defined(_WIN32)
-# define NOMINMAX
+# undef  NOMINMAX 
+# define NOMINMAX 1
 # include <Windows.h>
 #else
 # include <sys/stat.h>
 # include <errno.h>
 # include <unistd.h>
+# include <limits.h>
 #endif
 
 #include <string.h>
@@ -32,6 +37,20 @@ static Encoding LOCALE_ENCODING = CP866;
 static Encoding LOCALE_ENCODING = UTF8;
 #endif
 
+
+#if defined(WIN32) || defined(_WIN32)
+static std::wstring u16towstr(const std::u16string u16str)
+{
+	static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t must be 16-bit");
+	return std::wstring(u16str.cbegin(), u16str.cend());
+}
+
+static std::u16string wtou16str(const std::wstring wstr)
+{
+	static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t must be 16-bit");
+	return std::u16string(wstr.cbegin(), wstr.cend());
+}
+#endif
 
 AbstractInputBuffer::~AbstractInputBuffer()
 {
@@ -187,57 +206,52 @@ void Files::setFileEncoding(const String &enc)
 	}
 }
 
-String Files::getAbsolutePath(const String &fileName)
-{
-#if defined(WIN32) || defined(_WIN32)
-	wchar_t cwd[1024];
-	GetCurrentDirectoryW(1024, cwd);
-	String workDir;
-	workDir = String(cwd);
-	workDir.push_back(Char('\\'));
-	String absPath;
-	if (
-		fileName.length() == 0 ||
-		(fileName.length() > 2 && fileName.at(1) == Char(':') && fileName.at(2) == Char('\\'))
-	) {
-		absPath = fileName;
-	} else {
-		absPath = workDir + fileName;
-	}
-	return getNormalizedPath(absPath, Char('\\'));
-#else
-	char cwd[1024];
-	getcwd(cwd, 1024 * sizeof(char));
-	String workDir;
-	std::string sworkDir = std::string(cwd);
-	workDir = Core::fromUtf8(sworkDir);
-	workDir.push_back(Char('/'));
-	String absPath;
-	if (fileName.length() == 0 || fileName.at(0) == Char('/')) {
-		absPath = fileName;
-	} else {
-		absPath = workDir + fileName;
-	}
-	return getNormalizedPath(absPath, Char('/'));
-#endif
-}
-
 String Files::CurrentWorkingDirectory()
 {
 #if defined(WIN32) || defined(_WIN32)
 	wchar_t cwd[1024];
 	GetCurrentDirectoryW(1024, cwd);
-	String workDir;
-	workDir = String(cwd);
+	String workDir = wtou16str(std::wstring(cwd));
 	return workDir;
 #else
-	char cwd[1024];
-	getcwd(cwd, 1024 * sizeof(char));
-	String workDir;
-	std::string sworkDir = std::string(cwd);
-	workDir = Core::fromUtf8(sworkDir);
-	return workDir;
+	String res;
+	size_t size = PATH_MAX;
+	char *cwd = (char*) malloc(size);
+	char *pwd = getcwd(cwd, size);
+	if (pwd == NULL) {
+		Core::abort(Core::fromUtf8("Неизвестная текущая директория"));
+	} else {
+		res = Core::fromUtf8(std::string(cwd));
+	}
+
+	free(cwd);
+	return res;
 #endif
+}
+
+String Files::getAbsolutePath(const String &fname)
+{
+	String absPath;
+	
+#if defined(WIN32) || defined(_WIN32)
+	Char sep('\\');
+	if (
+		fname.length() == 0 ||
+		(fname.length() > 2 && fname.at(1) == Char(':') && fname.at(2) == sep)
+	) {
+		absPath = fname;
+	} else {
+		absPath = CurrentWorkingDirectory() + sep + fname;
+	}
+#else
+	Char sep('/');
+	if (fname.length() == 0 || fname.at(0) == sep) {
+		absPath = fname;
+	} else {
+		absPath = CurrentWorkingDirectory() + sep + fname;
+	}
+#endif
+	return getNormalizedPath(absPath, sep);
 }
 
 String Files::getNormalizedPath(const String &path, Char sep)
@@ -280,12 +294,10 @@ bool Files::canOpenForRead(const String &fileName)
 #if defined(WIN32) || defined(_WIN32)
 	return exist(fileName); // TODO implement me
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
-	path[pl] = '\0';
+	std::string localName = Kumir::Core::toUtf8(fileName);
+	const char *path = localName.c_str();
 	struct stat st;
 	int res = stat(path, &st);
-	free(path);
 
 	bool exists = (res == 0);
 	bool readAsOwner = false;
@@ -310,9 +322,8 @@ bool Files::canOpenForWrite(const String &fileName)
 	return true; // TODO implement me
 #else
 
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
-	path[pl] = '\0';
+	std::string localName = Kumir::Core::toUtf8(fileName);
+	char *path = &localName[0];
 	struct stat st;
 	int res = stat(path, &st);
 	bool exists = res == 0;
@@ -351,7 +362,6 @@ bool Files::canOpenForWrite(const String &fileName)
 			}
 		}
 	}
-	free(path);
 	bool result = writeAsOwner || writeAsGroup || writeAsOther;
 	return result;
 #endif
@@ -360,11 +370,11 @@ bool Files::canOpenForWrite(const String &fileName)
 bool Files::exist(const String &fileName)
 {
 #if defined(WIN32) || defined(_WIN32)
-	DWORD dwAttrib = GetFileAttributesW(fileName.c_str());
+	std::wstring fname = u16towstr(fileName);
+	DWORD dwAttrib = GetFileAttributesW(fname.c_str());
 	return dwAttrib != INVALID_FILE_ATTRIBUTES;
 #else
-	EncodingError encodingError;
-	std::string localName = Kumir::Coder::encode(Kumir::UTF8, fileName, encodingError);
+	std::string localName = Kumir::Core::toUtf8(fileName);
 	const char *path = localName.c_str();
 	struct stat st;
 	int res = stat(path, &st);
@@ -376,18 +386,17 @@ bool Files::exist(const String &fileName)
 bool Files::isDirectory(const String &fileName)
 {
 #if defined(WIN32) || defined(_WIN32)
-	DWORD dwAttrib = GetFileAttributesW(fileName.c_str());
+	std::wstring fname = u16towstr(fileName);
+	DWORD dwAttrib = GetFileAttributesW(fname.c_str());
 	return (
 		(dwAttrib != INVALID_FILE_ATTRIBUTES) &&
 		(dwAttrib & FILE_ATTRIBUTE_DIRECTORY)
 	);
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
-	path[pl] = '\0';
+	std::string localName = Kumir::Core::toUtf8(fileName);
+	const char *path = localName.c_str();
 	struct stat st;
 	int res = stat(path, &st);
-	free(path);
 	bool result = (res == 0) && S_ISDIR(st.st_mode);
 	return result;
 #endif
@@ -396,14 +405,13 @@ bool Files::isDirectory(const String &fileName)
 bool Files::mkdir(const String &fileName)
 {
 #if defined(WIN32) || defined(_WIN32)
-	BOOL result = CreateDirectoryW(fileName.c_str(), NULL);
+	std::wstring fname = u16towstr(fileName);
+	BOOL result = CreateDirectoryW(fname.c_str(), NULL);
 	return result != 0;
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
-	path[pl] = '\0';
+	std::string localName = Kumir::Core::toUtf8(fileName);
+	const char *path = localName.c_str();
 	int res = ::mkdir(path, 0666);
-	free(path);
 	bool result = (res == 0);
 	return result;
 #endif
@@ -412,7 +420,8 @@ bool Files::mkdir(const String &fileName)
 bool Files::unlink(const String &fileName)
 {
 #if defined(WIN32) || defined(_WIN32)
-	if (DeleteFileW(fileName.c_str()) != 0) {
+	std::wstring fname = u16towstr(fileName);
+	if (DeleteFileW(fname.c_str()) != 0) {
 		return true;
 	} else {
 		if (GetLastError() == ERROR_FILE_NOT_FOUND) {
@@ -422,11 +431,9 @@ bool Files::unlink(const String &fileName)
 		}
 	}
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
-	path[pl] = '\0';
+	std::string localName = Kumir::Core::toUtf8(fileName);
+	const char *path = localName.c_str();
 	int res = ::unlink(path);
-	free(path);
 	bool result = (res == 0);
 	return result;
 #endif
@@ -435,17 +442,16 @@ bool Files::unlink(const String &fileName)
 bool Files::rmdir(const String &fileName)
 {
 #if defined(WIN32) || defined(_WIN32)
-	if (RemoveDirectoryW(fileName.c_str())) {
+	std::wstring fname = u16towstr(fileName);
+	if (RemoveDirectoryW(fname.c_str())) {
 		return true;
 	} else {
 		return false;
 	}
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
-	path[pl] = '\0';
+	std::string localName = Kumir::Core::toUtf8(fileName);
+	const char *path = localName.c_str();
 	int res = ::rmdir(path);
-	free(path);
 	bool result = (res == 0);
 	return result;
 #endif
@@ -479,19 +485,21 @@ FileType Files::open(
 			return FileType();
 		}
 	}
+
+	FILE *res = 0;
+
+#if !defined(WIN32) && !defined(_WIN32)
 	bool isCorrectName = true;
 	std::string localName;
-#if !defined(WIN32) && !defined(_WIN32)
 	EncodingError encodingError;
 	localName = Coder::encode(UTF8, fileName, encodingError);
 	isCorrectName = NoEncodingError == encodingError;
-#endif
 	if (!isCorrectName) {
 		Kumir::Core::abort(Kumir::Core::fromUtf8("Ошибка открытия файла: имя содержит недопустимый символ"));
 		return FileType();
 	}
 	const char *path = localName.c_str();
-	FILE *res = 0;
+#endif
 
 #if defined(WIN32) || defined(_WIN32)
 	const wchar_t *fmode = 0;
@@ -502,7 +510,8 @@ FileType Files::open(
 	} else if (mode == FileType::Append) {
 		fmode = L"ab";
 	}
-	res = _wfopen(fileName.c_str(), fmode);
+	std::wstring fname = u16towstr(fileName);
+	res = _wfopen(fname.c_str(), fmode);
 #else
 	const char *fmode = 0;
 	if (mode == FileType::Read) {
@@ -515,10 +524,9 @@ FileType Files::open(
 	res = fopen(path, fmode);
 #endif
 
-	bool file_not_exists = ENOENT == errno;
 	FileType f;
 	if (res == 0) {
-		if (file_not_exists) {
+		if (ENOENT == errno) {
 			Core::abort(Core::fromUtf8("Файл не существует: ") + fileName);
 		} else {
 			Core::abort(Core::fromUtf8("Невозможно открыть файл: ") + fileName);
@@ -873,7 +881,7 @@ bool IO::InputStream::readRawChar(Char &x)
 
 		std::string sb(buf);
 		EncodingError encodingError;
-		std::wstring res = Coder::decode(encoding_, sb, encodingError);
+		String res = Coder::decode(encoding_, sb, encodingError);
 		if (encodingError) {
 			Core::abort(Core::fromUtf8("Ошибка перекодирования при чтении данных из текстового файла"));
 			return false;
@@ -1093,27 +1101,26 @@ Real IO::readReal(InputStream &is)
 	return result;
 }
 
-static class BoolCode {
- public:
+static struct BoolCode {
 	bool value;
-	const wchar_t *name;
+	String name;
 } boolCodes[] = {
-	{0, L"0"},
-	{1, L"1"},
-	{0, L"false"},
-	{0, L"no"},
-	{1, L"true"},
-	{1, L"yes"},
-	{1, L"да"},
-	{1, L"истина"},
-	{0, L"ложь"},
-	{0, L"нет"},
+	{0, u"0"},
+	{1, u"1"},
+	{0, u"false"},
+	{0, u"no"},
+	{1, u"true"},
+	{1, u"yes"},
+	{1, u"да"},
+	{1, u"истина"},
+	{0, u"ложь"},
+	{0, u"нет"},
 }; // should be lexicographically ordered
 
 static unsigned int boolCodesSize = sizeof(boolCodes) / sizeof(boolCodes[0]);
 
 static bool operator <(const BoolCode &x, const BoolCode &y) {
-	return String(x.name) < String(y.name);
+	return x.name < y.name;
 }
 
 
@@ -1127,21 +1134,13 @@ bool IO::readBool(InputStream &is)
 		is.setError(Core::fromUtf8("Ошибка ввода логического значения: ничего не введено"));
 	}
 
-#if 0
-	for (int i = 0; i < boolCodesSize; i++) {
-		if (word == boolCodes[i].name) {
-			return boolCodes[i].value;
-		}
-	}
-#else
 	BoolCode pat;
-	pat.name = word.c_str();
+	pat.name = word;
 	const BoolCode *first = boolCodes, *last = boolCodes + boolCodesSize;
 	const BoolCode *here = std::lower_bound(first, last, pat);
 	if (here != last && word == here->name) {
 		return here->value;
 	}
-#endif
 
 	is.setError(Core::fromUtf8("Ошибка ввода логического значения: неизвестное значение"));
 	return false;
@@ -1156,7 +1155,7 @@ void IO::writeString(OutputStream &os, const String &str, int width)
 	os.writeRawString(data);
 }
 
-void IO::writeChar(OutputStream &os, const Char &chr, int width)
+void IO::writeChar(OutputStream &os, Char chr, int width)
 {
 	String data(1, chr);
 	if (width) {
@@ -1179,9 +1178,7 @@ void IO::writeReal(OutputStream &os, Real value, int width, int decimals)
 
 void IO::writeBool(OutputStream &os, bool value, int width)
 {
-	static const wchar_t *names[2] = {L"нет", L"да"};
-//	static const String YES = Core::fromUtf8("да");
-//	static const String NO = Core::fromUtf8("нет");
+	static const String names[2] = {u"нет", u"да"};
 	String sval = names[value ? 1 : 0];
 	if (width) {
 		// TODO implement me

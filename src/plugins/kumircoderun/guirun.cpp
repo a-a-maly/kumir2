@@ -4,6 +4,7 @@
 
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/actorinterface.h>
+#include <kumir2-libs/stdlib/kqstring.hpp>
 
 #define DO_NOT_DECLARE_STATIC
 #include <kumir2-libs/vm/vm.hpp>
@@ -73,7 +74,7 @@ bool InputFunctor::operator()(
 	inputValues_.clear();
 
 	// Prepare input format for GUI
-	String format;
+	Kumir::String format;
 	for (int i = 0; i < (int)references.size(); i++) {
 		if (references[i].baseType() == VT_int) {
 			format.push_back('i');
@@ -91,7 +92,7 @@ bool InputFunctor::operator()(
 			format.push_back('s');
 		} else if (references[i].baseType() == VT_record) {
 			const Variable &variable = references[i];
-			const String typeFullName =
+			Kumir::String typeFullName =
 				Kumir::Core::fromAscii(variable.recordModuleAsciiName()) +
 				Kumir::Core::fromAscii("::") +
 				Kumir::Core::fromAscii(variable.recordClassAsciiName()) +
@@ -104,7 +105,7 @@ bool InputFunctor::operator()(
 		}
 	}
 
-	QString qFormat = QString::fromStdWString(format);
+	QString qFormat = Kumir::fromKString(format);
 
 	// Request input action and wait for response
 	emit requestInput(qFormat);
@@ -261,7 +262,7 @@ void OutputFunctor::operator()(
 		} else if (values[i].baseType() == VT_string) {
 			Kumir::IO::writeString(os, values[i].toString(), format.first);
 		} else if (values[i].baseType() == VT_record) {
-			String svalue;
+			Kumir::String svalue;
 			if (converter_) {
 				svalue = (*converter_)(values[i], error);
 				Kumir::IO::writeString(os, svalue, format.first);
@@ -272,23 +273,23 @@ void OutputFunctor::operator()(
 		}
 	}
 
-	QString data = QString::fromStdWString(os.getBuffer());
+	QString data = Kumir::fromKString(os.getBuffer());
 	// Fix fake 152 symbol used by CP1251
 	data = data.replace(QChar(152), QChar(' '));
 	emit requestOutput(data);
 	Util::SleepFunctions::msleep(10);
 }
 
-void OutputFunctor::writeRawString(const String &s)
+void OutputFunctor::writeRawString(const Kumir::String &s)
 {
-	QString data = QString::fromStdWString(s);
+	QString data = Kumir::fromKString(s);
 	emit requestOutput(data);
 	Util::SleepFunctions::msleep(10);
 }
 
-void SimulatedOutputBuffer::writeRawString(const String &s)
+void SimulatedOutputBuffer::writeRawString(const Kumir::String &s)
 {
-	QString data = QString::fromStdWString(s);
+	QString data = Kumir::fromKString(s);
 	*io_ << data;
 	io_->flush();
 }
@@ -347,18 +348,18 @@ void GetMainArgumentFunctor::operator()(
 		&& "file" == reference.recordClassAsciiName()) {
 		format.push_back('f');
 	} else if (reference.baseType() == VT_record) {
-		const String typeFullName =
+		Kumir::String typeFullName =
 			Kumir::Core::fromAscii(reference.recordModuleAsciiName()) +
 			Kumir::Core::fromAscii("::") +
 			Kumir::Core::fromAscii(reference.recordClassAsciiName()) +
 			Kumir::Core::fromAscii("::") +
 			reference.recordClassLocalizedName();
-		format.append(QString::fromStdWString(typeFullName));
+		format.append(Kumir::fromKString(typeFullName));
 	}
 
 	if (reference.dimension() == 0) {
 		AnyValue val;
-		if (inputScalarArgument(QString::fromStdWString(reference.name()), "", "", format, val)) {
+		if (inputScalarArgument(Kumir::fromKString(reference.name()), "", "", format, val)) {
 			reference.setValue(val);
 		}
 	} else if (reference.dimension() == 1) {
@@ -366,7 +367,7 @@ void GetMainArgumentFunctor::operator()(
 		reference.getEffectiveBounds(bounds);
 		for (int x = bounds[0]; x <= bounds[1]; x++) {
 			AnyValue val;
-			if (inputScalarArgument(QString::fromStdWString(reference.name()), QString::fromLatin1("[%1]: ").arg(x), "", format, val)) {
+			if (inputScalarArgument(Kumir::fromKString(reference.name()), QString::fromLatin1("[%1]: ").arg(x), "", format, val)) {
 				reference.setValue(x, val);
 			} else {
 				return;
@@ -378,7 +379,7 @@ void GetMainArgumentFunctor::operator()(
 		for (int y = bounds[0]; y <= bounds[1]; y++) {
 			for (int x = bounds[2]; x <= bounds[3]; x++) {
 				AnyValue val;
-				if (inputScalarArgument(QString::fromStdWString(reference.name()), QString::fromLatin1("[%1,%2]: ").arg(y).arg(x), "", format, val)) {
+				if (inputScalarArgument(Kumir::fromKString(reference.name()), QString::fromLatin1("[%1,%2]: ").arg(y).arg(x), "", format, val)) {
 					reference.setValue(y, x, val);
 				} else {
 					return;
@@ -392,7 +393,7 @@ void GetMainArgumentFunctor::operator()(
 			for (int y = bounds[2]; y <= bounds[3]; y++) {
 				for (int x = bounds[4]; x <= bounds[5]; x++) {
 					AnyValue val;
-					if (inputScalarArgument(QString::fromStdWString(reference.name()), QString::fromLatin1("[%1,%2,%3]: ").arg(z).arg(y).arg(x), "", format, val)) {
+					if (inputScalarArgument(Kumir::fromKString(reference.name()), QString::fromLatin1("[%1,%2,%3]: ").arg(z).arg(y).arg(x), "", format, val)) {
 						reference.setValue(z, y, x, val);
 					} else {
 						return;
@@ -451,7 +452,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 			if (!inputNameSuccess) {
 				return false;
 			}
-			fileName = QString::fromStdWString(fileNameValue.toString());
+			fileName = Kumir::fromKString(fileNameValue.toString());
 			if (!QFile::exists(fileName)) {
 				emit requestOutput(trUtf8("Файл %1 не существует. Введите имя еще раз.\n").arg(fileName));
 			} else {
@@ -479,7 +480,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 			if (!inputModeSuccess) {
 				return false;
 			}
-			fileMode = QString::fromStdWString(fileModeValue.toString());
+			fileMode = Kumir::fromKString(fileModeValue.toString());
 			Kumir::FileType::OpenMode openMode = Kumir::FileType::NotOpen;
 			if (ReadModes.contains(fileMode.trimmed().toLower())) {
 				openMode = Kumir::FileType::Read;
@@ -503,7 +504,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 				if (!enoughtPermissions) {
 					emit requestOutput(trUtf8("Недостаточно прав для доступа к файлу. Попробуйте другой режим.\n"));
 				} else {
-					Kumir::FileType file = Kumir::Files::open(fileName.toStdWString(), openMode, false, 0);
+					Kumir::FileType file = Kumir::Files::open(Kumir::toKString(fileName), openMode, false, 0);
 					VM::Record fileRecord = KumirVM::toRecordValue(file);
 					val = AnyValue(fileRecord);
 					break;
@@ -553,12 +554,12 @@ void ReturnMainValueFunctor::operator()(
 		return;
 	}
 	QString repr;
-	emit requestOutput(QString::fromStdWString(reference.name()) + " = ");
+	emit requestOutput(Kumir::fromKString(reference.name()) + " = ");
 	if (reference.dimension() == 0) {
 		if (reference.hasValue()) {
 			const AnyValue &value = reference.value();
-			const std::wstring valueRepr = value.toString();
-			repr = QString::fromStdWString(valueRepr);
+			Kumir::String valueRepr = value.toString();
+			repr = Kumir::fromKString(valueRepr);
 			if (reference.baseType() == Bytecode::VT_string) {
 				repr = "\"" + repr + "\"";
 			} else if (reference.baseType() == Bytecode::VT_char) {
@@ -573,7 +574,7 @@ void ReturnMainValueFunctor::operator()(
 		for (int x = bounds[0]; x <= bounds[1]; x++) {
 			repr = "";
 			if (reference.hasValue(x)) {
-				repr = QString::fromStdWString(reference.value(x).toString());
+				repr = Kumir::fromKString(reference.value(x).toString());
 				if (reference.baseType() == Bytecode::VT_string) {
 					repr = "\"" + repr + "\"";
 				} else if (reference.baseType() == Bytecode::VT_char) {
@@ -595,7 +596,7 @@ void ReturnMainValueFunctor::operator()(
 			for (int x = bounds[2]; x <= bounds[3]; x++) {
 				repr = "";
 				if (reference.hasValue(y, x)) {
-					repr = QString::fromStdWString(reference.value(y, x).toString());
+					repr = Kumir::fromKString(reference.value(y, x).toString());
 					if (reference.baseType() == Bytecode::VT_string) {
 						repr = "\"" + repr + "\"";
 					} else if (reference.baseType() == Bytecode::VT_char) {
@@ -624,7 +625,7 @@ void ReturnMainValueFunctor::operator()(
 				for (int x = bounds[4]; x <= bounds[5]; x++) {
 					repr = "";
 					if (reference.hasValue(z, y, x)) {
-						repr = QString::fromStdWString(reference.value(z, y, x).toString());
+						repr = Kumir::fromKString(reference.value(z, y, x).toString());
 						if (reference.baseType() == Bytecode::VT_string) {
 							repr = "\"" + repr + "\"";
 						} else if (reference.baseType() == Bytecode::VT_char) {
@@ -709,7 +710,7 @@ ExternalModuleResetFunctor::ExternalModuleResetFunctor() :
 
 void ExternalModuleResetFunctor::operator()(
 	const std::string &moduleName,
-	const String &localizedName,
+	const Kumir::String &localizedName,
 	Kumir::String *error
 ) {
 	using namespace Shared;
@@ -723,14 +724,13 @@ void ExternalModuleResetFunctor::operator()(
 			callFunctor_->checkForActorConnected(moduleName);
 		}
 	} else {
-		const QString qModuleName = QString::fromStdWString(localizedName);
-		const Kumir::String errorMessage =
-			QString::fromUtf8(
-				"Ошибка инициализации исполнителя: нет исполнителя "
-				"с именем %1"
-			).arg(qModuleName).toStdWString();
+		QString qModuleName = Kumir::fromKString(localizedName);
+		QString errorMessage = QString::fromUtf8(
+			"Ошибка инициализации исполнителя: нет исполнителя "
+			"с именем %1"
+		).arg(qModuleName);
 		if (error) {
-			error->assign(errorMessage);
+			error->assign(Kumir::toKString(errorMessage));
 		}
 		return;
 	}

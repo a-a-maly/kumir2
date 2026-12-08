@@ -1,6 +1,8 @@
 #include "terminal_onesession.h"
 #include "terminal.h"
 #include <kumir2-libs/stdlib/kumirstdlib.hpp>
+#include <kumir2-libs/stdlib/kfiles.hpp>
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/actorinterface.h>
 
@@ -945,7 +947,7 @@ void OneSession::tryFinishInput()
 	}
 	QVector<bool> errmask = QVector<bool>(text.length(), false);
 	QVariantList result;
-	Kumir::IO::InputStream stream(text.toStdWString());
+	Kumir::IO::InputStream stream(Kumir::toKString(text));
 	bool conversionError = false;
 	int conversionErrorStart = -1;
 	int conversionErrorLength = 0;
@@ -968,7 +970,7 @@ void OneSession::tryFinishInput()
 			result << QChar(value);
 		} else if (format[0] == 's') {
 			Kumir::String value = Kumir::IO::readLine(stream);
-			result << QString::fromStdWString(value);
+			result << Kumir::fromKString(value);
 		} else if (format[0] == 'n') {
 			Kumir::IO::readLine(stream);
 			result << QChar('\n');
@@ -996,7 +998,7 @@ void OneSession::tryFinishInput()
 			if (actor) {
 				stream.skipDelimiters(Kumir::String());
 				conversionErrorStart = stream.currentPosition();
-				QString lexem = QString::fromStdWString(Kumir::IO::readString(stream));
+				QString lexem = Kumir::fromKString(Kumir::IO::readString(stream));
 				QVariant value;
 				if (!stream.hasError()) {
 					value = actor->customValueFromString(classAsciiName, lexem);
@@ -1025,7 +1027,7 @@ void OneSession::tryFinishInput()
 		hasError = true;
 		Kumir::String errorText;
 		stream.getError(errorText, errorStart, errorLength);
-		errorMessage = QString::fromStdWString(errorText);
+		errorMessage = Kumir::fromKString(errorText);
 	}
 
 	if (conversionError) {

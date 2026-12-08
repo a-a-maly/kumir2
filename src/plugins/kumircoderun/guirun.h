@@ -6,6 +6,7 @@
 #include <QVariantList>
 #include <QTextStream>
 #define DO_NOT_DECLARE_STATIC
+#include <kumir2-libs/stdlib/kfiles.hpp>
 #include <kumir2-libs/vm/vm_abstract_handlers.h>
 
 #ifndef _override

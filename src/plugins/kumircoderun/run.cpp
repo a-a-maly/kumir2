@@ -1,8 +1,7 @@
 #include "run.h"
 #include "kumvariablesmodel.h"
 #include <kumir2-libs/stdlib/kumirstdlib.hpp>
-//#include <kumir2-libs/vm/variant.hpp>
-//#include <kumir2-libs/vm/vm.hpp>
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/actorinterface.h>
 #include "util.h"
@@ -14,6 +13,9 @@ extern "C" {
 #include <string.h>
 }
 #include <iostream>
+
+using Kumir::toKString;
+using Kumir::fromKString;
 
 namespace KumirCodeRun
 {
@@ -216,19 +218,19 @@ void Run::debuggerNoticeOnBreakpointHit(const String &filename, const quint32 li
 	breakHitMutex_->unlock();
 	_runMode = Shared::RunInterface::RM_StepOver;
 	vm->setNextCallStepOver();
-	emit breakpointHit(QString::fromStdWString(filename), lineNo);
+	emit breakpointHit(fromKString(filename), lineNo);
 }
 
 bool Run::appendTextToMargin(int l, const String &s)
 {
-	const QString text = QString::fromStdWString(s);
+	const QString text = fromKString(s);
 	emit marginText(l, text);
 	return true;
 }
 
 bool Run::setTextToMargin(int lineNo, const String &s, bool red)
 {
-	emit marginTextReplace(lineNo, QString::fromStdWString(s), red);
+	emit marginTextReplace(lineNo, fromKString(s), red);
 	return true;
 }
 
@@ -324,20 +326,20 @@ void Run::removeAllBreakpoints()
 
 void Run::insertOrChangeBreakpoint(bool enabled, const QString &fileName, quint32 lineNo, quint32 ignoreCount, const QString &condition)
 {
-	const String wFileName = fileName.toStdWString();
-	const String wCondition = condition.toStdWString();
+	String wFileName = toKString(fileName);
+	String wCondition = toKString(condition);
 	vm->insertOrChangeBreakpoint(enabled, wFileName, lineNo, ignoreCount, wCondition);
 }
 
 void Run::insertSingleHitBreakpoint(const QString &fileName, quint32 lineNo)
 {
-	const String wFileName = fileName.toStdWString();
+	String wFileName = toKString(fileName);
 	vm->insertSingleHitBreakpoint(wFileName, lineNo);
 }
 
 void Run::removeBreakpoint(const QString &fileName, quint32 lineNo)
 {
-	const String wFileName = fileName.toStdWString();
+	String wFileName = toKString(fileName);
 	vm->removeBreakpoint(wFileName, lineNo);
 }
 
@@ -353,7 +355,7 @@ void Run::run()
 			std::pair<quint32, quint32> colNo =
 				vm->effectiveColumn();
 			emit lineChanged(lineNo, colNo.first, colNo.second);
-			emit error(QString::fromStdWString(vm->error()));
+			emit error(fromKString(vm->error()));
 			break;
 		}
 	}
@@ -386,19 +388,18 @@ int Run::effectiveLineNo() const
 bool Run::loadProgramFromBinaryBuffer(stream_t &stream, const String &filename)
 {
 	breakpoints_.clear();
-	Kumir::EncodingError encodingError;
 	String errorMessage;
 	bool ok = vm->loadProgramFromBinaryBuffer(stream, true, filename, errorMessage);
 	if (!ok) {
 		std::string msg;
 #if defined(WIN32) || defined(_WIN32)
-		msg = Kumir::Coder::encode(Kumir::CP866, errorMessage, encodingError);
+		msg = Kumir::Core::toEncoding(Kumir::CP866, errorMessage);
 #else
-		msg = Kumir::Coder::encode(Kumir::UTF8, errorMessage, encodingError);
+		msg = Kumir::Core::toEncoding(Kumir::UTF8, errorMessage);
 #endif
 		std::cerr << msg << std::endl;
 		programLoadError_ = QString::fromUtf8("Ошибка загрузки программы: %1")
-			.arg(QString::fromStdWString(errorMessage));
+			.arg(fromKString(errorMessage));
 		emit error(programLoadError_);
 
 	}
@@ -420,10 +421,15 @@ bool Run::isTestingRun() const
 	return vm->entryPoint() == KumirVM::EP_Testing;
 }
 
+void Run::setProgramDirectory(const QString &dirName)
+{
+	vm->setProgramDirectory(toKString(dirName));
+}
+
 QString Run::error() const
 {
 	return programLoadError_.length() > 0
-		? programLoadError_ : QString::fromStdWString(vm->error());
+		? programLoadError_ : fromKString(vm->error());
 }
 
 bool Run::hasTestingAlgorithm() const
@@ -470,7 +476,7 @@ QVariant Run::valueStackTopItem() const
 		} else if (value.type() == VT_char) {
 			result = QVariant(QChar(value.toChar()));
 		} else if (value.type() == VT_string) {
-			result = QVariant(QString::fromStdWString(value.toString()));
+			result = QVariant(fromKString(value.toString()));
 		}
 	}
 	return result;

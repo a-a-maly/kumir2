@@ -7,6 +7,7 @@ extern "C" {
 #include <QPalette>
 #include <QApplication>
 
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <kumir2-libs/extensionsystem/kplugin.h>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/editorinterface.h>
@@ -101,7 +102,7 @@ QModelIndex KumVariablesModel::topLevelIndex(int row) const
         TableOfVariables * locals = nullptr;
         quint64 framePointer = 0u;
         if ( (row - globalsOffset == 0) && mainContext ) {
-            algorithmName = QString::fromStdWString(mainContext->name);
+            algorithmName = Kumir::fromKString(mainContext->name);
             locals = &(mainContext->locals);
         }
         else {
@@ -115,7 +116,7 @@ QModelIndex KumVariablesModel::topLevelIndex(int row) const
                 if (context.type == Bytecode::EL_FUNCTION) {
                     counter += 1u;
                     if (index == counter) {
-                        algorithmName = QString::fromStdWString(context.name);
+                        algorithmName = Kumir::fromKString(context.name);
                         locals = &(context.locals);
                         framePointer = static_cast<quint64>(i);
                         break;
@@ -531,7 +532,7 @@ QString KumVariableItem::name() const
 {
     QString result;
     if (_type == Variable) {
-        result = QString::fromStdWString(_variable->myName());
+        result = Kumir::fromKString(_variable->myName());
         if (_variable->name() == _variable->algorhitmName()) {
             result = QString::fromUtf8("знач");
         }
@@ -558,7 +559,7 @@ QString KumVariableItem::name() const
         }
     }
     else if (_type == ArrayItem) {
-        result = QString::fromStdWString(_variable->myName());
+        result = Kumir::fromKString(_variable->myName());
         result += "[";
         for (int i=0; i<_indeces.size(); i++) {
             if (i > 0)
@@ -578,21 +579,16 @@ QString KumVariableItem::variableTypeName() const
     QString result;
     if (_variable) {
         if (_variable->baseType() == VM::VT_record) {
-            result = QString::fromStdWString(_variable->recordClassLocalizedName());
-        }
-        else if (_variable->baseType() == VM::VT_int) {
+            result = Kumir::fromKString(_variable->recordClassLocalizedName());
+        } else if (_variable->baseType() == VM::VT_int) {
             result = QString::fromUtf8("цел");
-        }
-        else if (_variable->baseType() == VM::VT_real) {
+        } else if (_variable->baseType() == VM::VT_real) {
             result = QString::fromUtf8("вещ");
-        }
-        else if (_variable->baseType() == VM::VT_bool) {
+        } else if (_variable->baseType() == VM::VT_bool) {
             result = QString::fromUtf8("лог");
-        }
-        else if (_variable->baseType() == VM::VT_char) {
+        } else if (_variable->baseType() == VM::VT_char) {
             result = QString::fromUtf8("сим");
-        }
-        else if (_variable->baseType() == VM::VT_string) {
+        } else if (_variable->baseType() == VM::VT_string) {
             result = QString::fromUtf8("лит");
         }
         if (_variable->dimension() > 0) {
@@ -623,7 +619,7 @@ QString KumVariableItem::array1Representation(
             result += ", ";
         ind[indexToVary] = i;
         if (_variable->hasValue(ind)) {
-            QString itm = QString::fromStdWString(_variable->toString(ind));
+            QString itm = Kumir::fromKString(_variable->toString(ind));
             if (_variable->baseType() == Bytecode::VT_string) {
                 itm.push_back('"');
                 itm.push_front('"');
@@ -738,7 +734,7 @@ QString KumVariableItem::valueRepresentation() const
     QString result;
     if (_type == Variable && hasValue()) {
         if (_variable->dimension() == 0) {
-            result = QString::fromStdWString(_variable->toString());
+            result = Kumir::fromKString(_variable->toString());
             if (_variable->baseType() == Bytecode::VT_string) {
                 result.push_back('"');
                 result.push_front('"');
@@ -753,7 +749,7 @@ QString KumVariableItem::valueRepresentation() const
         int ind[4];
         ::memcpy(ind, _indeces.data(), _indeces.size() * sizeof(int));
         ind[3] = _indeces.size();
-        result += QString::fromStdWString(_variable->toString(ind));
+        result += Kumir::fromKString(_variable->toString(ind));
         if (_variable->baseType() == Bytecode::VT_string) {
             result.push_back('"');
             result.push_front('"');

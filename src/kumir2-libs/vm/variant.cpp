@@ -1,8 +1,29 @@
 #include "variant.hpp"
-#include <string.h>
+#include "kumir2-libs/stdlib/kmath.hpp"
+#include <string.h> // for memcpy
 
 namespace VM
 {
+
+String AnyValue::toString() const
+{
+	switch (type_) {
+	case VT_void:
+		return String();
+	case VT_int:
+		return Kumir::Converter::sprintfInt(ivalue_, 10, 0, 0);
+	case VT_real:
+		return Kumir::Converter::sprintfReal(rvalue_, '.', false, 0, -1, 0);
+	case VT_bool:
+		return bvalue_ ? Kumir::Core::fromUtf8("да") : Kumir::Core::fromUtf8("нет");
+	case VT_char:
+		return String(1, cvalue_);
+	case VT_string:
+		return svalue_ ? *svalue_ : String();
+	default:
+		return String();
+	}
+}
 
 bool Variable::hasValue() const
 {

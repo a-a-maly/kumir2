@@ -18,14 +18,14 @@ uint32_t AsciiCodingTable::dec(charptr &from, EncodingError &error)
 {
 	error = NoEncodingError;
 	if (from == 0 || (*from) == '\0') {
-		return L'\0';
+		return u'\0';
 	}
 	unsigned char k = static_cast<unsigned char>(*from++);
 	if (k < 128) {
 		return static_cast<uint32_t>(k);
 	} else {
 		error = OutOfTable;
-		return L'?';
+		return u'?';
 	}
 }
 
@@ -48,7 +48,7 @@ uint32_t CP866CodingTable::dec(charptr &from, EncodingError &error)
 {
 	error = NoEncodingError;
 	if (from == 0 || (*from) == '\0') {
-		return L'\0';
+		return u'\0';
 	}
 	unsigned char k = static_cast<unsigned char>(*from++);
 	if (k < 128) {
@@ -58,7 +58,7 @@ uint32_t CP866CodingTable::dec(charptr &from, EncodingError &error)
 #include "cp866_wchar.table"
 	default:
 		error = OutOfTable;
-		return L'?';
+		return u'?';
 	}
 }
 
@@ -82,7 +82,7 @@ uint32_t CP1251CodingTable::dec(charptr &from, EncodingError &error)
 {
 	error = NoEncodingError;
 	if (from == 0 || (*from) == '\0') {
-		return L'\0';
+		return u'\0';
 	}
 
 	unsigned char k = static_cast<unsigned char>(*from++);
@@ -93,7 +93,7 @@ uint32_t CP1251CodingTable::dec(charptr &from, EncodingError &error)
 #include "windows-1251_wchar.table"
 	default:
 		error = OutOfTable;
-		return L'?';
+		return u'?';
 	}
 }
 
@@ -116,7 +116,7 @@ uint32_t KOI8RCodingTable::dec(charptr &from, EncodingError &error)
 {
 	error = NoEncodingError;
 	if (from == 0 || (*from) == '\0') {
-		return L'\0';
+		return u'\0';
 	}
 	unsigned char k = static_cast<unsigned char>(*from++);
 	if (k < 128) {
@@ -126,7 +126,7 @@ uint32_t KOI8RCodingTable::dec(charptr &from, EncodingError &error)
 #include "koi8-r_wchar.table"
 	default:
 		error = OutOfTable;
-		return L'?';
+		return u'?';
 	}
 }
 
@@ -176,7 +176,7 @@ uint32_t UTF8CodingTable::dec(charptr &from, EncodingError &error)
 	uint32_t v = 0;
 	if (from == 0 || (*from) == '\0') {
 		error = StreamEnded;
-		return L'\0';
+		return u'\0';
 	}
 	unsigned char byte = (*from++);
 	unsigned char byte_first_3_bits = byte >> 5;
@@ -192,7 +192,7 @@ uint32_t UTF8CodingTable::dec(charptr &from, EncodingError &error)
 		byte = (*from++);
 		if (byte == '\0') {
 			error = StreamEnded;
-			return L'?';
+			return u'?';
 		}
 		v = (v << 6) | (byte & 0x3F); // 0x3F = 00111111
 	} else if (byte_first_4_bits == 0x0E) {
@@ -202,13 +202,13 @@ uint32_t UTF8CodingTable::dec(charptr &from, EncodingError &error)
 		byte = (*from++);
 		if (byte == '\0') {
 			error = StreamEnded;
-			return L'?';
+			return u'?';
 		}
 		v = (v << 6) | (byte & 0x3F); // 0x3F = 00111111
 		byte = (*from++);
 		if (byte == '\0') {
 			error = StreamEnded;
-			return L'?';
+			return u'?';
 		}
 		v = (v << 6) | (byte & 0x3F); // 0x3F = 00111111
 	} else {
@@ -217,7 +217,7 @@ uint32_t UTF8CodingTable::dec(charptr &from, EncodingError &error)
 		//   2) symbol out of Basic Unicode
 		//      (we don't support supplementary plane)
 		error = OutOfTable;
-		return L'?';
+		return u'?';
 	}
 	return v;
 }
@@ -225,7 +225,7 @@ uint32_t UTF8CodingTable::dec(charptr &from, EncodingError &error)
 
 std::string Coder::encode(
 	Encoding E,
-	const std::wstring &src,
+	const String &src,
 	EncodingError &error
 ) {
 	error = NoEncodingError;
@@ -263,16 +263,16 @@ std::string Coder::encode(
 	return result;
 }
 
-std::wstring Coder::decode(
+String Coder::decode(
 	Encoding E,
 	const std::string &src,
 	EncodingError &error
 ) {
 	error = NoEncodingError;
-	std::wstring result;
+	String result;
 	result.reserve(src.length());
 	const char *p = src.c_str();
-	wchar_t wch = L'\0';
+	Char wch = u'\0';
 	while (p != 0 && (*p) != '\0') {
 		if (E == CP866) {
 			wch = CP866CodingTable::dec(p, error);

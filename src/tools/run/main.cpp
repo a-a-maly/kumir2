@@ -3,6 +3,7 @@
 #include <fstream>
 
 #include <kumir2-libs/stdlib/kumirstdlib.hpp>
+#include <kumir2-libs/stdlib/kmath.hpp>
 
 #include <kumir2-libs/vm/vm.hpp>
 #include <kumir2-libs/vm/vm_console_handlers.hpp>
@@ -57,42 +58,42 @@ static int usage(const char *programName)
 	String message;
 
 	if (russianLanguage) {
-		message  = L"Вызов:";
+		message  = u"Вызов:";
 		message.push_back(_n);
-		message += L"\t" + progName;
-		message += L" [-ansi] [-p] [--pipe] [-t] [--test] ИМЯФАЙЛА.kod [ПАРАМ1 [ПАРАМ2 ... [ПАРАМn]]]";
+		message += u"\t" + progName;
+		message += u" [-ansi] [-p] [--pipe] [-t] [--test] ИМЯФАЙЛА.kod [ПАРАМ1 [ПАРАМ2 ... [ПАРАМn]]]";
 		message.push_back(_n);
 		message.push_back(_n);
-		message += L"\t-ansi\t\tИспользовать кодировку 1251 вместо 866 в терминале (только для Windows)";
+		message += u"\t-ansi\t\tИспользовать кодировку 1251 вместо 866 в терминале (только для Windows)";
 		message.push_back(_n);
-		message += L"\t-p | --pipe \tТихий режим";
+		message += u"\t-p | --pipe \tТихий режим";
 		message.push_back(_n);
-		message += L"\t-t | --test \tТестирование (запускает @тестирование вместо главного алгоритма";
+		message += u"\t-t | --test \tТестирование (запускает @тестирование вместо главного алгоритма";
 		message.push_back(_n);
-		message += L"\tИМЯФАЙЛА.kod\tИмя выполняемой программы";
+		message += u"\tИМЯФАЙЛА.kod\tИмя выполняемой программы";
 		message.push_back(_n);
-		message += L"\tПАРАМ1...ПАРАМn\tАргументы главного алгоритма Кумир-программы";
+		message += u"\tПАРАМ1...ПАРАМn\tАргументы главного алгоритма Кумир-программы";
 		message.push_back(_n);
-		message += L"\t\t\tВ настоящее время не используются, парам-пам-пам ";
+		message += u"\t\t\tВ настоящее время не используются, парам-пам-пам ";
 		message.push_back(_n);
 	} else {
-		message  = L"Usage:";
+		message  = u"Usage:";
 		message.push_back(_n);
-		message += L"\t" + progName;
-		message += L" [-ansi] [-p] [--pipe] [-t] [--test] FILENAME.kod [ARG1 [ARG2 ... [ARGn]]]";
+		message += u"\t" + progName;
+		message += u" [-ansi] [-p] [--pipe] [-t] [--test] FILENAME.kod [ARG1 [ARG2 ... [ARGn]]]";
 		message.push_back(_n);
 		message.push_back(_n);
-		message += L"\t-ansi\t\tUse codepage 1251 instead of 866 in console (Windows only)";
+		message += u"\t-ansi\t\tUse codepage 1251 instead of 866 in console (Windows only)";
 		message.push_back(_n);
-		message += L"\t-p | --pipe \tQuiet mode";
+		message += u"\t-p | --pipe \tQuiet mode";
 		message.push_back(_n);
-		message += L"\t-t | --test \tTest mode (run @тестирование instead of the main algorithm";
+		message += u"\t-t | --test \tTest mode (run @тестирование instead of the main algorithm";
 		message.push_back(_n);
-		message += L"\tFILENAME.kod\tKumir runtime file name";
+		message += u"\tFILENAME.kod\tKumir runtime file name";
 		message.push_back(_n);
-		message += L"\tARG1...ARGn\tKumir program main algorithm arguments";
+		message += u"\tARG1...ARGn\tKumir program main algorithm arguments";
 		message.push_back(_n);
-		message += L"\t\t\tOf no use currently";
+		message += u"\t\t\tOf no use currently";
 		message.push_back(_n);
 	}
 
@@ -251,7 +252,7 @@ int main(int argc, char *argv[])
 	vm.setProgramDirectory(programDir);
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);
 
-	String LOAD_ERROR = L"ОШИБКА ЗАГРУЗКИ ПРОГРАММЫ: ";
+	String LOAD_ERROR = u"ОШИБКА ЗАГРУЗКИ ПРОГРАММЫ: ";
 	String setProgramError;
 
 	vm.setProgram(programData, true, progName, &setProgramError);
@@ -265,7 +266,7 @@ int main(int argc, char *argv[])
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);
 	if (testingMode) {
 		if (!vm.hasTestingAlgorithm()) {
-			String NO_TESTING = L"В ПРОГРАММЕ НЕТ ТЕСТОВОГО АЛГОРИТМА";
+			String NO_TESTING = u"В ПРОГРАММЕ НЕТ ТЕСТОВОГО АЛГОРИТМА";
 			return showErrorMessage(NO_TESTING, 125);
 		}
 		vm.setEntryPoint(VM::KumirVM::EP_Testing);
@@ -284,9 +285,9 @@ int main(int argc, char *argv[])
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);
 		if (vm.error().length() > 0) {
 	fprintf(stderr, "%s: %d \n", __FILE__, __LINE__);
-			String RUNTIME_ERROR = L"ОШИБКА ВЫПОЛНЕНИЯ: ";
-			String RUNTIME_ERROR_AT = L"ОШИБКА ВЫПОЛНЕНИЯ В СТРОКЕ ";
-			String COLON = L": ";
+			String RUNTIME_ERROR = u"ОШИБКА ВЫПОЛНЕНИЯ: ";
+			String RUNTIME_ERROR_AT = u"ОШИБКА ВЫПОЛНЕНИЯ В СТРОКЕ ";
+			String COLON = u": ";
 			String message;
 			if (vm.effectiveLineNo() != -1) {
 				message = RUNTIME_ERROR_AT +

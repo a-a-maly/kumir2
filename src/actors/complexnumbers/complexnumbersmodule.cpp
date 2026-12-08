@@ -8,6 +8,8 @@ You should change it corresponding to functionality.
 
 #include "complexnumbersmodule.h"
 #include <kumir2-libs/stdlib/kumirstdlib.hpp>
+#include <kumir2-libs/stdlib/kmath.hpp>
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <math.h>
 
 namespace ActorComplexNumbers {
@@ -283,8 +285,8 @@ Complex ComplexNumbersModule::runOperatorINPUT(const QString& x, bool& ok)
 
 QString ComplexNumbersModule::runOperatorOUTPUT(const Complex& x)
 {
-	QString re = QString::fromStdWString(Kumir::Converter::sprintfReal(x.re, 16));
-	QString im = QString::fromStdWString(Kumir::Converter::sprintfReal(x.im, 16));
+	QString re = Kumir::fromKString(Kumir::Converter::sprintfReal(x.re, 16));
+	QString im = Kumir::fromKString(Kumir::Converter::sprintfReal(x.im, 16));
 
 	QString result = re + (im.startsWith('-') ? "" : "+") + im + "*i";
 	return result;

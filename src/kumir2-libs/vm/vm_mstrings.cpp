@@ -1,4 +1,5 @@
 #include "vm.hpp"
+#include "kumir2-libs/stdlib/kmath.hpp"
 
 namespace VM
 {

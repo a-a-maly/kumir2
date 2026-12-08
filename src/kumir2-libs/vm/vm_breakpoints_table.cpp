@@ -32,14 +32,14 @@ bool BreakpointsTable::processBreakpointHit(
 }
 
 void BreakpointsTable::registerSourceFileName(
-	const std::wstring &sourceFileName,
+	const String &sourceFileName,
 	uint8_t modId
 ) {
 	sourceToIds_[sourceFileName] = modId;
 	idsToSources_[modId] = sourceFileName;
 }
 
-const std::wstring &BreakpointsTable::registeredSourceFileName(
+const String &BreakpointsTable::registeredSourceFileName(
 	uint8_t modId
 ) const {
 	return idsToSources_.at(modId);
@@ -53,7 +53,7 @@ void BreakpointsTable::removeAllBreakpoints()
 
 void BreakpointsTable::insertOrChangeBreakpoint(
 	bool enabled,
-	const std::wstring &fileName,
+	const String &fileName,
 	uint32_t lineNo, uint32_t ignoreCount,
 	const BreakpointCondition &condition
 ) {
@@ -78,7 +78,7 @@ void BreakpointsTable::insertOrChangeBreakpoint(
 }
 
 void BreakpointsTable::insertSingleHitBreakpoint(
-	const std::wstring &fileName,
+	const String &fileName,
 	uint32_t lineNo
 ) {
 	SourcesToIdsTable::const_iterator fnIt = sourceToIds_.find(fileName);
@@ -95,7 +95,7 @@ void BreakpointsTable::insertSingleHitBreakpoint(
 }
 
 void BreakpointsTable::removeBreakpoint(
-	const std::wstring &fileName,
+	const String &fileName,
 	uint32_t lineNo
 ) {
 	SourcesToIdsTable::const_iterator fnIt = sourceToIds_.find(fileName);

@@ -4,6 +4,7 @@
 #include "commonrun.h"
 #include "consolerun.h"
 #include "guirun.h"
+#include <kumir2-libs/stdlib/kqstring.hpp>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2-libs/vm/vm_console_handlers.hpp>
 #include <kumir2/actorinterface.h>
@@ -17,6 +18,9 @@
 #ifdef Q_OS_LINUX
 #include <unistd.h>
 #endif
+
+using Kumir::fromKString;
+using Kumir::toKString;
 
 namespace KumirCodeRun
 {
@@ -103,11 +107,11 @@ bool KumirRunPlugin::loadProgram(const RunnableProgram &program)
 	for (int i = 0; i < program.executableData.size(); i++) {
 		buffer.push_back(program.executableData[i]);
 	}
-	ok = pRun_->loadProgramFromBinaryBuffer(buffer, programFileName.toStdWString());
+	ok = pRun_->loadProgramFromBinaryBuffer(buffer, toKString(programFileName));
 	if (!ok) {
 		return ok;
 	}
-	const QString programDirName = program.sourceFileName.isEmpty()
+	QString programDirName = program.sourceFileName.isEmpty()
 		? "" : QFileInfo(programFileName).absoluteDir().absolutePath();
 	pRun_->setProgramDirectory(programDirName);
 	pRun_->programLoaded = ok;
@@ -127,10 +131,10 @@ QMap<QString, QVariant> KumirRunPlugin::getScalarLocalValues(int frameNo) const
 	for (int i = 0; i < (int)locals.size(); i++) {
 		const Variable &var = locals.at(i);
 		if (var.dimension() == 0) {
-			const QString varName = QString::fromStdWString(var.myName());
+			QString varName = fromKString(var.myName());
 			QVariant value;
 			if (var.isValid()) {
-				value = QString::fromStdWString(var.toString());
+				value = fromKString(var.toString());
 			} else {
 				value = QVariant::Invalid;
 			}
@@ -150,14 +154,14 @@ QMap<QString, QVariant> KumirRunPlugin::getScalarGlobalValues(const QString &mod
 {
 	pRun_->lockVMMutex();
 	QMap<QString, QVariant> result;
-	const std::vector<Variable> &locals = pRun_->vm->getGlobals(moduleName.toStdWString());
+	const std::vector<Variable> &locals = pRun_->vm->getGlobals(toKString(moduleName));
 	for (int i = 0; i < (int)locals.size(); i++) {
 		const Variable &var = locals.at(i);
 		if (var.dimension() == 0) {
-			const QString varName = QString::fromStdWString(var.myName());
+			QString varName = fromKString(var.myName());
 			QVariant value;
 			if (var.isValid()) {
-				value = QString::fromStdWString(var.toString());
+				value = fromKString(var.toString());
 			} else {
 				value = QVariant::Invalid;
 			}
@@ -173,7 +177,7 @@ QVariantList getTableValues(
 	int dimension,
 	QList< QPair<int, int> > ranges,
 	int &counter,
-	const int maxCount,
+	int maxCount,
 	bool &complete
 )
 {
@@ -187,13 +191,13 @@ QVariantList getTableValues(
 		ranges.push_back(maxRange);
 	}
 	if (dimension == 1) {
-		const QPair<int, int> xrange = ranges[0];
+		QPair<int, int> xrange = ranges[0];
 		QVariantList &X = result;
-		const int xs = xrange.first;
-		const int xe = xrange.second;
+		int xs = xrange.first;
+		int xe = xrange.second;
 		for (int x = xs; x <= xe; x++) {
-			const QVariant Xvalue = var.hasValue(x)
-				? QVariant(QString::fromStdWString(var.value(x).toString()))
+			QVariant Xvalue = var.hasValue(x)
+				? QVariant(fromKString(var.value(x).toString()))
 				: QVariant(QVariant::Invalid);
 			X.push_back(Xvalue);
 			counter += 1;
@@ -203,19 +207,19 @@ QVariantList getTableValues(
 			}
 		}
 	} else if (dimension == 2) {
-		const QPair<int, int> yrange = ranges[0];
-		const QPair<int, int> xrange = ranges[1];
+		QPair<int, int> yrange = ranges[0];
+		QPair<int, int> xrange = ranges[1];
 		QVariantList &Y = result;
-		const int ys = yrange.first;
-		const int ye = yrange.second;
+		int ys = yrange.first;
+		int ye = yrange.second;
 		for (int y = ys; y <= ye; y++) {
 			QVariantList Yvalue;
 			QVariantList &X = Yvalue;
-			const int xs = xrange.first;
-			const int xe = xrange.second;
+			int xs = xrange.first;
+			int xe = xrange.second;
 			for (int x = xs; x <= xe; x++) {
-				const QVariant Xvalue = var.hasValue(y, x)
-					? QVariant(QString::fromStdWString(var.value(y, x).toString()))
+				QVariant Xvalue = var.hasValue(y, x)
+					? QVariant(fromKString(var.value(y, x).toString()))
 					: QVariant(QVariant::Invalid);
 				X.push_back(Xvalue);
 				counter += 1;
@@ -231,25 +235,25 @@ QVariantList getTableValues(
 			}
 		}
 	} else if (dimension == 3) {
-		const QPair<int, int> zrange = ranges[0];
-		const QPair<int, int> yrange = ranges[1];
-		const QPair<int, int> xrange = ranges[2];
+		QPair<int, int> zrange = ranges[0];
+		QPair<int, int> yrange = ranges[1];
+		QPair<int, int> xrange = ranges[2];
 		QVariantList &Z = result;
-		const int zs = zrange.first;
-		const int ze = zrange.second;
+		int zs = zrange.first;
+		int ze = zrange.second;
 		for (int z = zs; z <= ze; z++) {
 			QVariantList Zvalue;
 			QVariantList &Y = Zvalue;
-			const int ys = yrange.first;
-			const int ye = yrange.second;
+			int ys = yrange.first;
+			int ye = yrange.second;
 			for (int y = ys; y <= ye; y++) {
 				QVariantList Yvalue;
 				QVariantList &X = Yvalue;
-				const int xs = xrange.first;
-				const int xe = xrange.second;
+				int xs = xrange.first;
+				int xe = xrange.second;
 				for (int x = xs; x <= xe; x++) {
-					const QVariant Xvalue = var.hasValue(z, y, x)
-						? QVariant(QString::fromStdWString(var.value(z, y, x).toString()))
+					QVariant Xvalue = var.hasValue(z, y, x)
+						? QVariant(fromKString(var.value(z, y, x).toString()))
 						: QVariant(QVariant::Invalid);
 					X.push_back(Xvalue);
 					counter += 1;
@@ -288,7 +292,7 @@ QVariantList KumirRunPlugin::getLocalTableValues(
 	const std::vector<Variable> &locals = pRun_->vm->getLocals(frameNo);
 	for (int i = 0; i < (int)locals.size(); i++) {
 		const Variable &var = locals.at(i);
-		if (var.dimension() > 0 && var.myName() == name.toStdWString()) {
+		if (var.dimension() > 0 && var.myName() == toKString(name)) {
 			complete = true;
 			result = getTableValues(var, var.dimension(), ranges, counter, maxCount, complete);
 			break;
@@ -314,9 +318,9 @@ QVariant KumirRunPlugin::getLocalTableValue(
 	const std::vector<Variable> &locals = pRun_->vm->getLocals(frameNo);
 	for (int i = 0; i < (int)locals.size(); i++) {
 		const Variable &var = locals.at(i);
-		if (var.dimension() > 0 && var.myName() == name.toStdWString()) {
+		if (var.dimension() > 0 && var.myName() == toKString(name)) {
 			if (var.hasValue(kIndeces)) {
-				result = QString::fromStdWString(var.toString(kIndeces));
+				result = fromKString(var.toString(kIndeces));
 			}
 			break;
 		}
@@ -336,10 +340,10 @@ QVariantList KumirRunPlugin::getGlobalTableValues(
 	QVariantList result;
 	int counter = 0;
 	pRun_->lockVMMutex();
-	const std::vector<Variable> &globals = pRun_->vm->getGlobals(moduleName.toStdWString());
+	const std::vector<Variable> &globals = pRun_->vm->getGlobals(toKString(moduleName));
 	for (int i = 0; i < (int)globals.size(); i++) {
 		const Variable &var = globals.at(i);
-		if (var.dimension() > 0 && var.myName() == name.toStdWString()) {
+		if (var.dimension() > 0 && var.myName() == toKString(name)) {
 			complete = true;
 			result = getTableValues(var, var.dimension(), ranges, counter, maxCount, complete);
 			break;
@@ -362,12 +366,12 @@ QVariant KumirRunPlugin::getGlobalTableValue(
 		kIndeces[i] = indeces[i];
 	}
 	pRun_->lockVMMutex();
-	const std::vector<Variable> &globals = pRun_->vm->getGlobals(moduleName.toStdWString());
+	const std::vector<Variable> &globals = pRun_->vm->getGlobals(toKString(moduleName));
 	for (int i = 0; i < (int)globals.size(); i++) {
 		const Variable &var = globals.at(i);
-		if (var.dimension() > 0 && var.myName() == name.toStdWString()) {
+		if (var.dimension() > 0 && var.myName() == toKString(name)) {
 			if (var.hasValue(kIndeces)) {
-				result = QString::fromStdWString(var.toString(kIndeces));
+				result = fromKString(var.toString(kIndeces));
 			}
 			break;
 		}
@@ -564,7 +568,7 @@ void KumirRunPlugin::prepareConsoleRun()
 
 	console_ = new ConsoleFunctors;
 
-	const Kumir::Encoding localeEncoding =
+	Kumir::Encoding localeEncoding =
 #ifdef Q_OS_WIN32
 		Kumir::CP1251;
 #else
@@ -746,7 +750,7 @@ QString KumirRunPlugin::initialize(
 		QString fileName;
 		QStringList programArguments;
 		for (int i = 1; i < qApp->arguments().size(); i++) {
-			const QString arg = qApp->arguments()[i];
+			QString arg = qApp->arguments()[i];
 			if (fileName.isEmpty()) {
 				if (!arg.startsWith("-") && !arg.startsWith("[")) {
 					fileName = arg;
@@ -813,7 +817,7 @@ void KumirRunPlugin::timerEvent(QTimerEvent *event)
 void KumirRunPlugin::checkForErrorInConsole()
 {
 	if (pRun_->error().length() > 0) {
-		const QString message = pRun_->effectiveLineNo() != -1
+		QString message = pRun_->effectiveLineNo() != -1
 			?
 			tr("RUNTIME ERROR AT LINE %1: %2")
 			.arg(pRun_->effectiveLineNo())

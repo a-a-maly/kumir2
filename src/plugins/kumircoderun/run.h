@@ -3,7 +3,7 @@
 
 #define DO_NOT_DECLARE_STATIC
 #include <kumir2-libs/vm/vm.hpp>
-#include <kumir2-libs/vm/vm_tableelem.hpp>
+//#include <kumir2-libs/vm/vm_tableelem.hpp>
 //#include <kumir2-libs/vm/vm_abstract_handlers.h>
 #include <kumir2/runinterface.h>
 //#include "kumvariablesmodel.h"
@@ -96,10 +96,7 @@ public:
 		const Kumir::String &filename
 	);
 
-	void setProgramDirectory(const QString &dirName)
-	{
-		vm->setProgramDirectory(dirName.toStdWString());
-	}
+	void setProgramDirectory(const QString &dirName);
 
 	QString error() const;
 	bool hasTestingAlgorithm() const;

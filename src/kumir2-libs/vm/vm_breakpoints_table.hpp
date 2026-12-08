@@ -4,7 +4,9 @@
 #include <inttypes.h>
 #include <map>
 #include <utility>
-#include <string>
+#include "kumir2-libs/stdlib/ktypes.hpp"
+
+using Kumir::String;
 
 namespace VM
 {
@@ -39,32 +41,32 @@ public:
 	);
 
 	void registerSourceFileName(
-		const std::wstring &sourceFileName,
+		const String &sourceFileName,
 		uint8_t modId
 	);
-	const std::wstring &registeredSourceFileName(uint8_t modId) const;
+	const String &registeredSourceFileName(uint8_t modId) const;
 
 	void removeAllBreakpoints();
 	void insertOrChangeBreakpoint(
 		bool enabled,
-		const std::wstring &fileName,
+		const String &fileName,
 		uint32_t lineNo, uint32_t ignoreCount,
 		const BreakpointCondition &condition
 	);
 	void insertSingleHitBreakpoint(
-		const std::wstring &fileName,
+		const String &fileName,
 		uint32_t lineNo
 	);
 	void removeBreakpoint(
-		const std::wstring &fileName,
+		const String &fileName,
 		const uint32_t lineNo
 	);
 
 private:
 	typedef std::pair<uint8_t, uint32_t> BreakpointLocation;
 	typedef std::map<BreakpointLocation, BreakpointData> BreaksTable;
-	typedef std::map<std::wstring, uint8_t> SourcesToIdsTable;
-	typedef std::map<uint8_t, std::wstring> IdsToSourcesTable;
+	typedef std::map<String, uint8_t> SourcesToIdsTable;
+	typedef std::map<uint8_t, String> IdsToSourcesTable;
 
 	BreaksTable breakpoints_;
 	BreaksTable singleHits_;

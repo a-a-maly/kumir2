@@ -2,6 +2,7 @@
 #include "util.h"
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2/actorinterface.h>
+#include <kumir2-libs/stdlib/kqstring.hpp>
 
 #include <QCoreApplication>
 
@@ -56,8 +57,8 @@ AnyValue ExternalModuleCallFunctor::operator()
 	finishedFlag_ = false;
 
 	// Convert STL+Kumir into Qt value types
-	const QString qModuleName = QString::fromStdWString(moduleName);
-	const quint16 qAlgKey = quint16(algKey);
+	QString qModuleName = Kumir::fromKString(moduleName);
+	quint16 qAlgKey = quint16(algKey);
 	QVariantList arguments;
 	for (std::deque<Variable>::const_iterator it = alist.begin(); it != alist.end(); ++it) {
 		const QVariant qVal = Util::VariableToQVariant(*it);
@@ -67,12 +68,12 @@ AnyValue ExternalModuleCallFunctor::operator()
 	// Find an actor (or throw)
 	Shared::ActorInterface *actor = Util::findActor(asciiModuleName);
 
-	if (! actor) {
-		const String errorMessage = QString::fromUtf8(
-				"Нельзя вызвать алгоритм из %1: исполнитель не загружен"
-			).arg(qModuleName).toStdWString();
+	if (!actor) {
 		if (error) {
-			error->assign(errorMessage);
+			QString qe = QString::fromUtf8(
+				"Нельзя вызвать алгоритм из %1: исполнитель не загружен"
+			).arg(qModuleName);
+			error->assign(Kumir::toKString(qe));
 		}
 	}
 
@@ -98,15 +99,14 @@ AnyValue ExternalModuleCallFunctor::operator()
 	}
 
 	// Collect actor result
-	const QString errorMessage = actor->errorText();
-	const QVariant returnValue = actor->result();
-	const QVariantList argumentReturnValues = actor->algOptResults();
+	QString errorMessage = actor->errorText();
+	QVariant returnValue = actor->result();
+	QVariantList argumentReturnValues = actor->algOptResults();
 
 	// Check for runtime error
 	if (errorMessage.length() > 0) {
-		const String message = errorMessage.toStdWString();
 		if (error) {
-			error->assign(message);
+			error->assign(Kumir::toKString(errorMessage));
 		}
 		return AnyValue();
 	}
@@ -161,25 +161,21 @@ void ExternalModuleCallFunctor::handleActorSync()
 
 String CustomTypeToStringFunctor::operator()(const Variable &variable, Kumir::String *error)
 {
-	const QByteArray modAsciiName =
-		QByteArray(variable.recordModuleAsciiName().c_str());
-	const QString modLocalizedName =
-		QString::fromStdWString(variable.recordModuleLocalizedName());
-	const QByteArray classAsciiName =
-		QByteArray(variable.recordClassAsciiName().c_str());
+	QByteArray modAsciiName = QByteArray(variable.recordModuleAsciiName().c_str());
+	QString modLocalizedName = Kumir::fromKString(variable.recordModuleLocalizedName());
+	QByteArray classAsciiName = QByteArray(variable.recordClassAsciiName().c_str());
 
 	ActorInterface *actor = Util::findActor(modAsciiName);
 
 	String result;
 	if (actor) {
 		QVariant value = Util::VariableToQVariant(variable);
-		const QString qString = actor->customValueToString(classAsciiName, value);
-		result = qString.toStdWString();
+		QString qString = actor->customValueToString(classAsciiName, value);
+		result = Kumir::toKString(qString);
 	} else {
 		if (error) {
-			error->assign(
-				QString::fromUtf8("Нет такого исполнителя: %1").arg(modLocalizedName).toStdWString()
-			);
+			QString qe = QString::fromUtf8("Нет такого исполнителя: %1").arg(modLocalizedName);
+			error->assign(Kumir::toKString(qe));
 		}
 	}
 	return result;
@@ -195,11 +191,9 @@ AnyValue CustomTypeFromStringFunctor::operator()(
 {
 	AnyValue result;
 	QString errorMessage;
-	const QString modName =
-		QString::fromStdWString(moduleName);
-	const QString className =
-		QString::fromStdWString(typeName);
-	const QString qString = QString::fromStdWString(source);
+	QString modName = Kumir::fromKString(moduleName);
+	QString className = Kumir::fromKString(typeName);
+	QString qString = Kumir::fromKString(source);
 
 	ActorInterface *actor = Util::findActor(moduleAsciiName);
 	if (actor) {
@@ -215,7 +209,7 @@ AnyValue CustomTypeFromStringFunctor::operator()(
 			.arg(modName);
 	}
 	if (errorMessage.length() > 0 && error) {
-		error->assign(errorMessage.toStdWString());
+		error->assign(Kumir::toKString(errorMessage));
 	}
 	return result;
 }

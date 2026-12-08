@@ -18,8 +18,7 @@ static void stdStringToDataStream(stream_t &stream, const std::string &str)
 
 static void stringToDataStream(stream_t &stream, const String &str)
 {
-	Kumir::EncodingError encodingError;
-	std::string utf = Kumir::Coder::encode(Kumir::UTF8, str, encodingError);
+	std::string utf = Kumir::Core::toUtf8(str);
 	stdStringToDataStream(stream, utf);
 }
 
@@ -40,8 +39,7 @@ static void stringFromDataStream(stream_t &stream, String &str)
 {
 	std::string utf;
 	stdStringFromDataStream(stream, utf);
-	Kumir::EncodingError encodingError;
-	str = Kumir::Coder::decode(Kumir::UTF8, utf, encodingError);
+	str = Kumir::Core::fromUtf8(utf);
 }
 
 static void scalarConstantToDataStream(stream_t &stream, ValueType type, const VM::AnyValue &val)
@@ -179,15 +177,14 @@ void tableElemToBinaryStream(stream_t &ds, const TableElem &e)
 	valueToDataStream(ds, uint16_t(e.algId));
 	valueToDataStream(ds, uint16_t(e.id));
 	stringToDataStream(ds, e.name);
-	Kumir::EncodingError encodingError;
-	String mods = Kumir::Coder::decode(Kumir::ASCII, e.moduleAsciiName, encodingError);
+	String mods = Kumir::Core::fromAscii(e.moduleAsciiName);
 	stringToDataStream(ds, mods);
 	stringToDataStream(ds, e.moduleLocalizedName);
 	if (e.type == EL_GLOBAL || e.type == EL_LOCAL || e.type == EL_CONST) {
-		String ms = Kumir::Coder::decode(Kumir::ASCII, e.recordModuleAsciiName, encodingError);
+		String ms = Kumir::Core::fromAscii(e.recordModuleAsciiName);
 		stringToDataStream(ds, ms);
 		stringToDataStream(ds, e.recordModuleLocalizedName);
-		String us = Kumir::Coder::decode(Kumir::ASCII, e.recordClassAsciiName, encodingError);
+		String us = Kumir::Core::fromAscii(e.recordClassAsciiName);
 		stringToDataStream(ds, us);
 		stringToDataStream(ds, e.recordClassLocalizedName);
 
@@ -317,11 +314,10 @@ void tableElemFromBinaryStream(stream_t &ds, TableElem &e)
 	e.refvalue = ValueKind(r);
 	valueFromDataStream(ds, m);
 	e.module = m;
-	Kumir::EncodingError encodingError;
 	if (e.type == EL_EXTERN) {
 		String ma;
 		stringFromDataStream(ds, ma);
-		e.moduleAsciiName = Kumir::Coder::encode(Kumir::ASCII, ma, encodingError);
+		e.moduleAsciiName = Kumir::Core::toAscii(ma);
 		stringFromDataStream(ds, e.moduleLocalizedName);
 		stringFromDataStream(ds, e.fileName);
 		stringFromDataStream(ds, e.signature);
@@ -329,7 +325,7 @@ void tableElemFromBinaryStream(stream_t &ds, TableElem &e)
 	if (e.type == EL_EXTERN_INIT) {
 		String ma;
 		stringFromDataStream(ds, ma);
-		e.moduleAsciiName = Kumir::Coder::encode(Kumir::ASCII, ma, encodingError);
+		e.moduleAsciiName = Kumir::Core::toAscii(ma);
 		stringFromDataStream(ds, e.moduleLocalizedName);
 		stringFromDataStream(ds, e.fileName);
 	}
@@ -343,17 +339,17 @@ void tableElemFromBinaryStream(stream_t &ds, TableElem &e)
 	stringFromDataStream(ds, s);
 	e.name = s;
 	stringFromDataStream(ds, s);
-	e.moduleAsciiName = Kumir::Coder::encode(Kumir::ASCII, s, encodingError);
+	e.moduleAsciiName = Kumir::Core::toAscii(s);
 	stringFromDataStream(ds, s);
 	e.moduleLocalizedName = s;
 	if (e.type == EL_GLOBAL || e.type == EL_LOCAL || e.type == EL_CONST) {
 		String ms;
 		stringFromDataStream(ds, ms);
-		e.recordModuleAsciiName = Kumir::Coder::encode(Kumir::ASCII, ms, encodingError);
+		e.recordModuleAsciiName = Kumir::Core::toAscii(ms);
 		stringFromDataStream(ds, e.recordModuleLocalizedName);
 		String us;
 		stringFromDataStream(ds, us);
-		e.recordClassAsciiName = Kumir::Coder::encode(Kumir::ASCII, us, encodingError);
+		e.recordClassAsciiName = Kumir::Core::toAscii(us);
 		stringFromDataStream(ds, e.recordClassLocalizedName);
 	}
 	if (e.type == EL_CONST) {
@@ -528,10 +524,9 @@ static std::string constantToTextStream(const TableElem &e)
 		const bool val = e.initialValue.toBool();
 		os << (val ? "true" : "false");
 	} else {
-		const Kumir::String stringConstant = e.initialValue.toString();
-		const Kumir::String screenedValue = screenString(stringConstant);
-		Kumir::EncodingError encodingError;
-		const std::string utf8Value = Kumir::Coder::encode(Kumir::UTF8, screenedValue, encodingError);
+		Kumir::String stringConstant = e.initialValue.toString();
+		Kumir::String screenedValue = screenString(stringConstant);
+		std::string utf8Value = Kumir::Core::toUtf8(screenedValue);
 		os << "\"";
 		os << utf8Value;
 		os << "\"";
@@ -547,8 +542,7 @@ static std::string localToTextStream(const TableElem &e)
 	os << ".local kind=" << kindToString(e.refvalue) << " type=" << vtypeToString(e.vtype, e.dimension) << " ";
 	os << "module=" << int(e.module) << " algorithm=" << e.algId << " id=" << e.id;
 	if (e.name.length() > 0) {
-		Kumir::EncodingError encodingError;
-		os << " name=\"" << Kumir::Coder::encode(Kumir::UTF8, screenString(e.name), encodingError) << "\"";
+		os << " name=\"" << Kumir::Core::toUtf8(screenString(e.name)) << "\"";
 	}
 	return os.str();
 }
@@ -561,8 +555,7 @@ static std::string globalToTextStream(const TableElem &e)
 	os << ".global type=" << vtypeToString(e.vtype, e.dimension) << " ";
 	os << "module=" << int(e.module) << " id=" << e.id;
 	if (e.name.length() > 0) {
-		Kumir::EncodingError encodingError;
-		os << " name=\"" << Kumir::Coder::encode(Kumir::UTF8, screenString(e.name), encodingError) << "\"";
+		os << " name=\"" << Kumir::Core::toUtf8(screenString(e.name)) << "\"";
 	}
 	return os.str();
 }
@@ -577,8 +570,7 @@ static std::string functionToTextStream(
 	os << elemTypeToString(e.type) << " ";
 	os << "module=" << int(e.module) << " id=" << e.id << " size=" << e.instructions.size();
 	if (e.name.length() > 0) {
-		Kumir::EncodingError encodingError;
-		os << " name=\"" << Kumir::Coder::encode(Kumir::UTF8, screenString(e.name), encodingError) << "\"";
+		os << " name=\"" << Kumir::Core::toUtf8(screenString(e.name)) << "\"";
 	}
 	os << "\n";
 	os.unsetf(std::ios::basefield);
@@ -596,12 +588,11 @@ static std::string externToTextStream(const TableElem &e)
 	std::ostringstream os;
 	os.setf(std::ios::hex, std::ios::basefield);
 	os.setf(std::ios::showbase);
-	Kumir::EncodingError encodingError;
 	os << ".extern ";
 	os << "module=";
-	os << "\"" << Kumir::Coder::encode(Kumir::UTF8, screenString(e.moduleLocalizedName), encodingError) << "\"";
+	os << "\"" << Kumir::Core::toUtf8(screenString(e.moduleLocalizedName)) << "\"";
 	os << " function=";
-	os << "\"" << Kumir::Coder::encode(Kumir::UTF8, screenString(e.name), encodingError) << "\"";
+	os << "\"" << Kumir::Core::toUtf8(screenString(e.name)) << "\"";
 	return os.str();
 }
 

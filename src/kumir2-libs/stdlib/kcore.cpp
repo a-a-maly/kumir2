@@ -1,4 +1,7 @@
 #include "kumirstdlib.hpp"
+#include "encodings.hpp"
+#include "kfiles.hpp"
+#include "kmath.hpp"
 
 namespace Kumir {
 
@@ -56,13 +59,13 @@ std::string Core::toUpperCase(const std::string &s)
 	return result;
 }
 
-std::wstring Core::toLowerCaseW(const std::wstring &s)
+String Core::toLowerCaseW(const String &s)
 {
-	std::wstring result;
+	String result;
 	result.reserve(s.length());
 	for (size_t i = 0; i < s.length(); i++) {
-		wchar_t ch = s[i];
-		if (ch >= L'A' && ch <= L'Z') {
+		Char ch = s[i];
+		if (ch >= u'A' && ch <= u'Z') {
 			ch += 32;
 		} else if (ch >= 0x0400 && ch <= 0x042F) {
 			ch += 0x20;
@@ -72,13 +75,13 @@ std::wstring Core::toLowerCaseW(const std::wstring &s)
 	return result;
 }
 
-std::wstring Core::toUpperCaseW(const std::wstring &s)
+String Core::toUpperCaseW(const String &s)
 {
-	std::wstring result;
+	String result;
 	result.reserve(s.length());
 	for (size_t i = 0; i < s.length(); i++) {
-		wchar_t ch = s[i];
-		if (ch >= L'a' && ch <= L'z') {
+		Char ch = s[i];
+		if (ch >= u'a' && ch <= u'z') {
 			ch -= 32;
 		} else if (ch >= 0x0430 && ch <= 0x044F) {
 			ch -= 0x20;
@@ -197,116 +200,41 @@ void Core::abort(const String &e)
 	}
 }
 
-
-uint16_t StringUtils::code(Char ch)
+String Core::fromEncoding(Encoding enc, const std::string &s)
 {
-	EncodingError error;
-	unsigned char value = CP1251CodingTable::enc(ch, error);
-	if (error) {
-		if (OutOfTable == error) {
-			Core::abort(Core::fromUtf8("Символ вне кодировки CP-1251"));
-		} else {
-			Core::abort(Core::fromUtf8("Ошибка кодирования символа"));
-		}
-	}
-	return static_cast<uint16_t>(value);
+	EncodingError encodingError;
+	String result = Coder::decode(enc, s, encodingError);
+	return result;
 }
 
-Char StringUtils::symbol(Int code)
+std::string Core::toEncoding(Encoding enc, const String &s)
 {
-	if (code < 0 || code > 255) {
-		Core::abort(Core::fromUtf8("Код вне диапазона [0..255]"));
-		return L'\0';
-	} else {
-		char buf[2] = { static_cast<char>(code), '\0' };
-		charptr p = reinterpret_cast<charptr>(&buf);
-		EncodingError encodingError;
-		uint32_t val = CP1251CodingTable::dec(p, encodingError);
-		if (OutOfTable == encodingError) {
-			Core::abort(Core::fromUtf8("Символ с таким кодом не определен в кодировке CP-1251"));
-		}
-		return static_cast<wchar_t>(val);
-	}
+	EncodingError encodingError;
+	std::string result = Coder::encode(enc, s, encodingError);
+	return result;
 }
 
-Char StringUtils::unisymbol(Int code)
+void initStandardLibrary()
 {
-	if (code < 0 || code > 65535) {
-		Core::abort(Core::fromUtf8("Код вне диапазона [0..65535]"));
-		return L'\0';
-	} else {
-		return static_cast<wchar_t>(code);
-	}
+	Core::init();
+	Math::init();
+	Random::init();
+	Converter::init();
+	StringUtils::init();
+	Files::init();
+	System::init();
 }
 
-Int StringUtils::find(Int from, const String &substr, const String &s)
+void finalizeStandardLibrary()
 {
-	if (from < 1) {
-		Core::abort(Core::fromUtf8("Индекс меньше 1"));
-		return 0;
-	}
-	size_t start = static_cast<size_t>(from - 1);
-	size_t pos = s.find(substr, start);
-	if (pos == String::npos) {
-		return 0;
-	} else {
-		return static_cast<Int>(pos + 1);
-	}
+	Core::finalize();
+	Math::finalize();
+	Random::finalize();
+	Converter::finalize();
+	StringUtils::finalize();
+	Files::finalize();
+	System::finalize();
 }
-
-void StringUtils::insert(const String &substr, String &s, Int pos)
-{
-	if (pos < 1) {
-		Core::abort(Core::fromUtf8("Индекс меньше 1"));
-	} else if (pos - 1 >= (Int)(s.length())) {
-		s.append(substr);
-	} else {
-		size_t spos = static_cast<size_t>(pos - 1);
-		s.insert(spos, substr);
-	}
-}
-
-void StringUtils::remove(String &s, Int pos, Int count)
-{
-	if (pos < 1) {
-		Core::abort(Core::fromUtf8("Индекс меньше 1"));
-		return;
-	}
-	if (count < 0) {
-		Core::abort(Core::fromUtf8("Количество удаляемых символов меньше 0"));
-		return;
-	}
-	if (count == 0) {
-		return;
-	}
-	if (pos - 1 + count > (Int)(s.length())) {
-		s.resize(static_cast<size_t>(pos - 1));
-	} else {
-		s.replace(static_cast<size_t>(pos - 1), static_cast<size_t>(count), String());
-	}
-}
-
-void StringUtils::replace(
-	String &s,
-	const String &oldSubstr,
-	const String &newSubstr,
-	bool all
-) {
-	size_t pos = 0;
-	while (true) {
-		pos = s.find(oldSubstr, pos);
-		if (pos == String::npos) {
-			break;
-		}
-		s.replace(pos, oldSubstr.length(), newSubstr);
-		if (all) {
-			pos += newSubstr.length();
-		} else {
-			break;
-		}
-	}
-}
-
 
 } // namespace Kumir
 
