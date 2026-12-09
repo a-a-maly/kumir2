@@ -68,6 +68,28 @@ void KumirProgram::setEditorInstance(Shared::Editor::InstanceInterface *editor)
 }
 
 
+void KumirProgram::reloadActionIcons()
+{
+	if (regularRunAction_) {
+		regularRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-regular"));
+	}
+	if (stepRunAction_) {
+		stepRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-over"));
+	}
+	if (stepInAction_) {
+		stepInAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-in"));
+	}
+	if (stepOutAction_) {
+		stepOutAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-out"));
+	}
+	if (stopAction_) {
+		stopAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-stop"));
+	}
+	if (blindRunAction_) {
+		blindRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-blind"));
+	}
+}
+
 void KumirProgram::createActions()
 {
 	regularRunAction_ = new QAction(tr("Regular run"), this);

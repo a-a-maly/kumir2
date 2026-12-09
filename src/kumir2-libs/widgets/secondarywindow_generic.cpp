@@ -5,6 +5,7 @@
 #include <QHBoxLayout>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPalette>
 #include <QApplication>
 #include <QScreen>
@@ -13,11 +14,12 @@
 #include <QPushButton>
 #include <QLabel>
 #include <QDebug>
+#include <kumir2-libs/widgets/iconprovider.h>
 
 namespace Widgets
 {
 
-static const int S = 6;
+static const int S = 5;
 
 SecondaryWindowGenericImplementation::SecondaryWindowGenericImplementation(QWidget *parent)
 	: QWidget(parent)
@@ -82,26 +84,29 @@ void SecondaryWindowGenericImplementation::createWidgets()
 
 void SecondaryWindowGenericImplementation::setupWidgetsAppearance()
 {
-static const QSize buttonSize = QSize(24, 24);
-	static const int titleHeight = 28;
+	const int buttonExtent = qMax(28, fontMetrics().height() + 12);
+	const QSize buttonSize(buttonExtent, buttonExtent);
+	const int titleHeight = buttonExtent + 4;
 
 	btnMinimize_->setObjectName("minimize");
 	btnDock_->setObjectName("dock");
 	btnClose_->setObjectName("close");
 	btnStayOnTop_->setObjectName("ontop");
 
-	btnMinimize_->setFixedSize(buttonSize);
-	btnDock_->setFixedSize(buttonSize);
-	btnClose_->setFixedSize(buttonSize);
-	btnStayOnTop_->setFixedSize(buttonSize);
+	foreach (QPushButton *btn, QList<QPushButton *>()
+		<< btnMinimize_ << btnDock_ << btnClose_ << btnStayOnTop_) {
+		btn->setFixedSize(buttonSize);
+		btn->setIconSize(QSize(16, 16));
+		btn->setFlat(true);
+		btn->setCursor(Qt::PointingHandCursor);
+	}
 	titleBox_->setFixedHeight(titleHeight);
 
-
-#ifdef Q_OS_WIN32
+	QFont titleFont = windowTitle_->font();
+	titleFont.setBold(true);
+	windowTitle_->setFont(titleFont);
 	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
-#else
-	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
-#endif
+	windowTitle_->setMargin(4);
 
 #ifndef Q_OS_MAC
 	static const QString iconPrefix = "white_";
@@ -124,15 +129,23 @@ static const QSize buttonSize = QSize(24, 24);
 	stayOnTopNotToggled_.addFile(pixmapsPrefix + "stayontop.png");
 	stayOnTopToggled_.addFile(pixmapsPrefix + "stayontop_toggled.png");
 
-	btnMinimize_->setIcon(minimizeIcon);
-	btnDock_->setIcon(dockIcon);
-	btnClose_->setIcon(closeIcon);
-	btnStayOnTop_->setIcon(stayOnTopNotToggled_);
+	Widgets::IconProvider *icons = Widgets::IconProvider::self();
+	const QIcon themeMinimize = icons->iconForName("window-minimize");
+	const QIcon themeDock = icons->iconForName("window-dock");
+	const QIcon themeClose = icons->iconForName("window-close");
+	const QIcon themeOntop = icons->iconForName("window-ontop");
+
+	btnMinimize_->setIcon(themeMinimize.isNull() ? minimizeIcon : themeMinimize);
+	btnDock_->setIcon(themeDock.isNull() ? dockIcon : themeDock);
+	btnClose_->setIcon(themeClose.isNull() ? closeIcon : themeClose);
+	btnStayOnTop_->setIcon(themeOntop.isNull() ? stayOnTopNotToggled_ : themeOntop);
 }
 
 void SecondaryWindowGenericImplementation::setupWindow()
 {
 	setAttribute(Qt::WA_Hover);
+	setAttribute(Qt::WA_TranslucentBackground);
+	setAutoFillBackground(false);
 	bool isUbuntu = false;
 #ifdef Q_OS_LINUX
 	const char *session = ::getenv("SESSION");
@@ -155,6 +168,8 @@ void SecondaryWindowGenericImplementation::createLayout()
 
 	titleBox_ = new QWidget(this);
 	QHBoxLayout *bl = new QHBoxLayout;
+	bl->setContentsMargins(8, 2, 4, 2);
+	bl->setSpacing(2);
 	titleBox_->setLayout(bl);
 	l->addWidget(titleBox_);
 
@@ -170,6 +185,7 @@ void SecondaryWindowGenericImplementation::createLayout()
 		bl->addWidget(w);
 	}
 	setResizeble(true);
+	windowTitle_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 }
 
 void SecondaryWindowGenericImplementation::getWidgetOwnership(QWidget *w)
@@ -203,10 +219,11 @@ void SecondaryWindowGenericImplementation::setResizeble(bool v)
 {
 	if (v) {
 		layout()->setContentsMargins(S, 0, S, S);
-		titleBox_->layout()->setContentsMargins(0, 0, 0, 0);
 	} else {
-		titleBox_->layout()->setContentsMargins(S, 0, S, 0);
 		layout()->setContentsMargins(0, 0, 0, 0);
+	}
+	if (titleBox_->layout()) {
+		titleBox_->layout()->setContentsMargins(8, 0, 6, 0);
 	}
 }
 
@@ -305,7 +322,9 @@ void SecondaryWindowGenericImplementation::toggleStayOnTop(bool v)
 		setWindowFlags(windowFlags() ^ Qt::WindowStaysOnTopHint);
 		setVisible(true);
 	}
-	btnStayOnTop_->setIcon(v ? stayOnTopToggled_ : stayOnTopNotToggled_);
+	if (Widgets::IconProvider::self()->iconForName("window-ontop").isNull()) {
+		btnStayOnTop_->setIcon(v ? stayOnTopToggled_ : stayOnTopNotToggled_);
+	}
 	btnStayOnTop_->setChecked(v);
 }
 
@@ -325,56 +344,44 @@ void SecondaryWindowGenericImplementation::toggleDockWindow()
 
 void SecondaryWindowGenericImplementation::paintWindowFrame()
 {
-
 	QPainter p(this);
-	QColor bg;
-#ifndef Q_OS_MAC
+	p.setRenderHint(QPainter::Antialiasing, true);
+	const QPalette pal = palette();
+	const QColor windowColor = pal.color(QPalette::Window);
+	QColor frameColor = windowColor;
+	const QColor borderColor = isActiveWindow()
+		? pal.color(QPalette::Mid)
+		: pal.color(QPalette::Midlight);
 	if (isActiveWindow()) {
-		bg = QColor("#32343C");
-	} else {
-		bg = QColor("#98999D");
+		const QColor accent = pal.color(QPalette::Highlight);
+		frameColor = QColor::fromRgbF(
+			windowColor.redF() * 0.90 + accent.redF() * 0.10,
+			windowColor.greenF() * 0.90 + accent.greenF() * 0.10,
+			windowColor.blueF() * 0.90 + accent.blueF() * 0.10);
 	}
-#else
-	bg = QColor(Qt::lightGray);
-#endif
+
+	const QRectF frameRect(0.5, 0.5, width() - 1.0, height() - 1.0);
+	const qreal radius = 8.0;
+
+	QPainterPath path;
+	path.addRoundedRect(frameRect, radius, radius);
+
 	p.setPen(Qt::NoPen);
-	p.setBrush(bg);
+	p.setBrush(frameColor);
+	p.drawPath(path);
 
-	// top
-	p.drawRect(0, 0, width(),
-		layout()->contentsMargins().top() +
-		layout()->spacing() +
-		titleBox_->height());
+	// A subtle separator under the title strip keeps the header readable
+	// without drawing a hard, old-fashioned box.
+	const int titleHeight = layout()->contentsMargins().top()
+		+ layout()->spacing() + titleBox_->height();
+	p.setPen(QPen(borderColor, 1));
+	p.drawLine(QPointF(1.0, titleHeight + 0.5),
+		QPointF(width() - 1.0, titleHeight + 0.5));
 
-	if (isResizable()) {
-		// left
-		p.drawRect(0, 0, layout()->contentsMargins().left(), height());
-		// right
-		p.drawRect(width() - layout()->contentsMargins().right(),
-			0, layout()->contentsMargins().right(), height());
-		// bottom
-		p.drawRect(0, height() - layout()->contentsMargins().bottom(),
-			width(), layout()->contentsMargins().bottom());
-	}
-
-#ifndef Q_OS_MAC
-	p.setPen(QColor(isActiveWindow() ? Qt::black : Qt::gray));
-#else
-	p.setPen(QColor(Qt::gray));
-#endif
+	p.setPen(QPen(borderColor, 1));
 	p.setBrush(Qt::NoBrush);
-	p.drawRect(0, 0, width() - 1, height() - 1);
-	if (centralWidget_ && isResizable()) {
-		int x = layout()->contentsMargins().left() - 1;
-		int y = layout()->contentsMargins().top() +
-			layout()->spacing() +
-			titleBox_->height() - 1;
-		int w = width() - x - layout()->contentsMargins().right();
-		int h = height() - y - layout()->contentsMargins().bottom();
-		p.drawRect(x, y, w, h);
-	}
+	p.drawPath(path);
 	p.end();
-
 }
 
 SecondaryWindowGenericImplementation::HitTestResult

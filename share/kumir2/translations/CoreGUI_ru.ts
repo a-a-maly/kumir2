@@ -358,6 +358,41 @@ Right click to navigate target</source>
 		<translation>Отображаемые значки над редактором</translation>
 	</message>
 	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="99"/>
+		<source>Icons and editor</source>
+		<translation>Значки и редактор</translation>
+	</message>
+	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="102"/>
+		<source>Use system icon theme</source>
+		<translation>Использовать системные значки</translation>
+	</message>
+	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="105"/>
+		<source>Take icons from the desktop icon theme. Falls back to the built-in Kumir icons when a theme icon is missing.</source>
+		<translation>Брать значки из темы оформления рабочего стола. Если значка в теме нет, используется встроенный набор Кумира.</translation>
+	</message>
+	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="106"/>
+		<source>Use old icons for actors</source>
+		<translation>Использовать старые значки исполнителей</translation>
+	</message>
+	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="109"/>
+		<source>Keep the built-in Kumir icons for actor windows and the Window menu instead of the system theme icons.</source>
+		<translation>Оставить встроенные значки Кумира для окон исполнителей и меню «Окно» вместо значков из системной темы.</translation>
+	</message>
+	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="117"/>
+		<source>Use the new editor (preview)</source>
+		<translation>Использовать новый редактор (предпросмотр)</translation>
+	</message>
+	<message>
+		<location filename="../../../src/plugins/coregui/guisettingspage.ui" line="114"/>
+		<source>The option is saved now and takes effect when the KTextEditor-based editor is enabled.</source>
+		<translation>Настройка сохраняется сейчас и начнёт действовать после включения редактора на базе KTextEditor.</translation>
+	</message>
+	<message>
 		<location filename="../../../src/plugins/coregui/guisettingspage.cpp" line="85"/>
 		<source>Cut selection to clipboard</source>
 		<translation>Вырезать</translation>

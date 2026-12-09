@@ -166,15 +166,26 @@ QString ContentView::wrapHTML(const QString &body) const
 	const QColor buttonText = pal.color(QPalette::ButtonText);
 	const QColor highlight = pal.color(QPalette::Highlight);
 	const QColor highlightedText = pal.color(QPalette::HighlightedText);
+
+	// Follow the system/user font instead of hardcoded serif sizes, so the
+	// help text matches the rest of the application and HiDPI scaling.
+	const QFont appFont = QApplication::font();
+	const int basePointSize = appFont.pointSize() > 0 ? appFont.pointSize() : 10;
+	const QString mainFamily = appFont.family() + ",sans-serif";
+	const QString guiFamily = appFont.family();
+	const QString mainSize = QString::number(basePointSize) + "pt";
+	const QString guiSize = QString::number(basePointSize) + "pt";
+	const QString codeSize = QString::number(qMax(8, basePointSize - 1)) + "pt";
 	return QString() +
 		"<html><head>"
 		"<style type=\"text/css\">"
 		"body {"
-		"   font-family: " + MainFontFamily + ";"
-		"   font-size: " + MainFontSize + ";"
+		"   font-family: " + mainFamily + ";"
+		"   font-size: " + mainSize + ";"
 		"   color: " + fg.name() + ";"
 		"   background-color: " + bg.name() + ";"
-		"   margin: 18px 24px;"
+		"   margin: 20px 28px;"
+		"   line-height: 1.4;"
 		"}"
 		"p { margin-top: 0.6em; margin-bottom: 0.6em; }"
 		"h1 {"
@@ -203,15 +214,15 @@ QString ContentView::wrapHTML(const QString &body) const
 		"   font-style: italic;"
 		"}"
 		".subtitle {"
-		"   font-size: " + MainFontSize + ";"
+		"   font-size: " + mainSize + ";"
 		"}"
 		".guimenu, .guibutton {"
-		"   font-family: " + GuiElementsFontFamily + ";"
-		"   font-size: " + GuiElementsFontSize + ";"
+		"   font-family: " + guiFamily + ";"
+		"   font-size: " + guiSize + ";"
 		"}"
 		".code, pre, code {"
 		"   font-family: " + codeFontFamily() + ";"
-		"   font-size: " + CodeFontSize + ";"
+		"   font-size: " + codeSize + ";"
 		"   background-color: " + altBase.name() + ";"
 		"}"
 		"pre {"
@@ -237,7 +248,7 @@ QString ContentView::wrapHTML(const QString &body) const
 		"   height: 1px;"
 		"}"
 		"kbd {"
-		"   font-family: " + GuiElementsFontFamily + ";"
+		"   font-family: " + guiFamily + ";"
 		"   background-color: " + button.name() + ";"
 		"   color: " + buttonText.name() + ";"
 		"   border: 1px solid " + mid.name() + ";"

@@ -107,6 +107,7 @@ public:
 	QString applicationTitle() const;
 
 public slots:
+	void reloadActionIcons();
 	void switchToRowFirstLayout();
 	void switchToColumnFirstLayout();
 

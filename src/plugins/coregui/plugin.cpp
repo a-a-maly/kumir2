@@ -90,6 +90,12 @@ QString Plugin::DockFloatingKey = "DockWindow/Floating";
 QString Plugin::DockGeometryKey = "DockWindow/Geometry";
 QString Plugin::DockSideKey = "DockWindow/Side";
 QString Plugin::UseSystemFontSizeKey = "Application/UseSystemFontSize";
+QString Plugin::UseSystemIconThemeKey = "Application/UseSystemIconTheme";
+bool Plugin::UseSystemIconThemeDefaultValue = true;
+QString Plugin::UseOldActorIconsKey = "Application/UseOldActorIcons";
+bool Plugin::UseOldActorIconsDefaultValue = false;
+QString Plugin::UseNewEditorKey = "Application/UseNewEditor";
+bool Plugin::UseNewEditorDefaultValue = false;
 bool Plugin::UseSystemFontSizeDefaultValue = true;
 QString Plugin::OverrideFontSizeKey = "Application/OverideFontSize";
 QString Plugin::PresentationModeMainFontSizeKey = "Presentation/MainFontSize";
@@ -164,6 +170,13 @@ QString Plugin::initialize(const QStringList &parameters, const ExtensionSystem:
 	m_kumirStateLabel = new QLabel();
 
 	m_genericCounterLabel = new QLabel();
+
+	const bool useSystemIcons = mySettings()->value(
+		UseSystemIconThemeKey, UseSystemIconThemeDefaultValue).toBool();
+	Widgets::IconProvider::setUseThemeIcons(useSystemIcons);
+	const bool useOldActorIcons = mySettings()->value(
+		UseOldActorIconsKey, UseOldActorIconsDefaultValue).toBool();
+	Widgets::IconProvider::setUseOldActorIcons(useOldActorIcons);
 
 	qDebug() << "Creating main window";
 
@@ -465,13 +478,15 @@ QString Plugin::initialize(const QStringList &parameters, const ExtensionSystem:
 			bool resizableY = vert != QSizePolicy::Fixed;
 			bool resizable = resizableX && resizableY;
 
-			QIcon themeProvidedIcon = Widgets::IconProvider::self()->iconForName(
+			if (Widgets::IconProvider::useThemeIcons()
+					&& !Widgets::IconProvider::useOldActorIcons()) {
+				const QIcon themeProvidedIcon = Widgets::IconProvider::self()->iconForName(
 					QString::fromLatin1("window-") +
 					QString::fromLatin1(actor->asciiModuleName().toLower())
 				);
-
-			if (!themeProvidedIcon.isNull()) {
-				mainIcon = themeProvidedIcon;
+				if (!themeProvidedIcon.isNull()) {
+					mainIcon = themeProvidedIcon;
+				}
 			}
 
 			Widgets::SecondaryWindow *actorWindow =
@@ -496,6 +511,7 @@ QString Plugin::initialize(const QStringList &parameters, const ExtensionSystem:
 
 
 			showActorActions_[actor->asciiModuleName()] = showActor;
+			actorWindowKeys_[actor->asciiModuleName()] = o->pluginSpec().name;
 
 			showActor->setObjectName("window-actor-" + actorObjectName);
 			mainWindow_->gr_otherActions->addAction(showActor);
@@ -519,14 +535,16 @@ QString Plugin::initialize(const QStringList &parameters, const ExtensionSystem:
 			if (QFile::exists(smallIconFileName)) {
 				pultIcon.addFile(smallIconFileName, QSize(22, 22));
 			}
-			QIcon themeProvidedIcon = Widgets::IconProvider::self()->iconForName(
+			if (Widgets::IconProvider::useThemeIcons()
+					&& !Widgets::IconProvider::useOldActorIcons()) {
+				const QIcon themeProvidedIcon = Widgets::IconProvider::self()->iconForName(
 					QString::fromLatin1("window-") +
 					QString::fromLatin1(actor->asciiModuleName().toLower()) +
 					QString::fromLatin1("-control")
 				);
-
-			if (!themeProvidedIcon.isNull()) {
-				pultIcon = themeProvidedIcon;
+				if (!themeProvidedIcon.isNull()) {
+					pultIcon = themeProvidedIcon;
+				}
 			}
 
 			Widgets::SecondaryWindow *pultWindow =
@@ -548,6 +566,7 @@ QString Plugin::initialize(const QStringList &parameters, const ExtensionSystem:
 					SLOT(activate())
 				);
 			showPult->setObjectName("window-control-" + actorObjectName);
+			actorPultKeys_[actor->asciiModuleName()] = o->pluginSpec().name + "Pult";
 
 			mainWindow_->gr_otherActions->addAction(showPult);
 
@@ -771,6 +790,100 @@ void Plugin::updateSettings(const QStringList &keys)
 	}
 	if (terminal_ && plugin_editor) {
 		terminal_->setTerminalFont(plugin_editor->defaultEditorFont());
+	}
+	if (keys.isEmpty() || keys.contains(UseSystemIconThemeKey)
+			|| keys.contains(UseOldActorIconsKey)) {
+		const bool useSystemIcons = mySettings()->value(
+			UseSystemIconThemeKey, UseSystemIconThemeDefaultValue).toBool();
+		const bool useOldActorIcons = mySettings()->value(
+			UseOldActorIconsKey, UseOldActorIconsDefaultValue).toBool();
+		const bool iconModeChanged =
+			useSystemIcons != Widgets::IconProvider::useThemeIcons()
+			|| useOldActorIcons != Widgets::IconProvider::useOldActorIcons();
+		if (iconModeChanged) {
+			Widgets::IconProvider::setUseThemeIcons(useSystemIcons);
+			Widgets::IconProvider::setUseOldActorIcons(useOldActorIcons);
+			Widgets::IconProvider::self()->clearCache();
+			if (mainWindow_) {
+				mainWindow_->reloadActionIcons();
+			}
+			if (kumirProgram_) {
+				kumirProgram_->reloadActionIcons();
+			}
+			reloadActorIcons();
+		}
+	}
+}
+
+namespace {
+QIcon actorBundledIcon(const QString &iconBaseName)
+{
+	QIcon icon;
+	if (iconBaseName.isEmpty()) {
+		return icon;
+	}
+	const QString sharePath = ExtensionSystem::PluginManager::instance()->sharePath();
+	const QString fileName = sharePath + "/icons/actors/" + iconBaseName + ".png";
+	const QString smallFileName = sharePath + "/icons/actors/" + iconBaseName + "_22x22.png";
+	if (QFile::exists(fileName)) {
+		icon = QIcon(fileName);
+	} else if (QFile::exists(smallFileName)) {
+		icon = QIcon(smallFileName);
+	}
+	if (QFile::exists(smallFileName)) {
+		icon.addFile(smallFileName, QSize(22, 22));
+	}
+	return icon;
+}
+} // namespace
+
+void Plugin::reloadActorIcons()
+{
+	Widgets::IconProvider *icons = Widgets::IconProvider::self();
+	foreach (Shared::ActorInterface *actor, l_plugin_actors) {
+		const QByteArray ascii = actor->asciiModuleName();
+		const QString asciiLower = QString::fromLatin1(ascii.toLower());
+		const QString pluginName = actorWindowKeys_.value(ascii);
+
+		if (actor->mainWidget()) {
+			QIcon mainIcon = actorBundledIcon(actor->mainIconName());
+			if (Widgets::IconProvider::useThemeIcons()
+					&& !Widgets::IconProvider::useOldActorIcons()) {
+				const QIcon themeIcon = icons->iconForName(
+					QString::fromLatin1("window-") + asciiLower);
+				if (!themeIcon.isNull()) {
+					mainIcon = themeIcon;
+				}
+			}
+			if (showActorActions_.contains(ascii)) {
+				showActorActions_[ascii]->setIcon(mainIcon);
+			}
+			foreach (Widgets::SecondaryWindow *window, secondaryWindows_) {
+				if (window->settingsKey() == pluginName) {
+					window->setIcon(mainIcon);
+					break;
+				}
+			}
+		}
+
+		if (actor->pultWidget()) {
+			QIcon pultIcon = actorBundledIcon(actor->pultIconName());
+			if (Widgets::IconProvider::useThemeIcons()
+					&& !Widgets::IconProvider::useOldActorIcons()) {
+				const QIcon themeIcon = icons->iconForName(
+					QString::fromLatin1("window-") + asciiLower
+					+ QString::fromLatin1("-control"));
+				if (!themeIcon.isNull()) {
+					pultIcon = themeIcon;
+				}
+			}
+			foreach (Widgets::SecondaryWindow *window, secondaryWindows_) {
+				if (window->settingsKey() == actorPultKeys_.value(ascii)) {
+					window->setIcon(pultIcon);
+					break;
+				}
+			}
+		}
 	}
 }
 

@@ -104,12 +104,7 @@ MainWindow::MainWindow(Plugin *p) :
 	b_workspaceSwitching = false;
 
 
-	ui->actionNewProgram->setIcon(Widgets::IconProvider::self()->iconForName("file-new"));
-	ui->actionNewProgram->setObjectName("file-new");
-	ui->actionOpen->setIcon(Widgets::IconProvider::self()->iconForName("file-open"));
-	ui->actionOpen->setObjectName("file-open");
-	ui->actionSave->setIcon(Widgets::IconProvider::self()->iconForName("file-save"));
-	ui->actionSave->setObjectName("file-save");
+	reloadActionIcons();
 
 
 	ui->menuFile->setWindowTitle(ui->menuFile->title());
@@ -238,6 +233,18 @@ void MainWindow::addMenuBeforeHelp(QMenu *menu)
 	} else {
 		topLevelMenus_.append(menu);
 	}
+}
+
+void MainWindow::reloadActionIcons()
+{
+	ui->actionNewProgram->setIcon(Widgets::IconProvider::self()->iconForName("file-new"));
+	ui->actionNewProgram->setObjectName("file-new");
+	ui->actionOpen->setIcon(Widgets::IconProvider::self()->iconForName("file-open"));
+	ui->actionOpen->setObjectName("file-open");
+	ui->actionSave->setIcon(Widgets::IconProvider::self()->iconForName("file-save"));
+	ui->actionSave->setObjectName("file-save");
+	_presentationModeContext.leavePresentationModeButton->setIcon(
+		Widgets::IconProvider::self()->iconForName("fullscreen-exit"));
 }
 
 void MainWindow::setupMenuBarContextMenu()

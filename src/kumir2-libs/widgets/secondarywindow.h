@@ -44,6 +44,7 @@ public:
 
 	void changeDockPlace(DockWindowPlace *dockPlace);
 	bool isSeparateWindow() const;
+	void setIcon(const QIcon &icon);
 
 signals:
 

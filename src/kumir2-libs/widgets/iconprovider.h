@@ -22,7 +22,20 @@ public:
 	QIcon iconForName(const QString &name) const;
 	static QIcon iconFromPath(const QString &path, qreal intensivity = 1.0, const QSize &targetSize = QSize());
 
+	// When enabled, named icons are taken from the desktop icon theme first
+	// (QIcon::fromTheme), then from QStyle standard icons, and only then from
+	// the bundled Kumir icon set.
+	static void setUseThemeIcons(bool enabled);
+	static bool useThemeIcons();
+	// Keep the bundled Kumir icons for actor windows and actor menus even
+	// when the system icon theme is enabled.
+	static void setUseOldActorIcons(bool enabled);
+	static bool useOldActorIcons();
+	void clearCache();
+
 private:
+	static QString themeNameFor(const QString &name);
+	static QIcon standardIconFor(const QString &name);
 
 	void loadToCache(const QString &name) const;
 	static QImage loadAndPreprocess(const QString &fileName, qreal intensivity = 1.0);

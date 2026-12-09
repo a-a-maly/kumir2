@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QLabel>
 #include <QPushButton>
+#include <kumir2-libs/widgets/iconprovider.h>
 
 namespace Widgets
 {
@@ -83,18 +84,26 @@ void DockWindowPlaceContainer::paintWindowFrame()
 
 void DockWindowPlaceContainer::setupWidgetsAppearance()
 {
-	const QPalette &pal = palette();
-	Q_UNUSED(pal)
-	static const QSize buttonSize = QSize(24, 16);
-	static const int titleHeight = 28;
+	const int buttonExtent = qMax(28, fontMetrics().height() + 12);
+	const QSize buttonSize(buttonExtent, buttonExtent);
+	const int titleHeight = buttonExtent + 4;
 
-
-	btnDock_->setFixedSize(buttonSize);
-	btnClose_->setFixedSize(buttonSize);
+	foreach (QPushButton *btn, QList<QPushButton *>() << btnDock_ << btnClose_) {
+		btn->setFixedSize(buttonSize);
+		btn->setIconSize(QSize(16, 16));
+		btn->setFlat(true);
+		btn->setCursor(Qt::PointingHandCursor);
+	}
 	titleBox_->setFixedHeight(titleHeight);
 
-
-	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
+	QFont titleFont = windowTitle_->font();
+	titleFont.setBold(true);
+	windowTitle_->setFont(titleFont);
+	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
+	windowTitle_->setMargin(4);
+	if (titleBox_->layout()) {
+		titleBox_->layout()->setContentsMargins(8, 0, 6, 0);
+	}
 
 	static const QString iconPrefix = "black_";
 	static const QString pixmapsPrefix =
@@ -106,9 +115,12 @@ void DockWindowPlaceContainer::setupWidgetsAppearance()
 	dockIcon = createIconMathcingColorTheme(pixmapsPrefix + "dock.png");
 	closeIcon = createIconMathcingColorTheme(pixmapsPrefix + "close.png");
 
+	const QIcon themeDock = Widgets::IconProvider::self()->iconForName("window-dock");
+	const QIcon themeClose = Widgets::IconProvider::self()->iconForName("window-close");
+
 	btnDock_->setToolTip(tr("Detach to separate window"));
-	btnDock_->setIcon(dockIcon);
-	btnClose_->setIcon(closeIcon);
+	btnDock_->setIcon(themeDock.isNull() ? dockIcon : themeDock);
+	btnClose_->setIcon(themeClose.isNull() ? closeIcon : themeClose);
 }
 
 QIcon DockWindowPlaceContainer::createIconMathcingColorTheme(const QString &fileName) const

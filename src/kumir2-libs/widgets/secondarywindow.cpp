@@ -77,6 +77,16 @@ SecondaryWindow *SecondaryWindow::createSecondaryWindow(
 	return result;
 }
 
+void SecondaryWindow::setIcon(const QIcon &icon)
+{
+	if (dockContainer_) {
+		dockContainer_->setIcon(icon);
+	}
+	if (windowContainer_) {
+		windowContainer_->setIcon(icon);
+	}
+}
+
 void SecondaryWindow::changeDockPlace(DockWindowPlace *dockPlace)
 {
 	Q_ASSERT(dockContainer_);

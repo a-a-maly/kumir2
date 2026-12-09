@@ -66,6 +66,45 @@
      </layout>
     </widget>
    </item>
+   <item row="4" column="0">
+    <widget class="QGroupBox" name="groupBox_style">
+     <property name="title">
+      <string>Icons and editor</string>
+     </property>
+     <layout class="QVBoxLayout" name="styleLayout">
+      <item>
+       <widget class="QCheckBox" name="useSystemIcons">
+        <property name="text">
+         <string>Use system icon theme</string>
+        </property>
+        <property name="toolTip">
+         <string>Take icons from the desktop icon theme. Falls back to the built-in Kumir icons when a theme icon is missing.</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="useOldActorIcons">
+        <property name="text">
+         <string>Use old icons for actors</string>
+        </property>
+        <property name="toolTip">
+         <string>Keep the built-in Kumir icons for actor windows and the Window menu instead of the system theme icons.</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="useNewEditor">
+        <property name="text">
+         <string>Use the new editor (preview)</string>
+        </property>
+        <property name="toolTip">
+         <string>The option is saved now and takes effect when the KTextEditor-based editor is enabled.</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
    <item row="5" column="0">
     <spacer name="verticalSpacer">
      <property name="orientation">
