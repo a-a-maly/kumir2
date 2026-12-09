@@ -28,7 +28,7 @@ DocBookViewImpl::DocBookViewImpl(DocBookView *pClass)
 	smallSizeContainer_ = new QWidget(pClass);
 	smallSizeContainer_->move(0, 0);
 	smallSizeContainer_->setLayout(new QHBoxLayout);
-	smallSizeContainer_->layout()->setContentsMargins(0, 24, 0, 0);
+	smallSizeContainer_->layout()->setContentsMargins(0, 0, 0, 0);
 
 	background_ = new QWidget(pClass);
 	background_->move(0, 0);
@@ -40,7 +40,6 @@ DocBookViewImpl::DocBookViewImpl(DocBookView *pClass)
 
 	enoughtSizeContainer_ = new QWidget(pClass);
 	enoughtSizeContainer_->setLayout(new QHBoxLayout);
-	enoughtSizeContainer_->layout()->setContentsMargins(0, 0, 0, 0);
 	splitterRightWidget_->addWidget(enoughtSizeContainer_);
 
 
@@ -69,6 +68,7 @@ DocBookViewImpl::DocBookViewImpl(DocBookView *pClass)
 	toggleSideBar_->setCursor(Qt::PointingHandCursor);
 	toggleSideBar_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	toggleSideBar_->move(6, 2);
+	toggleSideBar_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	connect(toggleSideBar_, SIGNAL(clicked()),
 		this, SLOT(handleToggleSideBarButton()));
 
@@ -84,18 +84,20 @@ DocBookViewImpl::DocBookViewImpl(DocBookView *pClass)
 
 void DocBookViewImpl::updateToggleSideBarButton()
 {
-	static const QString Hide = tr("Hide side bar");
-	static const QString Show = tr("Show side bar");
+	static const QString Hide = tr("Hide");
+	static const QString Show = tr("Show");
 
 	const bool visible = isSideBarVisible();
 	toggleSideBar_->setText(visible ? Hide : Show);
 	toggleSideBar_->setArrowType(visible ? Qt::LeftArrow : Qt::RightArrow);
-	toggleSideBar_->setToolTip(toggleSideBar_->text());
+	toggleSideBar_->setToolTip(visible ? tr("Hide side bar") : tr("Show side bar"));
 }
 
 bool DocBookViewImpl::isSideBarVisible() const
 {
-	return compactModeFlag_ ? splitter_->isVisible() : sidePanel_->isVisible();
+	return compactModeFlag_
+		? splitter_->isVisibleTo(pClass_)
+		: sidePanel_->isVisibleTo(pClass_);
 }
 
 void DocBookViewImpl::handleToggleSideBarButton()
@@ -107,16 +109,23 @@ void DocBookViewImpl::handleToggleSideBarButton()
 	}
 }
 
+int DocBookViewImpl::toolBarHeight() const
+{
+	return toggleSideBar_->sizeHint().height() + 4;
+}
+
 void DocBookViewImpl::setSize(const QSize &size)
 {
 	int minWidth = content_->minimumSizeHint().width() +
 		sidePanel_->minimumSizeHint().width();
-	splitter_->move(0, 0);
-	splitter_->resize(size);
-	smallSizeContainer_->move(0, 0);
-	smallSizeContainer_->resize(size);
-	background_->move(0, 0);
-	background_->resize(size);
+	const int top = toolBarHeight();
+	const QSize body(size.width(), qMax(0, size.height() - top));
+	splitter_->move(0, top);
+	splitter_->resize(body);
+	smallSizeContainer_->move(0, top);
+	smallSizeContainer_->resize(body);
+	background_->move(0, top);
+	background_->resize(body);
 	if (size.width() < minWidth) {
 //        switchToCompactMode();
 	} else {
@@ -160,7 +169,6 @@ void DocBookViewImpl::hideSidePanel()
 	}
 	updateToggleSideBarButton();
 	background_->setVisible(false);
-	enoughtSizeContainer_->layout()->setContentsMargins(0, 24, 0, 0);
 }
 
 void DocBookViewImpl::showSidePanel()
@@ -169,7 +177,6 @@ void DocBookViewImpl::showSidePanel()
 	sidePanel_->setVisible(true);
 	updateToggleSideBarButton();
 	background_->setVisible(compactModeFlag_);
-	enoughtSizeContainer_->layout()->setContentsMargins(0, 0, 0, 0);
 }
 
 void DocBookViewImpl::setInitialView()

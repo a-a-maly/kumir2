@@ -41,6 +41,7 @@ public /* methods */:
 	QSize sizeHint() const;
 
 	bool isSideBarVisible() const;
+	int toolBarHeight() const;
 
 	void createActions();
 
@@ -64,8 +65,10 @@ public slots:
 	QStringList booksList() const;
 	void activateBookIndex(int index = -1);
 
-private slots:
+public slots:
 	void updateToggleSideBarButton();
+
+private slots:
 	void handleToggleSideBarButton();
 
 

@@ -2,6 +2,7 @@
 #include <QVariant>
 #include <QPainter>
 #include <QAction>
+#include <QFontMetrics>
 
 namespace CoreGUI
 {
@@ -22,26 +23,32 @@ TabBar::TabBar(QWidget *parent) : QTabBar(parent)
 		f.setPixelSize(10);
 		f.setBold(true);
 		int w = QFontMetrics(f).horizontalAdvance(text);
-		QImage numberImageActive(16, 16, QImage::Format_ARGB32);
-		numberImageActive.fill(0);
+		const qreal dpr = devicePixelRatioF();
+		const int side = qRound(16 * dpr);
+		QImage numberImageActive(side, side, QImage::Format_ARGB32_Premultiplied);
+		numberImageActive.setDevicePixelRatio(dpr);
+		numberImageActive.fill(Qt::transparent);
 		QPainter p(&numberImageActive);
+		p.setRenderHint(QPainter::Antialiasing, true);
 		p.setPen(palette().brush(QPalette::HighlightedText).color());
 		p.setBrush(palette().brush(QPalette::Highlight));
-		p.drawRect(2, 2, 12, 12);
+		p.drawRoundedRect(QRectF(2, 2, 12, 12), 2, 2);
 		p.setFont(f);
-		p.drawText(3 + (12 - w) / 2, 12, text);
+		p.drawText(QRectF(2, 2, 12, 12), Qt::AlignCenter, text);
 		p.end();
-		QImage numberImage(16, 16, QImage::Format_ARGB32);
-		numberImage.fill(0);
+		QImage numberImage(side, side, QImage::Format_ARGB32_Premultiplied);
+		numberImage.setDevicePixelRatio(dpr);
+		numberImage.fill(Qt::transparent);
 		QPainter pp(&numberImage);
+		pp.setRenderHint(QPainter::Antialiasing, true);
 		pp.setPen(palette().brush(QPalette::WindowText).color());
 		pp.setBrush(Qt::NoBrush);
-		pp.drawRect(2, 2, 12, 12);
+		pp.drawRoundedRect(QRectF(2, 2, 12, 12), 2, 2);
 		pp.setFont(f);
-		pp.drawText(3 + (12 - w) / 2, 12, text);
+		pp.drawText(QRectF(2, 2, 12, 12), Qt::AlignCenter, text);
 		pp.end();
 		v_normalIcons[i] = QIcon(QPixmap::fromImage(numberImage));
-		v_activeIcons[i] = v_normalIcons[i];
+		v_activeIcons[i] = QIcon(QPixmap::fromImage(numberImageActive));
 		QAction *toggleView = new QAction(this);
 
 		if (i == 0) {

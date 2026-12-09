@@ -77,7 +77,6 @@ private:
 	QList<ModelPtr> topLevelItems_;
 
 private slots:
-	void hadleButtonPressed();
 	void selectTreeWidgetItem(QTreeWidgetItem *item);
 	void doFilter(const QString &text);
 
