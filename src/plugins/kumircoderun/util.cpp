@@ -58,8 +58,10 @@ AnyValue QVariantToValue(const QVariant &var, int dim)
 		return aval;
 	}
 	if (dim == 0) {
-		if (var.type() == QVariant::Int) {
+		if (var.type() == QVariant::LongLong) {
 			aval = AnyValue(Int(var.toLongLong()));
+		} else if (var.type() == QVariant::Int) {
+			aval = AnyValue(Int(var.toInt()));
 		} else if (var.type() == QVariant::Double) {
 			aval = AnyValue(var.toDouble());
 		} else if (var.type() == QVariant::Bool) {

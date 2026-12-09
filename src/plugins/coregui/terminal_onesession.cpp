@@ -958,10 +958,10 @@ void OneSession::tryFinishInput()
 	for (int i = 0; i < formats.size(); i++) {
 		QString format = formats[i];
 		if (format[0] == 'i') {
-			int value = Kumir::IO::readInteger(stream);
-			result << value;
+			Kumir::Int value = Kumir::IO::readInteger(stream);
+			result << qlonglong(value);
 		} else if (format[0] == 'r') {
-			double value = Kumir::IO::readReal(stream);
+			Kumir::Real value = Kumir::IO::readReal(stream);
 			result << value;
 		} else if (format[0] == 'b') {
 			bool value = Kumir::IO::readBool(stream);
