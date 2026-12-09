@@ -6,7 +6,7 @@
 #include <QObject>
 #include <QMap>
 class QSplitter;
-class QLabel;
+class QToolButton;
 class QStackedWidget;
 
 namespace DocBookViewer
@@ -66,7 +66,7 @@ public slots:
 
 private slots:
 	void updateToggleSideBarButton();
-	void handleShowSideBarButton(const QString &action);
+	void handleToggleSideBarButton();
 
 
 private /* fields */:
@@ -81,7 +81,7 @@ private /* fields */:
 	QAction *actionToggleNavigationBar_;
 	QAction *actionShowPrintDialog_;
 
-	QLabel *toggleSideBar_;
+	QToolButton *toggleSideBar_;
 	QWidget *enoughtSizeContainer_;
 	QWidget *smallSizeContainer_;
 	QWidget *filler_;

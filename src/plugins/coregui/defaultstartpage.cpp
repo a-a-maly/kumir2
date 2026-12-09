@@ -31,6 +31,18 @@ CoreGUI::DefaultStartPage::DefaultStartPage(Plugin *plugin, MainWindow *mw, QWid
 
 	ui->headerText->setText(_mainWindow->applicationTitle() + " " + _plugin->applicationVersionString());
 
+	QFont headerFont = font();
+	headerFont.setBold(true);
+	headerFont.setPointSizeF(headerFont.pointSizeF() * 1.5);
+	ui->headerText->setFont(headerFont);
+
+	QFont sectionFont = font();
+	sectionFont.setBold(true);
+	sectionFont.setPointSizeF(sectionFont.pointSizeF() * 1.1);
+	ui->programsText->setFont(sectionFont);
+	ui->coursesText->setFont(sectionFont);
+	ui->helpText->setFont(sectionFont);
+
 	installEventFilter(this);
 	createConnections();
 }

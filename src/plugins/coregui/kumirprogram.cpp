@@ -12,6 +12,8 @@
 #include <kumir2-libs/widgets/actionproxy.h>
 
 #include <QMessageBox>
+#include <QApplication>
+#include <QPalette>
 #include <QDebug>
 
 namespace CoreGUI
@@ -246,7 +248,10 @@ void KumirProgram::createConnections()
 void KumirProgram::handleMarginTextReplace(int lineNo, const QString &text, bool redFgColor)
 {
 	if (lineNo != -1 && !text.isEmpty()) {
-		editor_->setMarginText(lineNo, text, redFgColor ? QColor("red") : QColor("black"));
+		QColor color = redFgColor
+			? QColor(Qt::red)
+			: QApplication::palette().color(QPalette::Text);
+		editor_->setMarginText(lineNo, text, color);
 	}
 }
 

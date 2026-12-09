@@ -110,11 +110,6 @@
    </item>
    <item>
     <widget class="QStackedWidget" name="stackedWidget">
-     <property name="font">
-      <font>
-       <pointsize>12</pointsize>
-      </font>
-     </property>
      <widget class="QWidget" name="pageContents">
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <property name="spacing">
@@ -151,11 +146,6 @@
        </item>
        <item>
         <widget class="QTreeWidget" name="contentsNavigator">
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
          <property name="indentation">
           <number>10</number>
          </property>
@@ -207,11 +197,6 @@
        </item>
        <item>
         <widget class="QTreeWidget" name="algorithmsNavigator">
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
          <property name="indentation">
           <number>10</number>
          </property>
@@ -263,11 +248,6 @@
        </item>
        <item>
         <widget class="QTreeWidget" name="examplesNavigator">
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
          <property name="indentation">
           <number>10</number>
          </property>
@@ -319,11 +299,6 @@
        </item>
        <item>
         <widget class="QTreeWidget" name="tablesNavigator">
-         <property name="font">
-          <font>
-           <pointsize>12</pointsize>
-          </font>
-         </property>
          <property name="indentation">
           <number>10</number>
          </property>

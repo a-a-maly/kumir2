@@ -10,6 +10,7 @@
 // Qt includes
 #include <QSplitter>
 #include <QLabel>
+#include <QToolButton>
 #include <QStackedWidget>
 #include <QLayout>
 #include <QAction>
@@ -63,12 +64,13 @@ DocBookViewImpl::DocBookViewImpl(DocBookView *pClass)
 	splitter_->move(0, 0);
 
 
-	toggleSideBar_ = new QLabel(pClass_);
-	toggleSideBar_->setFixedHeight(24);
-	toggleSideBar_->move(2, 0);
-	toggleSideBar_->setTextFormat(Qt::RichText);
-	connect(toggleSideBar_, SIGNAL(linkActivated(QString)),
-		this, SLOT(handleShowSideBarButton(QString)));
+	toggleSideBar_ = new QToolButton(pClass_);
+	toggleSideBar_->setAutoRaise(true);
+	toggleSideBar_->setCursor(Qt::PointingHandCursor);
+	toggleSideBar_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	toggleSideBar_->move(6, 2);
+	connect(toggleSideBar_, SIGNAL(clicked()),
+		this, SLOT(handleToggleSideBarButton()));
 
 	createActions();
 
@@ -85,15 +87,10 @@ void DocBookViewImpl::updateToggleSideBarButton()
 	static const QString Hide = tr("Hide side bar");
 	static const QString Show = tr("Show side bar");
 
-	const QString &text = isSideBarVisible() ? Hide : Show;
-	const QString action = isSideBarVisible() ? "#hide" : "#show";
-
-	const QString html = QString("<a href=\"%1\">%2</a>").arg(action).arg(text);
-
-	const int width = toggleSideBar_->fontMetrics().horizontalAdvance(text) + 16;
-
-	toggleSideBar_->setText(html);
-	toggleSideBar_->setFixedWidth(width);
+	const bool visible = isSideBarVisible();
+	toggleSideBar_->setText(visible ? Hide : Show);
+	toggleSideBar_->setArrowType(visible ? Qt::LeftArrow : Qt::RightArrow);
+	toggleSideBar_->setToolTip(toggleSideBar_->text());
 }
 
 bool DocBookViewImpl::isSideBarVisible() const
@@ -101,12 +98,12 @@ bool DocBookViewImpl::isSideBarVisible() const
 	return compactModeFlag_ ? splitter_->isVisible() : sidePanel_->isVisible();
 }
 
-void DocBookViewImpl::handleShowSideBarButton(const QString &action)
+void DocBookViewImpl::handleToggleSideBarButton()
 {
-	if (action == "#show") {
-		showSidePanel();
-	} else if (action == "#hide") {
+	if (isSideBarVisible()) {
 		hideSidePanel();
+	} else {
+		showSidePanel();
 	}
 }
 

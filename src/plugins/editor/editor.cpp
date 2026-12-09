@@ -1275,27 +1275,13 @@ quint32 EditorInstance::errorLinesCount() const
 
 void EditorInstance::highlightLineGreen(int lineNo, quint32 colStart, quint32 colEnd)
 {
-	const QColor bgColor = palette().color(QPalette::Base);
-	int darkness = bgColor.red() + bgColor.green() + bgColor.blue();
-	QColor color;
-	if (darkness / 3 <= 127) {
-		color = QColor("palegreen");
-	} else {
-		color = QColor(Qt::darkGreen);
-	}
+	const QColor color(0, 160, 0, 64);
 	setLineHighlighted(lineNo, color, colStart, colEnd);
 }
 
 void EditorInstance::highlightLineRed(int lineNo, quint32 colStart, quint32 colEnd)
 {
-	const QColor bgColor = palette().color(QPalette::Base);
-	int darkness = bgColor.red() + bgColor.green() + bgColor.blue();
-	QColor color;
-	if (darkness / 3 <= 127) {
-		color = QColor("lightcoral");
-	} else {
-		color = QColor(Qt::red);
-	}
+	const QColor color(200, 32, 32, 64);
 	setLineHighlighted(lineNo, color, colStart, colEnd);
 }
 
