@@ -369,16 +369,15 @@ uint OneSession::drawMainText(QPainter &p, const QPoint &topLeft, const QRect &d
 			parent_->hasFocus() ? QPalette::Active : QPalette::Inactive,
 			QPalette::HighlightedText
 		).color();
-	QColor mainColor(Qt::black);
-	QColor inputColor(Qt::blue);
+	const QPalette pal = parent_->palette();
+	QColor mainColor = pal.color(QPalette::Text);
+	QColor inputColor = pal.color(QPalette::Link);
 	QColor errorColor(Qt::red);
-	const QColor bgColor = parent_->palette().color(QPalette::Base);
+	const QColor bgColor = pal.color(QPalette::Base);
 	int darkness = bgColor.red() + bgColor.green() + bgColor.blue();
 	if (darkness / 3 <= 127) {
-		// Invert color for dark backround
-		mainColor = QColor(Qt::white);
-		inputColor = QColor("lime");
-		errorColor = QColor("orangered");
+		// Brighten semantic colors on dark backgrounds
+		errorColor = QColor(255, 110, 110);
 	}
 	p.save();
 	p.setFont(font_);

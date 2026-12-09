@@ -287,6 +287,8 @@ void DeclarativeSettingsPageImpl::addBoolField(const QString &key, const Declara
 void DeclarativeSettingsPageImpl::addColorField(const QString &key, const DeclarativeSettingsPage::Entry &entry)
 {
 	QToolButton *control = new QToolButton(pClass_);
+	control->setFixedSize(28, 22);
+	control->setAutoRaise(false);
 	QColor defColor(Qt::black);
 	if (entry.defaultValue.isValid()) {
 		defColor = QColor(entry.defaultValue.toString());
@@ -301,9 +303,11 @@ void DeclarativeSettingsPageImpl::addField(const QString &labelText, QWidget *co
 {
 	QWidget *c = new QWidget(pClass_);
 	QHBoxLayout *cl = new QHBoxLayout(c);
-	c->setLayout(cl);
+	cl->setContentsMargins(0, 0, 0, 0);
+	cl->setSpacing(8);
 	if (!labelText.isEmpty()) {
 		QLabel *lbl = new QLabel(labelText + ":");
+		lbl->setBuddy(controlWidget);
 		cl->addWidget(lbl);
 		cl->addStretch();
 	}
