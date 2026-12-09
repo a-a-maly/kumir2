@@ -103,7 +103,7 @@ void SecondaryWindowGenericImplementation::setupWidgetsAppearance()
 	titleBox_->setFixedHeight(titleHeight);
 
 	QFont titleFont = windowTitle_->font();
-	titleFont.setBold(true);
+	titleFont.setBold(false);
 	windowTitle_->setFont(titleFont);
 	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
 	windowTitle_->setMargin(4);
