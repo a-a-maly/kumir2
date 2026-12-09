@@ -53,7 +53,7 @@ void ApplicationManager::scanForApplications(
 		QFile f(appsDir.absoluteFilePath(fileName));
 		if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
 			QTextStream ts(&f);
-			ts.setCodec("UTF-8");
+			ts.setEncoding(QStringConverter::Utf8);
 			QStringList lines = ts.readAll().split("\n");
 			f.close();
 			ApplicationPrivate app;

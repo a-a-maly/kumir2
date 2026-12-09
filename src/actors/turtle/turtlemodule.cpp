@@ -705,7 +705,7 @@ void    TurtleView::wheelEvent(QWheelEvent *event)
 	if (!dr_mutex->tryLock(20)) {
 		return;
 	}
-	float numDegrees = event->delta() / 8;
+	float numDegrees = event->angleDelta().y() / 8;
 	qDebug() << "whell:" << numDegrees;
 	//        c_scale=c_scale*0.8;
 	qDebug() << "Scale" << c_scale;
@@ -1312,7 +1312,7 @@ TurtlePen::TurtlePen(QGraphicsItem *parent, QString svgFileName):
 	// See Qt documentation!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	turtle->setTransform(QTransform::fromScale(0.01, 0.01), true);
 
-	QMatrix mat;
+	QTransform mat;
 	mat.rotate(180);
 	mat.scale(0.5, 0.5);
 	// turtle.setBoundingRect(QRect(-15,-15,15,15));

@@ -1,4 +1,9 @@
 project(ActorIsometricRobot)
+
+if(${USE_QT} EQUAL 6)
+  message(STATUS "IsometricRobot: skipped for Qt6 (requires QtScript)")
+  return()
+endif()
 #cmake_minimum_required(VERSION 3.0)
 #find_package(Kumir2 REQUIRED)
 kumir2_use_qt(Core Gui Svg Script Xml)

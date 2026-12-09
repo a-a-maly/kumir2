@@ -1,3 +1,4 @@
+#include <QRegExp>
 // Self includes
 #include "docbookfactory.h"
 

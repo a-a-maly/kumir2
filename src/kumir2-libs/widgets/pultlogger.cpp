@@ -307,7 +307,7 @@ linkLight::linkLight(QWidget *parent): QWidget(parent)
 	posX = 1;
 	posY = 1;
 	onLine = true;
-	text = trUtf8("СВЯЗЬ");
+	text = tr("СВЯЗЬ");
 }
 
 void linkLight::paintEvent(QPaintEvent *event)

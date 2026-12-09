@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include "kumirprogram.h"
 #include "terminal.h"
 #include <kumir2-libs/extensionsystem/pluginmanager.h>

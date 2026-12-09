@@ -22,6 +22,7 @@
 #include "newkursdialog.h"
 
 #include <QMainWindow>
+#include <QMultiMap>
 #include <QMenu>
 class QTextBrowser;
 
@@ -91,7 +92,7 @@ public:
 	QStringList isps;
 
 	//Обстановки для каждого исполнителя fields[исп,обст]
-	QMap<QString, QString> fields;
+	QMultiMap<QString, QString> fields;
 };
 
 

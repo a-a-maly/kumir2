@@ -3,6 +3,7 @@
 
 #include <QStringList>
 #include <QMap>
+#include <QMultiMap>
 
 class KumZadanie
 {
@@ -38,7 +39,7 @@ public:
 
 	QStringList isps; //исполнители используемые в задание
 	QStringList Scripts; //скрипты используемые в задание
-	QMap<QString, QString> fields; //Обстановки для каждого исполнителя fields[исп,обст]
+	QMultiMap<QString, QString> fields; //Обстановки для каждого исполнителя fields[исп,обст]
 };
 
 #endif // KUMZADANIE_H

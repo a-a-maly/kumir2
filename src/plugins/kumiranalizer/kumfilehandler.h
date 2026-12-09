@@ -2,6 +2,7 @@
 #define KUMIRANALIZER_KUMFILEHANDLER_H
 
 #include <QObject>
+#include <QTextCodec>
 #include <kumir2/analizer_sourcefileinterface.h>
 
 namespace KumirAnalizer {
@@ -25,14 +26,16 @@ public:
     // to allows compatibility with Kumir 1.x
     inline Data fromBytes(const QByteArray & bytes, const QString & forceEncoding = "") const {
         QByteArray bytesCopy(bytes);
-        QTextStream stream(&bytesCopy);
-        if (forceEncoding.length() > 0)
-            stream.setCodec(forceEncoding.toLatin1().constData());
-        else {
-            stream.setCodec("UTF-16");
+        QString string;
+        if (forceEncoding.length() > 0) {
+            QTextCodec *codec = QTextCodec::codecForName(forceEncoding.toLatin1());
+            string = codec ? codec->toUnicode(bytesCopy) : QString::fromUtf8(bytesCopy);
+        } else {
+            QTextStream stream(&bytesCopy);
+            stream.setEncoding(QStringConverter::Utf16);
             stream.setAutoDetectUnicode(true);
+            string = stream.readAll();
         }
-        QString string = stream.readAll();
         return fromString(string);
     }
 private:

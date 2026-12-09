@@ -7,7 +7,7 @@
 #include <QPainter>
 #include <QPalette>
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QMouseEvent>
 #include <QHoverEvent>
 #include <QPushButton>
@@ -632,7 +632,6 @@ void SecondaryWindowGenericImplementation::notifyOnDocked()
 void SecondaryWindowGenericImplementation::handleResizeRequest(const QSize &newSize)
 {
 	if (centralWidget_) {
-		int screenNumber = QApplication::desktop()->screenNumber(this);
 		centralWidget_->resize(newSize);
 		QSize sz = newSize;
 		sz.rwidth() += layout()->contentsMargins().left() +
@@ -643,9 +642,10 @@ void SecondaryWindowGenericImplementation::handleResizeRequest(const QSize &newS
 			titleBox_->height();
 		resize(sz);
 
-		const QRect screen = QApplication::desktop()->screenGeometry(screenNumber);
-		int dx = qMax(0, rect().right() - screen.right());
-		int dy = qMax(0, rect().bottom() - screen.bottom());
+		QScreen *screen = this->screen();
+		const QRect screenRect = screen ? screen->geometry() : QRect();
+		int dx = qMax(0, rect().right() - screenRect.right());
+		int dy = qMax(0, rect().bottom() - screenRect.bottom());
 		if (dx > 0 || dy > 0) {
 			move(x() + dx, y() + dy);
 		}

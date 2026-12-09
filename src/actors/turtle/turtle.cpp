@@ -22,7 +22,11 @@
 #include <QTextStream>
 #include <QCloseEvent>
 #include <QFileDialog>
+#if QT_VERSION >= 0x060000
+#include <QtSvgWidgets/QGraphicsSvgItem>
+#else
 #include <QGraphicsSvgItem>
+#endif
 #include <QGraphicsView>
 #include <QGraphicsScene>
 #include <QPainterPath>
@@ -365,7 +369,7 @@ bool turtle::checkPos(qreal *x, qreal *y)
 	QLineF turtleStepLine(curX, curY, futurePosX, futurePosY);
 	QPointF endPos;
 	for (int i = 0; i < desertBorders.count(); i++) { //Проверяем выход за границу поля
-		if (turtleStepLine.intersect(desertBorders[i], &endPos) == QLineF::BoundedIntersection) {
+		if (turtleStepLine.intersects(desertBorders[i], &endPos) == QLineF::BoundedIntersection) {
 			*x = endPos.x();
 			*y = endPos.y();
 			if (*x > 0) {

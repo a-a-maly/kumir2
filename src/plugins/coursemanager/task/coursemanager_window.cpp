@@ -166,7 +166,7 @@ void MainWindowTask::updateLastFiles(const QString newFile)
 	if (lastFiles.indexOf(newFile) < 0) {
 		lastFiles.prepend(newFile);
 	}
-	int max_fid = std::min(lastFiles.count(), 10);
+	int max_fid = std::min(lastFiles.count(), qsizetype(10));
 	QString sett = "";
 	for (int i = 0; i < max_fid; i++) {
 		sett += lastFiles.at(i) + ";";
@@ -182,7 +182,7 @@ void MainWindowTask::loadCourseData(const QString fileName)
 	int tasks = course->loadCourse(fileName);
 	course->setTeacher(isTeacher);
 	if (tasks == -1) {
-		QMessageBox::information(0, "", trUtf8("Ошибка открытия файла: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка открытия файла: ") + fileName, 0, 0, 0);
 		return;
 	};
 	ui->treeView->setModel(course);
@@ -199,19 +199,19 @@ void MainWindowTask::loadMarks(const QString fileName)
 	QFile f(fileName);
 
 	if (!f.open(QIODevice::ReadOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка открытия файла: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка открытия файла: ") + fileName, 0, 0, 0);
 		return;
 
 	};
 	QFileInfo fi(f);
 	if (!fi.isWritable()) {
-		QMessageBox::information(0, "", trUtf8("Файл загружен только для чтения, изменение не будут сохранены: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Файл загружен только для чтения, изменение не будут сохранены: ") + fileName, 0, 0, 0);
 		isReadOnly = true;
 	} else {
 		isReadOnly = false;
 	}
 	if (f.atEnd()) {
-		QMessageBox::information(0, "", trUtf8("Ошибка открытия файла ,файл пуст: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка открытия файла ,файл пуст: ") + fileName, 0, 0, 0);
 		return;
 	};
 	cursWorkFile.setFileName(f.fileName());
@@ -222,7 +222,7 @@ void MainWindowTask::loadMarks(const QString fileName)
 
 	QDomElement root = workXml.documentElement();
 	if (root.tagName() != "COURSE") {
-		QMessageBox::information(0, "", trUtf8("Ошибка загрузки файла: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка загрузки файла: ") + fileName, 0, 0, 0);
 		return;
 	};
 	QDomElement fileEl = root.firstChildElement("FILE");
@@ -245,7 +245,7 @@ void MainWindowTask::loadMarks(const QString fileName)
 	QString fileN = fileEl.attribute("fileName");
 //qDebug()<<"KURS ZAGRUZILI";
 	if (cursFile != krsFile) {
-		QMessageBox::information(0, "", trUtf8("Не найден файл курса:") + fileEl.attribute("fileName"), 0, 0, 0);
+		QMessageBox::information(0, "", tr("Не найден файл курса:") + fileEl.attribute("fileName"), 0, 0, 0);
 		fileN = getFileName(krsFile);
 		loadCourseData(fileN);
 		if (cursFile != fileN) {
@@ -318,7 +318,7 @@ void MainWindowTask::loadCourseFromFile(const QString &file)
 		setTaskViewHtml(cText);
 	}
 	// if(isTeacher)ui->actionEdit->setEnabled(true);
-	setWindowTitle(course->name() + trUtf8(" - Практикум"));
+	setWindowTitle(course->name() + tr(" - Практикум"));
 	updateLastFiles(fileName);
 	interface->lockContrls();
 	interface->setPreProgram(QVariant(""));
@@ -339,7 +339,7 @@ void MainWindowTask::loadCourse()
 	if (0 == dir.length() || !chD.exists()) {
 		dir = resDir.canonicalPath();
 	}
-//    QFileDialog dialog(this,trUtf8("Открыть файл"),dir, "(*.kurs.xml *.work.xml)");
+//    QFileDialog dialog(this,tr("Открыть файл"),dir, "(*.kurs.xml *.work.xml)");
 //     dialog.setAcceptMode(QFileDialog::AcceptOpen);
 //     if(!dialog.exec())return;
 
@@ -368,15 +368,15 @@ void MainWindowTask::loadCourse()
 	bool createDefaultWorkFile = true;
 	QMessageBox msgBoxCreateWorkbook(
 		QMessageBox::Question,
-		trUtf8("Практикум"),
-		trUtf8("Вы хотите создать тетрадь?"),
+		tr("Практикум"),
+		tr("Вы хотите создать тетрадь?"),
 		QMessageBox::Yes | QMessageBox::No,
 		this
 	);
-	msgBoxCreateWorkbook.button(QMessageBox::Yes)->setText(trUtf8("Создать"));
-	msgBoxCreateWorkbook.button(QMessageBox::No)->setText(trUtf8("Не создавать"));
+	msgBoxCreateWorkbook.button(QMessageBox::Yes)->setText(tr("Создать"));
+	msgBoxCreateWorkbook.button(QMessageBox::No)->setText(tr("Не создавать"));
 	int ans = msgBoxCreateWorkbook.exec();
-//            ans = QMessageBox::question(this, trUtf8("Практикум"), trUtf8("Вы хотите создать тетрадь?"),
+//            ans = QMessageBox::question(this, tr("Практикум"), tr("Вы хотите создать тетрадь?"),
 //                    QMessageBox::Yes | QMessageBox::No , QMessageBox::Yes);
 	if (ans == QMessageBox::Yes) {
 		createDefaultWorkFile = false;
@@ -396,7 +396,7 @@ void MainWindowTask::loadCourse()
 		setTaskViewHtml(cText);
 	}
 // if(isTeacher)ui->actionEdit->setEnabled(true);
-	setWindowTitle(course->name() + trUtf8(" - Практикум"));
+	setWindowTitle(course->name() + tr(" - Практикум"));
 	updateLastFiles(fileName);
 	interface->lockContrls();
 	ui->checkTask->setEnabled(false);
@@ -493,7 +493,7 @@ void MainWindowTask::showText(const QModelIndex &index)
 //    if(onTask)
 //    {
 //        QMessageBox::StandardButton ans;
-//        ans = QMessageBox::question(this, trUtf8("Задание"), trUtf8("Вы хотите сменить задание?"),
+//        ans = QMessageBox::question(this, tr("Задание"), tr("Вы хотите сменить задание?"),
 //                                                                                                                        QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Yes);
 //        if ((ans == QMessageBox::Cancel)||(ans == QMessageBox::No))
 //        {
@@ -547,7 +547,7 @@ void MainWindowTask::loadHtml(QString fileName)
 //    QFile inp(curDir+'/'+fileName);
 //    if  (!inp.open(QIODevice::ReadOnly))
 //    {
-//    QMessageBox::information( 0, "", trUtf8("Ошибка чтения: ") + fileName, 0,0,0);
+//    QMessageBox::information( 0, "", tr("Ошибка чтения: ") + fileName, 0,0,0);
 //    return;
 //    };
 //    QString htmlData=QString::fromUtf8(inp.readAll());
@@ -562,11 +562,11 @@ void MainWindowTask::startTask()
 	editRoot->hide();
 	qDebug() << "StartTask";
 	if (curTaskIdx.internalId() <= 0) {
-		QMessageBox::about(NULL, trUtf8("Не выбрано задание"), trUtf8("Необходимо выбрать задание"));
+		QMessageBox::about(NULL, tr("Не выбрано задание"), tr("Необходимо выбрать задание"));
 		return;
 	}
 	if (course->csName(curTaskIdx.internalId()).toLower() != CS) {
-		QMessageBox::about(NULL, trUtf8("Неправильное окружение"), trUtf8("Необходим ") + course->csName(curTaskIdx.internalId()));
+		QMessageBox::about(NULL, tr("Неправильное окружение"), tr("Необходим ") + course->csName(curTaskIdx.internalId()));
 		return;
 	}
 
@@ -588,7 +588,7 @@ void MainWindowTask::startTask()
 		task.fields.clear();
 		for (int j = 0; j < t_fields.count(); j++) {
 			qDebug() << "Cur Dir" << curDir;
-			task.fields.insertMulti(task.isps[i], curDir + '/' + t_fields[j]);
+			task.fields.insert(task.isps[i], curDir + '/' + t_fields[j]);
 			qDebug() << curDir + '/' + t_fields[j];
 
 		};
@@ -596,7 +596,7 @@ void MainWindowTask::startTask()
 	}
 	qDebug() << "MODULES:" << course->Modules(curTaskIdx.internalId());
 	if (!interface->startNewTask(course->Modules(curTaskIdx.internalId()), &task)) {
-		QMessageBox::about(NULL, trUtf8("Невозможно выполнить задание"), trUtf8("Нет необходимых исполнителей"));
+		QMessageBox::about(NULL, tr("Невозможно выполнить задание"), tr("Нет необходимых исполнителей"));
 	}
 	if (course->getUserText(curTaskIdx.internalId()) != "") {
 		interface->setPreProgram(QVariant(course->getUserText(curTaskIdx.internalId())));
@@ -641,7 +641,7 @@ void MainWindowTask::checkTask()
 	markProgChange();
 	if (!cursWorkFile.exists()) {
 
-		QMessageBox::information(0, "", trUtf8("Нужно завести файл рабочей тетради "), 0, 0, 0);
+		QMessageBox::information(0, "", tr("Нужно завести файл рабочей тетради "), 0, 0, 0);
 		saveCourse();
 	};
 	course->setMark(curTaskIdx.internalId(), 0);
@@ -707,7 +707,7 @@ QString MainWindowTask::loadScript(QString file_name)
 	}
 	QFile file(curDir + "/" + file_name);
 	if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-		QMessageBox::about(NULL, trUtf8("Ошибка"), trUtf8("Невозможно открыть ") + curDir + "/" + file_name);
+		QMessageBox::about(NULL, tr("Ошибка"), tr("Невозможно открыть ") + curDir + "/" + file_name);
 		return "";
 	};
 	return file.readAll();
@@ -718,7 +718,7 @@ void MainWindowTask::saveCourse()
 {
 	editRoot->hide();
 	markProgChange();
-//    QFileDialog dialog(this,trUtf8("Сохранить изменения"),curDir+"/", "Work files(*.work.xml);;All files (*)");
+//    QFileDialog dialog(this,tr("Сохранить изменения"),curDir+"/", "Work files(*.work.xml);;All files (*)");
 //    dialog.setDefaultSuffix("work.xml");
 //    dialog.setAcceptMode(QFileDialog::AcceptSave);
 //    if(!dialog.exec())return;
@@ -735,9 +735,9 @@ void MainWindowTask::saveCourse()
 
 	QString fileName = QFileDialog::getSaveFileName(
 			this,
-			trUtf8("Сохранить изменения"),
+			tr("Сохранить изменения"),
 			open,
-			trUtf8("Тетради(*.work.xml);;Все файлы (*)")
+			tr("Тетради(*.work.xml);;Все файлы (*)")
 		);
 	QString type = fileName.right(9);
 	if (type != ".work.xml") {
@@ -813,7 +813,7 @@ void MainWindowTask::saveCourseFile()
 
 
 	if (!cursWorkFile.open(QIODevice::WriteOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка записи: ") + cursWorkFile.fileName(), 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка записи: ") + cursWorkFile.fileName(), 0, 0, 0);
 		return;
 	};
 	cursWorkFile.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -840,7 +840,7 @@ QString MainWindowTask::getFileName(QString fileName)
 {
 	QFileInfo finf(fileName);
 	qDebug() << "GET FILE!";
-//    QFileDialog dialog(this,trUtf8("Открыть файл"),curDir, finf.fileName()+" *.kurs.xml");
+//    QFileDialog dialog(this,tr("Открыть файл"),curDir, finf.fileName()+" *.kurs.xml");
 //    dialog.setAcceptMode(QFileDialog::AcceptOpen);
 //    if(!dialog.exec())return "";
 //    QFileInfo fi(dialog.selectedFiles().first());
@@ -919,16 +919,16 @@ bool MainWindowTask::safeToQuit()
 	if (!cursWorkFile.exists()) {
 		QMessageBox msgBoxCreateWorkbook(
 			QMessageBox::Question,
-			trUtf8("Практикум"),
-			trUtf8("Вы хотите сохранить работу?"),
+			tr("Практикум"),
+			tr("Вы хотите сохранить работу?"),
 			QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
 			this
 		);
-		msgBoxCreateWorkbook.button(QMessageBox::Yes)->setText(trUtf8("Да"));
-		msgBoxCreateWorkbook.button(QMessageBox::No)->setText(trUtf8("Нет"));
-		msgBoxCreateWorkbook.button(QMessageBox::Cancel)->setText(trUtf8("Отмена"));
+		msgBoxCreateWorkbook.button(QMessageBox::Yes)->setText(tr("Да"));
+		msgBoxCreateWorkbook.button(QMessageBox::No)->setText(tr("Нет"));
+		msgBoxCreateWorkbook.button(QMessageBox::Cancel)->setText(tr("Отмена"));
 		int ans = msgBoxCreateWorkbook.exec();
-		//            ans = QMessageBox::question(this, trUtf8("Практикум"), trUtf8("Вы хотите создать тетрадь?"),
+		//            ans = QMessageBox::question(this, tr("Практикум"), tr("Вы хотите создать тетрадь?"),
 		//                    QMessageBox::Yes | QMessageBox::No , QMessageBox::Yes);
 		if (ans == QMessageBox::Yes) {
 
@@ -956,11 +956,11 @@ QString MainWindowTask::loadTestAlg(QString file_name)
 	QFile file(curDir + "/" + file_name);
 	if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
 
-		QMessageBox::about(NULL, trUtf8("Ошибка"), trUtf8("Невозможно открыть ") + curDir + "/" + file_name);
+		QMessageBox::about(NULL, tr("Ошибка"), tr("Невозможно открыть ") + curDir + "/" + file_name);
 		return "";
 	};
 	QTextStream ts(&file);
-	ts.setCodec("UTF-16LE");
+	ts.setEncoding(QStringConverter::Utf16LE);
 	QString testalg = ts.readAll();
 	file.close();
 
@@ -1027,7 +1027,7 @@ void MainWindowTask::saveKurs()
 	qDebug() << "Save Kurs teacher";
 	QFile cursKursFile("../../test.kurs.xml");
 	if (!cursKursFile.open(QIODevice::WriteOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка записи: ") + cursKursFile.fileName(), 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка записи: ") + cursKursFile.fileName(), 0, 0, 0);
 		return;
 	};
 
@@ -1039,7 +1039,7 @@ void MainWindowTask::saveBaseKurs()
 {
 	QFile cursKursFile(baseKursFile.absoluteFilePath());
 	if (!cursKursFile.open(QIODevice::WriteOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка записи: ") + cursKursFile.fileName(), 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка записи: ") + cursKursFile.fileName(), 0, 0, 0);
 		return;
 	};
 
@@ -1054,7 +1054,7 @@ void MainWindowTask::saveKursAs()
 	if (!chD.exists()) {
 		dir = QDir::homePath();
 	}
-	QFileDialog dialog(this, trUtf8("Сохранить файл курса"), dir, "(*.kurs.xml )");
+	QFileDialog dialog(this, tr("Сохранить файл курса"), dir, "(*.kurs.xml )");
 	dialog.setAcceptMode(QFileDialog::AcceptSave);
 
 	if (!dialog.exec()) {
@@ -1148,7 +1148,7 @@ void MainWindowTask::newKurs()
 //
 //    if  (!newKurs.open(QIODevice::WriteOnly))
 //    {
-//    QMessageBox::information( 0, "", trUtf8("Ошибка записи: ") + newKurs.fileName(), 0,0,0);
+//    QMessageBox::information( 0, "", tr("Ошибка записи: ") + newKurs.fileName(), 0,0,0);
 //    return;
 //    };
 //    QString toWr="<?xml version='1.0' encoding='UTF-8'?>\n";

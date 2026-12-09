@@ -7,7 +7,7 @@
 #include <kumir2-libs/extensionsystem/settings.h>
 
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 
 namespace Widgets
 {
@@ -218,9 +218,12 @@ void SecondaryWindow::restoreState()
 		QSize sz = settings_->value(settingsKey_ + WindowSize, prefSize).toSize();
 		QPoint ps = settings_->value(settingsKey_ + WindowPos, QPoint(-1, -1)).toPoint();
 		if (ps == QPoint(-1, -1) || ps.x() < -sz.width() || ps.y() < -16) {
-			ps = QApplication::desktop()->availableGeometry(topLevelParent_).center();
-			ps.rx() -= sz.width() / 2;
-			ps.ry() -= sz.height() / 2;
+			QScreen *screen = topLevelParent_ ? topLevelParent_->screen() : QGuiApplication::primaryScreen();
+			if (screen) {
+				ps = screen->availableGeometry().center();
+				ps.rx() -= sz.width() / 2;
+				ps.ry() -= sz.height() / 2;
+			}
 		}
 		window->resize(sz);
 		window->move(ps);

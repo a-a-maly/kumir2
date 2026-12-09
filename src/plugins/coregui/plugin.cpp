@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include "tabwidgetelement.h"
 #include "switchworkspacedialog.h"
 #include "plugin.h"

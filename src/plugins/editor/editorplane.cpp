@@ -787,7 +787,7 @@ void EditorPlane::mouseMoveEvent(QMouseEvent *e)
 
 		if (text.length() > 0) {
 			QFontMetrics fm(font());
-			const uint w = fm.width(text);
+			const uint w = fm.horizontalAdvance(text);
 			const QRect marginRect = marginBackgroundRect();
 			if (w > (uint) marginRect.width()) {
 				visibleMarginBox = true;
@@ -1230,7 +1230,7 @@ void EditorPlane::paintNewHiddenDelimeterLine(QPainter *p)
 uint EditorPlane::charWidth() const
 {
 	const QFontMetrics fm(font());
-	return qMax(0, fm.width('M'));
+	return qMax(0, fm.horizontalAdvance('M'));
 }
 
 void EditorPlane::updateCursor()
@@ -2315,7 +2315,7 @@ void EditorPlane::paintLineNumbers(QPainter *p, const QRect &rect)
 		}
 		// Calculate number width to align it centered
 		const QString txt = QString::number(realLineNumber);
-		int textWidth = QFontMetrics(font()).width(txt);
+		int textWidth = QFontMetrics(font()).horizontalAdvance(txt);
 		int xx = charWidth() * 3 - textWidth + lockSymbolOffset;
 		int yy = i * lineHeight();
 
@@ -2416,7 +2416,7 @@ void EditorPlane::wheelEvent(QWheelEvent *e)
 		static const int maxSize = 36;
 		QFont fnt = font();
 		int currentSize = fnt.pointSize();
-		int degrees = e->delta() / 8;
+		int degrees = e->angleDelta().y() / 8;
 		int steps = degrees / 15;
 		if (currentSize <= minSize && steps < 0) {
 			e->ignore();
@@ -2434,17 +2434,17 @@ void EditorPlane::wheelEvent(QWheelEvent *e)
 		update();
 
 	}
-	if (!editor_->scrollBar(Qt::Vertical)->isEnabled() && e->orientation() == Qt::Vertical) {
+	if (!editor_->scrollBar(Qt::Vertical)->isEnabled() && ((e)->angleDelta().y() == 0 ? Qt::Horizontal : Qt::Vertical) == Qt::Vertical) {
 		e->ignore();
 		return;
 	}
-	if (!editor_->scrollBar(Qt::Horizontal)->isEnabled() && e->orientation() == Qt::Horizontal) {
+	if (!editor_->scrollBar(Qt::Horizontal)->isEnabled() && ((e)->angleDelta().y() == 0 ? Qt::Horizontal : Qt::Vertical) == Qt::Horizontal) {
 		e->ignore();
 		return;
 	}
-	int degrees = e->delta() / 8;
+	int degrees = e->angleDelta().y() / 8;
 	int steps = degrees / 15;
-	QScrollBar *sb = e->orientation() == Qt::Vertical ? editor_->scrollBar(Qt::Vertical) : editor_->scrollBar(Qt::Horizontal);
+	QScrollBar *sb = ((e)->angleDelta().y() == 0 ? Qt::Horizontal : Qt::Vertical) == Qt::Vertical ? editor_->scrollBar(Qt::Vertical) : editor_->scrollBar(Qt::Horizontal);
 	sb->setValue(sb->value() - steps * sb->singleStep() * 3);
 
 }
@@ -2684,7 +2684,7 @@ void EditorPlane::paintText(QPainter *p, const QRect &rect)
 
 			// Align character horizontally to it's position in case
 			// if various characters have different width
-			const int charW = QFontMetrics(p->font()).width(text[j]);
+			const int charW = QFontMetrics(p->font()).horizontalAdvance(text[j]);
 			if (charW < (int)charWidth()) {
 				offset += (charWidth() - charW) / 2;
 			}

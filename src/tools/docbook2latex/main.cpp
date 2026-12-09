@@ -7,6 +7,7 @@
 #include <iostream>
 
 #include <QUrl>
+#include <QMap>
 
 namespace docbook2latex {
 

@@ -905,8 +905,8 @@ SyntaxAnalizer::suggestValueAutoComplete(
 		});
 		std::for_each(enabledModules.begin(), enabledModules.end(),
 		[&algs](AST::ModulePtr p) {
-			std::list<AST::AlgorithmPtr> modulePublicAlgorithms =
-				p->header.algorhitms.toStdList();
+			std::list<AST::AlgorithmPtr> modulePublicAlgorithms(
+				p->header.algorhitms.begin(), p->header.algorhitms.end());
 			std::copy(modulePublicAlgorithms.begin(), modulePublicAlgorithms.end(),
 				std::back_inserter(algs));
 		});
@@ -1207,7 +1207,7 @@ void SyntaxAnalizer::buildTables(bool isInternalBuild)
 
 	// Find and load unresolved imports
 	for (int i = 0; i < unresolvedImports_.size(); i++) {
-		const QString name = unresolvedImports_.toList()[i];
+		const QString name = unresolvedImports_.values()[i];
 		QString error;
 		if (name.endsWith(".kod")) {
 			QString canonicalName = name;
@@ -1278,7 +1278,7 @@ void SyntaxAnalizer::buildTables(bool isInternalBuild)
 
 	// Set errors for imports that could not be resolved
 	for (int i = 0; i < unresolvedImports_.size(); i++) {
-		const QString name = unresolvedImports_.toList()[i];
+		const QString name = unresolvedImports_.values()[i];
 
 		for (int j = 0; j < statements_.size(); j++) {
 			if (statements_[j].type == Shared::LxPriImport && !statements_[j].hasError()) {
@@ -1814,7 +1814,7 @@ QStringList SyntaxAnalizer::checkForConflictingNames(const ModulePtr &moduleToCh
 			}
 		}
 	}
-	return result.toList();
+	return result.values();
 }
 
 AST::ModulePtr SyntaxAnalizer::loadKodFile(const QString &name, QString &error)
@@ -1930,11 +1930,11 @@ void SyntaxAnalizer::parseVarDecl(int str)
 	AST::StatementWPtr p = st.statement.toWeakRef();
 	while (p) {
 		QString error;
-		if (p.data()->type == AST::StLoop) {
+		if (p.toStrongRef().data()->type == AST::StLoop) {
 			error = _("Can't declare variable in loop");
-		} else if (p.data()->type == AST::StIfThenElse) {
+		} else if (p.toStrongRef().data()->type == AST::StIfThenElse) {
 			error = _("Can't declare variable in condidion");
-		} else if (p.data()->type == AST::StSwitchCaseElse) {
+		} else if (p.toStrongRef().data()->type == AST::StSwitchCaseElse) {
 			error = _("Can't declare variable in switch");
 		}
 		if (error.length() > 0) {
@@ -1943,7 +1943,7 @@ void SyntaxAnalizer::parseVarDecl(int str)
 				Lexem::AsIs);
 			return;
 		}
-		p = p.data()->parent;
+		p = p.toStrongRef().data()->parent;
 	}
 
 	AST::AlgorithmPtr  alg = st.alg;
@@ -3477,7 +3477,7 @@ QList<AST::VariablePtr> SyntaxAnalizer::parseVariables(int statementIndex, Varia
 					return result;
 				}
 				cName = cName.trimmed();
-				//                if ( cName == QObject::trUtf8("знач") )
+				//                if ( cName == QObject::tr("знач") )
 				//                    return PV_ZNACH_NAME;
 				AST::VariablePtr  vv;
 				if (alg) {
@@ -3807,7 +3807,7 @@ QList<AST::VariablePtr> SyntaxAnalizer::parseVariables(int statementIndex, Varia
 					return result;
 				}
 				int maxDim = 0;
-				QVariant constValue = parseConstant(initValue.toStdList(),
+				QVariant constValue = parseConstant(std::list<LexemPtr>(initValue.begin(), initValue.end()),
 						var->baseType.kind,
 						maxDim);
 				if (constValue == QVariant::Invalid) {
@@ -5002,7 +5002,7 @@ AST::ExpressionPtr  SyntaxAnalizer::parseExpression(
 			}
 
 
-			AST::ExpressionPtr  operand = parseSimpleName(block.toStdList(),
+			AST::ExpressionPtr  operand = parseSimpleName(std::list<LexemPtr>(block.begin(), block.end()),
 					mod,
 					alg);
 			if (!operand) {
@@ -5919,7 +5919,7 @@ AST::ExpressionPtr  SyntaxAnalizer::parseSimpleName(const std::list<LexemPtr> &l
 		result->kind = AST::ExprFunctionCall;
 		result->baseType = AST::TypeInteger;
 		result->dimension = 0;
-		result->lexems = QList<LexemPtr>::fromStdList(lexems);
+		result->lexems = QList<LexemPtr>(lexems.begin(), lexems.end());
 		const AST::ModulePtr  dummy;
 		AST::ModulePtr dummy2;
 		QVariantList dummyTemplateParameters;
@@ -5933,7 +5933,7 @@ AST::ExpressionPtr  SyntaxAnalizer::parseSimpleName(const std::list<LexemPtr> &l
 		int err = 0;
 		AST::VariableBaseType type = testConst(lexems, err);
 		if (err) {
-			lexems.front()->error = err;
+			lexems.front()->error = QString::number(err);
 			return AST::ExpressionPtr();
 		} else {
 			result = AST::ExpressionPtr(new AST::Expression);

@@ -7,7 +7,7 @@
 #   include <windows.h>
 #endif
 
-#if defined(Q_WS_X11) || defined(Q_OS_LINUX)
+#if (defined(Q_WS_X11) || defined(Q_OS_LINUX)) && QT_VERSION < 0x060000
 #   include <QX11Info>
 #   include <X11/XKBlib.h>
 #   include <X11/Xatom.h>
@@ -33,6 +33,7 @@ bool Utils::isRussianLayout()
 	QInputMethod *inputMethod = QApplication::inputMethod();
 	QString keybLang = inputMethod->locale().name();
 	result = keybLang.contains("ru");
+#if QT_VERSION < 0x060000
 	Display *d = QX11Info::display();
 	if (d && !result) {  // Might be variant of main input method
 		// solution found at: http://www.linux.org.ru/forum/development/12852504
@@ -57,6 +58,7 @@ bool Utils::isRussianLayout()
 		result = keybLang.contains("ru");
 	}
 #endif
+#endif
 #endif // X11
 
 #ifdef Q_OS_WIN32
@@ -72,7 +74,7 @@ bool Utils::isRussianLayout()
 bool Utils::isCapsLock()
 {
 	bool result = false;
-#if defined(Q_WS_X11) || defined(Q_OS_LINUX)
+#if (defined(Q_WS_X11) || defined(Q_OS_LINUX)) && QT_VERSION < 0x060000
 	Display *d = QX11Info::display();
 	if (d) {
 		unsigned n;

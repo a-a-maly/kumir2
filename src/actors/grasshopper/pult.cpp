@@ -27,7 +27,7 @@ linkLight::linkLight(QWidget *parent): QWidget(parent)
 	posX = 1;
 	posY = 1;
 	onLine = true;
-	text = trUtf8("СВЯЗЬ");
+	text = tr("СВЯЗЬ");
 };
 
 void linkLight::paintEvent(QPaintEvent *event)
@@ -105,7 +105,7 @@ GrasshopperPult::GrasshopperPult(
 	askStena = new MainButton(resdir, this);
 //        askStena->move(StenaB->pos());
 	askStena->setCheckable(true);
-	askStena->setText(trUtf8("  "));
+	askStena->setText(tr("  "));
 	askStena->loadIcon(resdir.absoluteFilePath("stena.png"));
 	askStena->setCheckable(true);
 	askStena->hide();
@@ -113,7 +113,7 @@ GrasshopperPult::GrasshopperPult(
 	askFree = new MainButton(resdir, this);
 //        askFree->move(SvobodnoB->pos());
 	askFree->setCheckable(true);
-	askFree->setText(trUtf8(" "));
+	askFree->setText(tr(" "));
 	askFree->loadIcon(resdir.absoluteFilePath("svobodno.png"));
 	askFree->setCheckable(true);
 	askFree->hide();
@@ -121,7 +121,7 @@ GrasshopperPult::GrasshopperPult(
 
 	recolorB = new MainButton(resdir, this);
 	recolorB->setGeometry(colorB->geometry());
-	recolorB->setText(trUtf8("  "));
+	recolorB->setText(tr("  "));
 	recolorB->loadIcon(resdir.absoluteFilePath("recolor.png"));
 	colorB->hide();
 

@@ -4,7 +4,10 @@
 #include <QtPlugin>
 #include <QSet>
 #include <QUrl>
+#include <QIODevice>
 #include <QTextStream>
+#include <QTextCodec>
+#include <QStringConverter>
 
 namespace Shared
 {
@@ -42,14 +45,14 @@ public /*methods*/:
 		const SFData &data,
 		const QString &forceEncoding = ""
 	) const {
+		if (forceEncoding.length() > 0) {
+			QTextCodec *codec = QTextCodec::codecForName(forceEncoding.toLatin1());
+			return codec ? codec->fromUnicode(toString(data)) : toString(data).toUtf8();
+		}
 		QByteArray buffer;
 		QTextStream stream(&buffer, QIODevice::WriteOnly);
-		if (forceEncoding.length() > 0) {
-			stream.setCodec(forceEncoding.toLatin1().constData());
-		} else {
-			stream.setCodec("UTF-8");
-			stream.setGenerateByteOrderMark(true);
-		}
+		stream.setEncoding(QStringConverter::Utf8);
+		stream.setGenerateByteOrderMark(true);
 		stream << toString(data);
 		stream.flush();
 		return buffer;
@@ -60,14 +63,16 @@ public /*methods*/:
 		const QString &forceEncoding = ""
 	) const {
 		QByteArray bytesCopy(bytes);
-		QTextStream stream(&bytesCopy);
+		QString string;
 		if (forceEncoding.length() > 0) {
-			stream.setCodec(forceEncoding.toLatin1().constData());
+			QTextCodec *codec = QTextCodec::codecForName(forceEncoding.toLatin1());
+			string = codec ? codec->toUnicode(bytesCopy) : QString::fromUtf8(bytesCopy);
 		} else {
-			stream.setCodec("UTF-8");
+			QTextStream stream(&bytesCopy);
+			stream.setEncoding(QStringConverter::Utf8);
 			stream.setAutoDetectUnicode(true);
+			string = stream.readAll();
 		}
-		QString string = stream.readAll();
 		return fromString(string);
 	}
 

@@ -16,7 +16,11 @@ You should change it corresponding to functionality.
 #include <QPainterPath>
 #include <QGraphicsView>
 #include <QGraphicsItem>
+#if QT_VERSION >= 0x060000
+#include <QtSvgWidgets/QGraphicsSvgItem>
+#else
 #include <QGraphicsSvgItem>
+#endif
 #include <QSvgRenderer>
 #include <QLabel>
 #include <QDebug>
@@ -120,7 +124,7 @@ public:
 		net = true;
 		smallNetLabel = new QLabel(this);
 		smallNetLabel->hide();
-		smallNetLabel->setText(trUtf8("Слишком мелкая сетка"));
+		smallNetLabel->setText(tr("Слишком мелкая сетка"));
 	};
 	void setDraw(TurtleModule *draw, QMutex *mutex)
 	{
