@@ -84,36 +84,15 @@ void DockWindowPlaceContainer::paintWindowFrame()
 void DockWindowPlaceContainer::setupWidgetsAppearance()
 {
 	const QPalette &pal = palette();
-	const QString fgColor = pal.color(QPalette::WindowText).name();
-
+	Q_UNUSED(pal)
 	static const QSize buttonSize = QSize(24, 16);
 	static const int titleHeight = 28;
-	static const char *buttonCss = ""
-		"QPushButton {"
-		"   background: none;"
-		"   border-radius: 2px;"
-		"}"
-		"QPushButton:focus { background: none; }"
-		"QPushButton:hover {"
-		"   border: 1px solid %fg;"
-		"}"
-		"QPushButton:pressed {"
-		"   border: 1px solid %fg;"
-		"}"
-		;
-	static const char *titleCss = ""
-		"QLabel {"
-		"   font-weight: bold;"
-		"}"
-		;
+
 
 	btnDock_->setFixedSize(buttonSize);
 	btnClose_->setFixedSize(buttonSize);
 	titleBox_->setFixedHeight(titleHeight);
 
-	btnDock_->setStyleSheet(QString(buttonCss).replace("%fg", fgColor));
-	btnClose_->setStyleSheet(QString(buttonCss).replace("%fg", fgColor));
-	windowTitle_->setStyleSheet(titleCss);
 
 	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
 

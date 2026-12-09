@@ -28,8 +28,7 @@ void MainWindowTask::setup(const QDir &resourcesRoot, ExtensionSystem::SettingsP
 	ui->setupUi(this);
 	isReadOnly = false;
 	ui->treeView->setContextMenuPolicy(Qt::CustomContextMenu);
-	ui->treeView->setIconSize(QSize(25, 25));
-	ui->treeView->setStyleSheet("icon-size: 25px;font-size: 14px;");
+	ui->treeView->setIconSize(QSize(20, 20));
 	settings = sett;
 	customMenu.hide();
 	connect(ui->loadCurs, SIGNAL(triggered()), this, SLOT(loadCourse()));

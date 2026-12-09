@@ -286,24 +286,6 @@ QString Plugin::initialize(const QStringList &parameters, const ExtensionSystem:
 	}
 
 
-#ifdef Q_OS_MAC
-	static const char *statusBarButtonCSS =
-		"QToolButton {"
-		"   border: 0;"
-		"}"
-		"QToolButton:checked, QToolButton:pressed {"
-		"   border: 1px solid gray;"
-		"   border-radius: 5px;"
-		"   background-color: lightgray;"
-		"}"
-		;
-	btnShowConsole->setStyleSheet(statusBarButtonCSS);
-	btnSaveTerm->setStyleSheet(statusBarButtonCSS);
-	btnClearTerm->setStyleSheet(statusBarButtonCSS);
-	if (btnEditTerm) {
-		btnEditTerm->setStyleSheet(statusBarButtonCSS);
-	}
-#endif
 
 
 	kumirProgram_ = new KumirProgram(this);

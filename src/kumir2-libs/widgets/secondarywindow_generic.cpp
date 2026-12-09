@@ -52,23 +52,27 @@ void SecondaryWindowGenericImplementation::setPairedContainer(SecondaryWindowImp
 void SecondaryWindowGenericImplementation::createWidgets()
 {
 	btnStayOnTop_ = new QPushButton(this);
+	btnStayOnTop_->setFlat(true);
 	btnStayOnTop_->setToolTip(tr("Toggle stay on top"));
 	connect(btnStayOnTop_, SIGNAL(clicked(bool)),
 		this, SLOT(toggleStayOnTop(bool)));
 	btnStayOnTop_->setCheckable(true);
 
 	btnMinimize_ = new QPushButton(this);
+	btnMinimize_->setFlat(true);
 	btnMinimize_->setToolTip(tr("Minimize window"));
 	connect(btnMinimize_, SIGNAL(clicked()),
 		this, SLOT(minimizeWindow()));
 
 	btnDock_ = new QPushButton(this);
+	btnDock_->setFlat(true);
 	btnDock_->setToolTip(tr("Dock to main window"));
 	connect(btnDock_, SIGNAL(clicked()),
 		this, SLOT(toggleDockWindow()));
 	btnDock_->setVisible(false);
 
 	btnClose_ = new QPushButton(this);
+	btnClose_->setFlat(true);
 	btnClose_->setToolTip(tr("Close window"));
 	connect(btnClose_, SIGNAL(clicked()),
 		this, SLOT(closeWindow()));
@@ -78,59 +82,8 @@ void SecondaryWindowGenericImplementation::createWidgets()
 
 void SecondaryWindowGenericImplementation::setupWidgetsAppearance()
 {
-#ifndef Q_OS_MAC
-	static const QSize buttonSize = QSize(24, 16);
+static const QSize buttonSize = QSize(24, 24);
 	static const int titleHeight = 28;
-	static const char *buttonCss = ""
-		"QPushButton {"
-		"   background: none;"
-		"   border: 1px solid gray;"
-		"   border-radius: 2px;"
-		"}"
-		"QPushButton:focus { background: none; }"
-		"QPushButton:hover {"
-		"   border: 1px solid white;"
-		"}"
-		"QPushButton:pressed {"
-		"   background: black;"
-		"}"
-		;
-	static const char *titleCss = ""
-		"QLabel {"
-		"   font-weight: bold;"
-		"}"
-		"QLabel:active {"
-		"   color: lightgray;"
-		"}"
-		;
-#else
-	static const QSize buttonSize = QSize(18, 18);
-	static const int titleHeight = 22;
-	static const char *buttonCss = ""\
-		"QPushButton {"
-		"   border: 1px solid gray;"
-		"   border-radius: 9px;"
-		"}"
-		"QPushButton:hover {"
-		"   border: 1px solid white;"
-		"}"
-		"#close { background: red; }"
-		"#close:hover { background: lightred; }"
-		"#close:pressed { background: darkred; }"
-		"#minimize { background: yellow; }"
-		"#minimize:pressed { background: darkyellow; }"
-		"#dock { background: green; }"
-		"#dock:pressed { background: darkgreen; }"
-		"#ontop { background: cyan; }"
-		"#ontop:pressed { background: darkblue; }"
-		;
-	static const char *titleCss = ""
-		"QLabel {"
-		"   font-weight: bold;"
-		"   color: black;"
-		"}"
-		;
-#endif
 
 	btnMinimize_->setObjectName("minimize");
 	btnDock_->setObjectName("dock");
@@ -143,11 +96,6 @@ void SecondaryWindowGenericImplementation::setupWidgetsAppearance()
 	btnStayOnTop_->setFixedSize(buttonSize);
 	titleBox_->setFixedHeight(titleHeight);
 
-	btnMinimize_->setStyleSheet(buttonCss);
-	btnDock_->setStyleSheet(buttonCss);
-	btnClose_->setStyleSheet(buttonCss);
-	btnStayOnTop_->setStyleSheet(buttonCss);
-	windowTitle_->setStyleSheet(titleCss);
 
 #ifdef Q_OS_WIN32
 	windowTitle_->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
