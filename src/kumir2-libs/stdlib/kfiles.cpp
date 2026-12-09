@@ -265,7 +265,7 @@ String Files::getNormalizedPath(const String &path, Char sep)
 	String result;
 	static const String CUR = Core::fromAscii(".");
 	static const String UP  = Core::fromAscii("..");
-	for (int i = parts.size() - 1; i >= 0; i--) {
+	for (size_t i = parts.size(); i --> 0; ) {
 		const String &apart = parts[i];
 		if (apart == CUR) {
 			// pass
@@ -339,8 +339,8 @@ bool Files::canOpenForWrite(const String &fileName)
 		writeAsOther = o;
 	} else if (errno == ENOENT) {
 		while (!exists) {
-			int i = 0;
-			for (i = strlen(path) - 1; i >= 0; i++) {
+			size_t i = 0;
+			for (i = strlen(path) - 1; i --> 0; ) {
 				if (path[i] == '/') {
 					path[i] = '\0';
 					break;
@@ -826,7 +826,7 @@ bool IO::InputStream::readRawChar(Char &x)
 		if (ch < 0) {
 			return false;
 		}
-		buf[0] = ch;
+		buf[0] = (char) ch;
 		if (encoding_ != UTF8) {
 			lastCharLength_ = 1;
 			currentPosition_ +=  lastCharLength_;
@@ -875,7 +875,7 @@ bool IO::InputStream::readRawChar(Char &x)
 					Core::abort(Core::fromUtf8("Ошибка чтения данных из файла: UTF-8 файл поврежден"));
 					return false;
 				}
-				buf[i + 1] = ch;
+				buf[i + 1] = (char) ch;
 			}
 		}
 

@@ -9,7 +9,7 @@ void KumirVM::do_specialcall(uint16_t alg)
 	if (stacksMutex_) {
 		stacksMutex_->lock();
 	}
-	int argsCount = valuesStack_.pop().toInt();
+	int argsCount = (int) valuesStack_.pop().toInt();
 	if (stacksMutex_) {
 		stacksMutex_->unlock();
 	}
@@ -54,7 +54,7 @@ void KumirVM::do_specialcall(uint16_t alg)
 				stacksMutex_->lock();
 			}
 
-			for (int i = 0; i < (int)references.size(); i++) {
+			for (size_t i = 0; i < references.size(); i++) {
 				if (references.at(i).baseType() == VT_int) {
 					Int value = Kumir::IO::readInteger(fileReference, !fileIO);
 					references.at(i).setValue(AnyValue(value));
@@ -88,7 +88,7 @@ void KumirVM::do_specialcall(uint16_t alg)
 				stacksMutex_->unlock();
 			}
 		}
-		const int lineNo = contextsStack_.top().lineNo;
+		int lineNo = contextsStack_.top().lineNo;
 		if (lineNo != -1 && debugHandler_ && hasInput &&
 			!blindMode_ &&
 			contextsStack_.top().type != EL_BELOWMAIN &&
@@ -96,7 +96,7 @@ void KumirVM::do_specialcall(uint16_t alg)
 		) {
 			String margin;
 			margin.reserve(100);
-			for (int i = 0; i < (int)references.size(); i++) {
+			for (size_t i = 0; i < references.size(); i++) {
 				const Variable &var = references.at(i);
 				if (var.isConstant()) {
 					continue;
@@ -196,15 +196,16 @@ void KumirVM::do_specialcall(uint16_t alg)
 		}
 
 		Variable second = valuesStack_.pop();
-		int index = second.value().toInt();
+		Int index = second.value().toInt();
 
 		Variable first = valuesStack_.pop();
 		//const String &s = first.value().toString();
 		const String &s = first.toStringRef();
+		Int sl = (Int) s.length();
 
 		error_ = Kumir::Core::getError();
 		if (error_.length() == 0) {
-			if (index < 1 || index > (int) s.length()) {
+			if (index < 1 || index > sl) {
 				error_ = Kumir::Core::fromUtf8("Индекс символа больше длины строки");
 			} else {
 				Char result = s[index - 1];
@@ -224,14 +225,15 @@ void KumirVM::do_specialcall(uint16_t alg)
 		Variable third = valuesStack_.pop();
 		Variable second = valuesStack_.pop();
 		Variable first = valuesStack_.pop();
-		int index = third.value().toInt();
+		Int index = third.value().toInt();
 		String source = second.value().toString();
+		Int sl = source.length();
 		Char ch = first.value().toChar();
 		error_ = Kumir::Core::getError();
 		if (error_.length() == 0) {
 			if (index < 1) {
 				error_ = Kumir::Core::fromUtf8("Индекс символа меньше 1");
-			} else if (index > (int)source.length()) {
+			} else if (index > sl) {
 				error_ = Kumir::Core::fromUtf8("Индекс символа больше длины строки");
 			} else {
 				source[index - 1] = ch;
@@ -250,17 +252,18 @@ void KumirVM::do_specialcall(uint16_t alg)
 		Variable third = valuesStack_.pop();
 		Variable second = valuesStack_.pop();
 		Variable first = valuesStack_.pop();
-		int start = second.value().toInt();
-		int end   = third.value().toInt();
+		Int start = second.value().toInt();
+		Int end   = third.value().toInt();
 		const String &s = first.toStringRef();
+		Int sl = (Int) s.length();
 		error_ = Kumir::Core::getError();
 		if (error_.length() == 0) {
-			if (start < 1 || start > (int)s.length()) {
+			if (start < 1 || start > sl) {
 				error_ = Kumir::Core::fromUtf8("Левая граница вырезки за пределами строки");
 			} else if (end < start) {
 				String empty;
 				valuesStack_.push(Variable(empty));
-			} else if (end < 1 || end > (int) s.length()) {
+			} else if (end < 1 || end > sl) {
 				error_ = Kumir::Core::fromUtf8("Правая граница вырезки за пределами строки");
 			} else {
 				String result = s.substr(start - 1, end - start + 1);
@@ -280,9 +283,10 @@ void KumirVM::do_specialcall(uint16_t alg)
 		Variable third = valuesStack_.pop();
 		Variable second = valuesStack_.pop();
 		Variable first = valuesStack_.pop();
-		int end = fourth.value().toInt();
-		int start = third.value().toInt();
+		Int end = fourth.value().toInt();
+		Int start = third.value().toInt();
 		String source = second.value().toString();
+		Int sl = (Int) source.length();
 		String ch = first.value().toString();
 		error_ = Kumir::Core::getError();
 
@@ -291,19 +295,19 @@ void KumirVM::do_specialcall(uint16_t alg)
 				source = ch + source;
 				Variable r(source);
 				valuesStack_.push(r);
-			} else if (start > (int) source.length()) {
+			} else if (start > sl) {
 				error_ = Kumir::Core::fromUtf8("Левая граница вырезки за пределами строки");
 			} else if (end < start && start > 0) {
 				source.insert(start, ch);
 				Variable r(source);
 				valuesStack_.push(r);
-			} else if (start == (int) source.length() + 1 && end <= start) {
+			} else if (start == sl + 1 && end <= start) {
 				source.append(ch);
 				Variable r(source);
 				valuesStack_.push(r);
-			} else if (end < 1 || end > (int) source.length()) {
+			} else if (end < 1 || end > sl) {
 				error_ = Kumir::Core::fromUtf8("Правая граница вырезки за пределами строки");
-			} else if (start < 1 || start > (int) source.length()) {
+			} else if (start < 1 || start > sl) {
 				error_ = Kumir::Core::fromUtf8("Левая граница вырезки за пределами строки");
 			} else if (end < start) {
 				error_ = Kumir::Core::fromUtf8("Ошибка в границах вырезки");

@@ -11,6 +11,7 @@ typedef char16_t Char;
 typedef std::u16string String;
 typedef double Real;
 typedef int64_t Int;
+typedef uint64_t UInt;
 
 enum Encoding {
 	DefaultEncoding, ASCII, UTF8, UTF16INTEL,

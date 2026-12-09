@@ -239,9 +239,9 @@ public:
 		InputStream(FILE *f, Encoding enc);
 
 		StreamType type() const { return streamType_; }
-		long currentPosition() const { return currentPosition_; }
+		Int currentPosition() const { return currentPosition_; }
 
-		void getError(String &text, int &start, int &len) const
+		void getError(String &text, Int &start, Int &len) const
 		{
 			text = error_;
 			start = errStart_;
@@ -281,15 +281,15 @@ public:
 
 		StreamType streamType_;
 		FILE *file_;
-		long currentPosition_;
+		Int currentPosition_;
 		Encoding encoding_;
 		String buffer_;
 		String error_;
-		int errStart_;
-		int errLength_;
+		Int errStart_;
+		Int errLength_;
 		//char lastCharBuffer_[3];
 		Char lastChar_;
-		int8_t lastCharLength_;
+		int lastCharLength_;
 		bool lastCharHere_;
 		AbstractInputBuffer *externalBuffer_;
 	}; // end inner class InputStream

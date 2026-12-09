@@ -626,27 +626,23 @@ void KumirVM::reset_vm()
 	// Each kumir module have 'initialization' section,
 	// so push all these sections (if any) into stack
 	// to call them BEFORE startup context
-	for (int moduleContextNo = moduleContexts_.size() - 1;
-		moduleContextNo >= 0;
-		moduleContextNo--) {
-		const ModuleContext &currentModule = moduleContexts_.at(moduleContextNo);
+	for (size_t m = moduleContexts_.size(); m --> 0; ) {
+		ModuleContext &currentModule = moduleContexts_.at(m);
 		const std::deque<Bytecode::TableElem> &inits = currentModule.inits;
-		for (int initNo = inits.size() - 1; initNo >= 0; initNo--) {
-			const Bytecode::TableElem &e = inits.at(initNo);
+		for (size_t n = inits.size(); n --> 0; ) {
+			const Bytecode::TableElem &e = inits.at(n);
 			if (e.instructions.size() > 0) {
 				Context initContext;
 				initContext.program = &(e.instructions);
 				initContext.type = EL_INIT;
-				initContext.runMode = moduleContextNo == 0 ? CRM_OneStep : CRM_ToEnd;
+				initContext.runMode = m == 0 ? CRM_OneStep : CRM_ToEnd;
 				initContext.moduleId = e.module;
 				initContext.algId = -1;
 				initContext.IP = -1;
-				initContext.moduleContextNo = moduleContextNo;
+				initContext.moduleContextNo = m;
 				contextsStack_.push(initContext);
-				currentConstants_ =
-					&(moduleContexts_[moduleContextNo].constants);
-				currentGlobals_ =
-					&(moduleContexts_[moduleContextNo].globals[e.module]);
+				currentConstants_ = &(currentModule.constants);
+				currentGlobals_ = &(currentModule.globals[e.module]);
 			}
 		}
 	}

@@ -24,6 +24,7 @@
 
 #include <random>
 #include <chrono>
+#include <set>
 
 namespace Kumir
 {
@@ -191,7 +192,7 @@ bool Math::isCorrectDouble(double x)
 	} v;
 	v.d = x;
 	uint32_t expMask  = 0x7FF;
-	uint32_t exponent = (v.u >> 52) & expMask;
+	uint32_t exponent = (uint32_t)(v.u >> 52) & expMask;
 	return exponent != expMask;
 }
 
@@ -487,53 +488,13 @@ Int Math::mod(Int a, Int b)
 		return 0;
 	}
 
-	int r = a % b;
+	Int r = a % b;
 	if (r < 0) {
 		r += b;
 	}
 	return r;
 }
 
-
-bool Converter::validDecimal(const String &astring)
-{
-	static const String validSymbols = Core::fromAscii("0123456789");
-	for (size_t i = 0; i < astring.length(); i++) {
-		if (i == 0 && (astring[i] == '-' || astring[i] == '+')) {
-			continue;
-		}
-		if (validSymbols.find(astring[i]) == String::npos) {
-			return false;
-		}
-	}
-	return true;
-}
-
-Real Converter::fromDecimal(const String &astring)
-{
-	Real result = 0;
-	Real power = 1;
-	size_t index;
-	Real digit;
-	static const String digits = Core::fromAscii("0123456789");
-	for (int i = astring.length() - 1; i >= 0; i--) {
-		if (i == 0 && astring[i] == '-') {
-			result = -1 * result;
-			break;
-		}
-		if (i == 0 && astring[i] == '+') {
-			break;
-		}
-		index = digits.find(astring[i]);
-		if (index == String::npos) {
-			return 0.0;
-		}
-		digit = static_cast<Real>(index);
-		result += power * digit;
-		power *= 10;
-	}
-	return result;
-}
 
 Int Converter::parseInt(String word, unsigned int base, ParseError &error)
 {
@@ -554,17 +515,22 @@ Int Converter::parseInt(String word, unsigned int base, ParseError &error)
 		pos += 1;
 	}
 
+	if ((base <= 1 || base > 36) && (base != 0)) {
+		fprintf(stderr, "Bad conversion base %u, setting to 10 \n", base);
+		base = 0;
+	}
+
+	UInt maxabs = (UInt(1) << 63) - (negative ? 0 : 1);
+
 	if (base == 0) {
 		if (pos < l && word.at(pos) == Char('$')) {
+			if (!negative)
+				maxabs = ~UInt(0);
 			base = 16;
 			pos += 1;
 		} else {
 			base = 10;
 		}
-	}
-	if (base <= 1 || base > 36) {
-		fprintf(stderr, "Bad conversion base %u, setting to 10 \n", base);
-		base = 10;
 	}
 
 	if (l == pos) {
@@ -572,9 +538,8 @@ Int Converter::parseInt(String word, unsigned int base, ParseError &error)
 		return 0;
 	}
 
-	unsigned int maxabs = (1U << 31) - (negative ? 0 : 1);
-	unsigned int maxabsb = maxabs / base;
-	unsigned int result = 0;
+	UInt maxabsb = maxabs / base;
+	UInt result = 0;
 	bool overflow = false;
 
 	for (size_t i = pos; i < l; i++) {
@@ -616,6 +581,34 @@ bool Converter::isCorrectIntegerConstant(const String &v)
 	return e == NoError;
 }
 
+bool Converter::validDecimal(const String &s, Real &result)
+{
+	Real res = 0;
+	Real sgn = 1.0;
+
+	size_t sl = s.length();
+	for (size_t i = 0; i < sl; i++) {
+		Char ci = s[i];
+		if (i == 0 && (ci == '-' || ci == '+')) {
+			if (ci == '-')
+				sgn = -1.0;
+			continue;
+		}
+		if ('0' <= ci && ci <= '9') {
+			unsigned int d = (unsigned int) ci - '0';
+			res = res * 10 + d;
+		} else {
+			return false;
+		}
+	}
+
+	result = res * sgn;
+	return true;
+}
+
+// latin and cyrillic Es
+static const std::set<Char> expDs = { u'e', u'E', u'е', u'Е' };
+
 Real Converter::parseReal(String word, Char dot, ParseError &error)
 {
 	error = NoError;
@@ -623,118 +616,55 @@ Real Converter::parseReal(String word, Char dot, ParseError &error)
 		error = EmptyWord;
 		return 0;
 	}
-	size_t pos = 0;
-	bool negative = false;
-	if (word.at(pos) == Char('-')) {
-		negative = true;
-		pos += 1;
-	} else if (word.at(pos) == Char('+')) {
-		pos += 1;
-	}
-	Real mantissa = 0.0;
-	Real exponenta = 0.0;
-	Real fraction = 0.0;
-	String sIntegral, sFractional, sExponenta;
-	sIntegral.reserve(30);
-	sFractional.reserve(30);
-	sExponenta.reserve(30);
+
+	String sMant, sExp;
+	unsigned int eSize = 0;
+
+	sMant.reserve(10);
+
 	bool dotFound = false;
-	bool eFound = false;
-	static const String E = Core::fromUtf8("eEеЕ"); // includes cyrillic 'e'
-	bool hasE = false;
-	for (size_t i = 0; i < E.length(); i++) {
-		if (!hasE) {
-			hasE = word.find(E[i]) != String::npos;
-		}
-		if (hasE) {
-			break;
-		}
-	}
-	for (size_t i = pos; i < word.length(); i++) {
+	bool expFound = false;
+
+	for (size_t i = 0; i < word.length(); i++) {
 		Char ch = word.at(i);
 		if (!dotFound) {
-			// parse integral part of mantissa
-			if (ch == dot || E.find_first_of(ch) != String::npos) {
-				if (ch == dot) {
-					dotFound = true;
-				} else {
-					dotFound = true;
-					eFound = true;
-				}
-
-			} else {
-				sIntegral.push_back(ch);
+			if (ch == dot) {
+				dotFound = true;
+				continue;
 			}
-		} else if (!eFound) {
-			// parse fractional part of mantissa
-			if (E.find_first_of(ch) != String::npos) {
-				if (sFractional.length() > 0) {
-					if (!validDecimal(sFractional)) {
-						error = hasE ? WrongExpForm : WrongReal;
-						return 0.0;
-					}
-					fraction = fromDecimal(sFractional);
-				}
-				if (fraction < 0) {
-					error = hasE ? WrongExpForm : WrongReal;
-					return 0.0;
-				}
-				eFound = true;
-			} else {
-				sFractional.push_back(ch);
+			if (expDs.count(ch)) {
+				dotFound = true;
+				expFound = true;
+				continue;
 			}
+			sMant.push_back(ch);
+		} else if (!expFound) {
+			if (expDs.count(ch)) {
+				expFound = true;
+				continue;
+			}
+			sMant.push_back(ch);
+			eSize++;
 		} else {
-			// parse exponenta
-			sExponenta.push_back(ch);
+			sExp.push_back(ch);
 		}
 	}
-	if (hasE && sExponenta.length() == 0) {
-		error = WrongExpForm;
-		return 0.0;
-	}
-	if (sIntegral.length() + sFractional.length() == 0) {
-		error = sExponenta.length() > 0 ? WrongExpForm : WrongReal;
-		return 0.0;
-	}
-	int fractionalLength = sFractional.length();
-	for (int i = sFractional.length() - 1; i >= 0; i--) {
-		Char ch = sFractional.at(i);
-		if (ch == Char('0')) {
-			fractionalLength -= 1;
-		} else {
-			break;
-		}
-	}
-	if (!validDecimal(sIntegral) || !validDecimal(sFractional) || !validDecimal(sExponenta)) {
-		error = WrongReal;
+
+	Real mVal = 0.0, eVal = 0.0;
+	bool mOk = validDecimal(sMant, mVal);
+	bool eOk = validDecimal(sExp, eVal);
+
+	if (!mOk || !eOk) {
+		error = mOk ? WrongExpForm : WrongReal;
 		return 0.0;
 	}
 
-	if (sExponenta.length() > 0 && sExponenta.find(Char('.')) != String::npos) {
-		error = WrongExpForm;
-		return 0.0;
-	}
-
-	fraction = fromDecimal(sFractional.substr(0, fractionalLength));
-	for (int i = 0; i < fractionalLength; i++) {
-		fraction /= 10.0;
-	}
-	mantissa = fromDecimal(sIntegral);
-	if (mantissa < 0) {
-		// Extra '-' at start
-		error = WrongReal;
-		return 0.0;
-	}
-	mantissa += fraction;
-	exponenta = fromDecimal(sExponenta);
-	Real result = mantissa * ::pow(10, exponenta);
-	if (negative && result != 0) {
-		result *= -1;
-	}
-	if (!Math::isCorrectReal(result)) {
+	Real res = mVal * pow(10.0, eVal - eSize);
+			
+	if (!Math::isCorrectReal(res)) {
 		error = Overflow;
 	}
-	return result;
+	return res;
 }
 
 String Converter::sprintfInt(Int value, unsigned int base, unsigned int width, char al)
@@ -764,7 +694,7 @@ String Converter::sprintfInt(Int value, unsigned int base, unsigned int width, c
 
 	std::reverse(result.begin(), result.end());
 
-	unsigned int len = result.length();
+	unsigned int len = (unsigned int) result.length();
 	if (width > len) {
 		unsigned int leftSpaces = 0;
 		unsigned int rightSpaces = 0;
@@ -852,7 +782,7 @@ String Converter::sprintfReal(
 		}
 	}
 	std::string ascii = rpart + expPart;
-	unsigned int len = ascii.size();
+	size_t len = ascii.size();
 	if (width > len) {
 		if ('r' == al) {
 			ascii.insert(0, width - len, ' ');

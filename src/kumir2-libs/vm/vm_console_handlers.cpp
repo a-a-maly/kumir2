@@ -62,7 +62,7 @@ bool InputFunctor::operator()(VariableReferencesList alist, Kumir::String *error
 		}
 
 		if (stream.hasError()) {
-			int a, b;
+			Int a, b;
 			String message;
 			stream.getError(message, a, b);
 			if (error) {
@@ -318,8 +318,7 @@ String GetMainArgumentFunctor::decodeHttpStringValue(const std::string &s)
 		) {
 			std::string hexcode = std::string("0x") + s.substr(cpos + 1, 2);
 			bool ok;
-			int value = Converter::stringToInt(Core::fromAscii(hexcode), ok);
-			char ch = (char)value;
+			char ch = (char) Converter::stringToInt(Core::fromAscii(hexcode), ok);
 			utf8string.push_back(ch);
 			cpos += 3;
 		} else {

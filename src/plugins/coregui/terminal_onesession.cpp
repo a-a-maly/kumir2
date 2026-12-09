@@ -12,6 +12,7 @@
 #include <QTimerEvent>
 #include <QAction>
 
+using Kumir::Int;
 
 namespace Terminal
 {
@@ -1019,8 +1020,8 @@ void OneSession::tryFinishInput()
 		}
 	}
 	bool hasError    = false;
-	int  errorStart  = -1;
-	int  errorLength = 0;
+	Int  errorStart  = -1;
+	Int  errorLength = 0;
 	QString errorMessage;
 
 	if (stream.hasError()) {

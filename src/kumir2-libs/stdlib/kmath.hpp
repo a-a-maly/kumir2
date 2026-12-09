@@ -83,8 +83,7 @@ public:
 class KS_DLL Converter
 {
 private:
-	static bool validDecimal(const String &astring);
-	static Real fromDecimal(const String &astring);
+	static bool validDecimal(const String &astring, Real &result);
 
 public:
 	enum ParseError {
@@ -130,7 +129,7 @@ public:
 		return result;
 	}
 
-	static Int stringToIntDef(const String &str, int def)
+	static Int stringToIntDef(const String &str, Int def)
 	{
 		bool ok = false;
 		Int val = stringToInt(str, ok);
