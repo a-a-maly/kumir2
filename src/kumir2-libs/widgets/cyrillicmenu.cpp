@@ -25,7 +25,6 @@ void CyrillicMenu::paintEvent(QPaintEvent *event)
 	menuOpt.state = QStyle::State_None;
 	menuOpt.checkType = QStyleOptionMenuItem::NotCheckable;
 	menuOpt.maxIconWidth = 0;
-	menuOpt.tabWidth = 0;
 	style()->drawPrimitive(QStyle::PE_PanelMenu, &menuOpt, &p, this);
 	for (int i = 0; i < actions().count(); ++i) {
 		QAction *action = actions().at(i);

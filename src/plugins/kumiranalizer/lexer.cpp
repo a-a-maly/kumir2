@@ -100,8 +100,8 @@ void Lexer::InitNormalizator(const QString &fileName)
 	QFile kwdFile(fileName);
 	if (kwdFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
 		QTextStream ts(&kwdFile);
-		ts.setCodec("UTF-8");
-		const QStringList lines = ts.readAll().split("\n", QString::SkipEmptyParts);
+		ts.setEncoding(QStringConverter::Utf8);
+		const QStringList lines = ts.readAll().split("\n", Qt::SkipEmptyParts);
 		kwdFile.close();
 		foreach (const QString &line, lines) {
 			if (line.startsWith("#")) {
@@ -600,7 +600,7 @@ void searchUserTypeNames(QList<LexemPtr> &lexems, const QStringList &names)
 			for (int i = 0; i < names.size(); i++) {
 				const QString typeName = names[i];
 				const QRegExp rxTypeName("\\b" + typeName + "\\b");
-				int p = lx->data.indexOf(rxTypeName);
+				int p = rxTypeName.indexIn(lx->data);
 				if (p != -1) {
 					QString left, right;
 					if (p > 0) {
@@ -844,7 +844,7 @@ QList<TextStatementPtr> Lexer::preprocessOneIncludeStatement(const TextStatement
 		newStatements.push_back(include);
 	} else {
 		QTextStream ts(&includeFile);
-		ts.setCodec("UTF-8");
+		ts.setEncoding(QStringConverter::Utf8);
 		ts.setAutoDetectUnicode(true);
 		const QStringList lines = ts.readAll().split("\n");
 		includeFile.close();
@@ -1372,7 +1372,7 @@ QString Lexer::testName(const QString &name)
 		return _("Name contains quotation symbol");
 	}
 
-	QRegExp rxKwd = QRegExp(trUtf8("\\bзнач\\b|\\bтаб\\b"));
+	QRegExp rxKwd = QRegExp(tr("\\bзнач\\b|\\bтаб\\b"));
 
 	int ps; // позиция первого найденного неправильного символа
 	int pks; // позиция первого найденного ксимвола
@@ -1382,7 +1382,7 @@ QString Lexer::testName(const QString &name)
 	QRegExp KS = QRegExp("[\\x3E8-\\x3EF]+|[\\x1100-\\x1200]+");
 	pks = KS.indexIn(name);
 
-	QString error = 0;
+	QString error;
 
 	if (ps != -1) {
 		error = _("Bad symbol in name");
@@ -1392,7 +1392,7 @@ QString Lexer::testName(const QString &name)
 		QChar debug = name[pks];
 		ushort debug_code = debug.unicode();
 		Q_UNUSED(debug_code);
-		if (error > 0) {
+		if (!error.isEmpty()) {
 			if (pks < ps) {
 				error = _("Name contains keyword");
 			}
@@ -1408,7 +1408,7 @@ QString Lexer::testName(const QString &name)
 		QChar debug = name[pks];
 		ushort debug_code = debug.unicode();
 		Q_UNUSED(debug_code);
-		if (error > 0) {
+		if (!error.isEmpty()) {
 			if (pks < ps) {
 				error = _("Name contains keyword");
 			}

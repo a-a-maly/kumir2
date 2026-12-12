@@ -51,7 +51,6 @@ int PainterNewImageDialog::exec()
 	QSettings *s = NULL;
 	if (QFile::exists(directory_ini)) {
 		s = new QSettings(directory_ini, QSettings::IniFormat);
-		s->setIniCodec("UTF-8");
 	}
 	sl_templateNames.clear();
 	foreach (const QString &fileName, sl_templateFiles) {

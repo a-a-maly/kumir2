@@ -23,6 +23,7 @@ You should change it corresponding to functionality.
 #include <QSpinBox>
 #include <QDialogButtonBox>
 #include <QDebug>
+#include <QRandomGenerator>
 #include <QTimer>
 #include <QProcessEnvironment>
 
@@ -97,7 +98,7 @@ void RobotModule::createGui()
 	prepareNewWindow();
 	rescentMenu = new QMenu();
 	m_actionRobotLoadRescent->setMenu(rescentMenu);
-	view->setWindowTitle(trUtf8("Робот - нет файла"));
+	view->setWindowTitle(tr("Робот - нет файла"));
 }
 
 void RobotModule::copyFromPult(QString log)
@@ -124,7 +125,7 @@ void RobotModule::copyFromPult(QString log)
 		return ;
 	}
 	m_pultWidget->Logger->ClearLog();
-	m_mainWidget->setWindowTitle(trUtf8("Робот - ") + source->objectName());
+	m_mainWidget->setWindowTitle(tr("Робот - ") + source->objectName());
 	startField = field->Clone();
 	field->dropWasEdit();
 
@@ -281,7 +282,7 @@ RobotModule::acceptableCommandLineParameters()
 	);
 	params.append(
 		ExtensionSystem::CommandLineParameter(
-			false, 255, "robotdump", tr("Robot field output file name"),
+			false, QChar(255), "robotdump", tr("Robot field output file name"),
 			QVariant::String, false
 		)
 	);
@@ -332,14 +333,14 @@ QString RobotModule::initialize(
 	if (!fName.isEmpty()) {
 		int err = LoadFromFile(fName);
 		if (err != 0) {
-			return "Error loading: '" + fName + "', code=" + err;
+			return "Error loading: '" + fName + "', code=" + QString::number(err);
 		}
 	} else if (RobotModule::robotSettings()->value("Robot/SFF").isValid()) {
 		QString sName = RobotModule::robotSettings()->
 			value("Robot/SFF").toString();
 		int err = LoadFromFile(sName);
 		if (err != 0) {
-			qDebug() << "Error loading: '" + sName + "', code=" + err;
+			qDebug() << "Error loading: '" + sName + "', code=" + QString::number(err);
 			createEmptyField(7, 7);
 		}
 	}
@@ -363,7 +364,7 @@ void RobotModule::runGoUp()
 	if (!DISPLAY) {
 		qDebug() << "Go up";
 		if (!curConsoleField->goUp()) {
-			setError(trUtf8("Робот разбился: сверху стена!"));
+			setError(tr("Робот разбился: сверху стена!"));
 		}
 		return;
 	}
@@ -372,16 +373,16 @@ void RobotModule::runGoUp()
 	QString status = "OK";
 	if (!field->stepUp()) {
 		field->setCrash(UP_CRASH);
-		setError(trUtf8("Робот разбился: сверху стена!"));
-		status = trUtf8("Отказ");
+		setError(tr("Робот разбился: сверху стена!"));
+		status = tr("Отказ");
 	}
 	if (sender() == m_pultWidget) {
-		m_pultWidget->Logger->appendText(trUtf8("вверх"), QString::fromUtf8("вверх     "), status);
+		m_pultWidget->Logger->appendText(tr("вверх"), QString::fromUtf8("вверх     "), status);
 	}
 	if (animation) {
 		msleep(AnimTime);
 	}
-	msleep(qrand() % 10);
+	msleep(QRandomGenerator::global()->bounded(10));
 	mutex.unlock();
 	// view->update();
 	return;
@@ -393,7 +394,7 @@ void RobotModule::runGoDown()
 	if (!DISPLAY) {
 		qDebug() << "Go down";
 		if (!curConsoleField->goDown()) {
-			setError(trUtf8("Робот разбился: снизу стена!"));
+			setError(tr("Робот разбился: снизу стена!"));
 		}
 		return;
 	}
@@ -401,17 +402,17 @@ void RobotModule::runGoDown()
 	qDebug() << "Robot down";
 	QString status = "OK";
 	if (!field->stepDown()) {
-		setError(trUtf8("Робот разбился: снизу стена!"));
+		setError(tr("Робот разбился: снизу стена!"));
 		field->setCrash(DOWN_CRASH);
-		status = trUtf8("Отказ");
+		status = tr("Отказ");
 	}
 	if (sender() == m_pultWidget) {
-		m_pultWidget->Logger->appendText(trUtf8("вниз"), QString::fromUtf8("вниз     "), status);
+		m_pultWidget->Logger->appendText(tr("вниз"), QString::fromUtf8("вниз     "), status);
 	}
 	if (animation) {
 		msleep(AnimTime);
 	}
-	msleep(qrand() % 10);
+	msleep(QRandomGenerator::global()->bounded(10));
 	mutex.unlock();
 	return;
 }
@@ -424,7 +425,7 @@ void RobotModule::runGoLeft()
 
 	if (!DISPLAY) {
 		if (!curConsoleField->goLeft()) {
-			setError(trUtf8("Робот разбился: слева стена!"));
+			setError(tr("Робот разбился: слева стена!"));
 		}
 		return;
 	}
@@ -432,16 +433,16 @@ void RobotModule::runGoLeft()
 	QString status = "OK";
 	if (!field->stepLeft()) {
 		field->setCrash(LEFT_CRASH);
-		setError(trUtf8("Робот разбился: слева стена!"));
-		status = trUtf8("Отказ");
+		setError(tr("Робот разбился: слева стена!"));
+		status = tr("Отказ");
 	};
 	if (sender() == m_pultWidget) {
-		m_pultWidget->Logger->appendText(trUtf8("влево"), QString::fromUtf8("влево     "), status);
+		m_pultWidget->Logger->appendText(tr("влево"), QString::fromUtf8("влево     "), status);
 	}
 	if (animation) {
 		msleep(AnimTime);
 	}
-	msleep(qrand() % 10);
+	msleep(QRandomGenerator::global()->bounded(10));
 	mutex.unlock();
 	return;
 }
@@ -451,7 +452,7 @@ void RobotModule::runGoRight()
 {
 	if (!DISPLAY) {
 		if (!curConsoleField->goRight()) {
-			setError(trUtf8("Робот разбился: справа стена!"));
+			setError(tr("Робот разбился: справа стена!"));
 		}
 		return;
 	}
@@ -460,18 +461,18 @@ void RobotModule::runGoRight()
 	QString status = "OK";
 	if (!field->stepRight()) {
 		field->setCrash(RIGHT_CRASH);
-		status = trUtf8("Отказ");
+		status = tr("Отказ");
 
-		setError(trUtf8("Робот разбился: справа стена!"));
+		setError(tr("Робот разбился: справа стена!"));
 	}
 
 	if (sender() == m_pultWidget) {
-		m_pultWidget->Logger->appendText(trUtf8("вправо"), QString::fromUtf8("вправо     "), status);
+		m_pultWidget->Logger->appendText(tr("вправо"), QString::fromUtf8("вправо     "), status);
 	}
 	if (animation) {
 		msleep(AnimTime);
 	}
-	msleep(qrand() % 10);
+	msleep(QRandomGenerator::global()->bounded(10));
 	mutex.unlock();
 
 	return;
@@ -494,7 +495,7 @@ void RobotModule::runDoPaint()
 //        emit sendToPultLog(status);
 //    }
 	if (sender() == m_pultWidget) {
-		m_pultWidget->Logger->appendText(trUtf8("закрасить"), trUtf8("закрасить"), "OK");
+		m_pultWidget->Logger->appendText(tr("закрасить"), tr("закрасить"), "OK");
 	}
 	//  if(animation)
 //   {
@@ -513,13 +514,13 @@ bool RobotModule::runIsWallAtTop()
 	}
 
 	bool result = !field->currentCell()->canUp();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 //    if (sender() && qobject_cast<QDeclarativeItem*>(sender())) {
 //        emit sendToPultLog(status);
 //    }
 	if (sender() == m_pultWidget)
 		m_pultWidget->Logger->appendText(QString::fromUtf8("вывод \'Сверху стена: \',сверху стена,нс"),
-			trUtf8("сверху стена"), status);
+			tr("сверху стена"), status);
 	return result;
 }
 
@@ -532,7 +533,7 @@ bool RobotModule::runIsWallAtBottom()
 	}
 
 	bool result = !field->currentCell()->canDown();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 //    if (sender() && qobject_cast<QDeclarativeItem*>(sender())) {
 //        emit sendToPultLog(status);
 //    }
@@ -551,13 +552,13 @@ bool RobotModule::runIsWallAtLeft()
 	}
 
 	bool result = !field->currentCell()->canLeft();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 //    if (sender() && qobject_cast<QDeclarativeItem*>(sender())) {
 //        emit sendToPultLog(status);
 //    }
 	if (sender() == m_pultWidget)
 		m_pultWidget->Logger->appendText(QString::fromUtf8("вывод \'Слева стена: \',слева стена,нс"),
-			trUtf8("слева стена"), status);
+			tr("слева стена"), status);
 
 	return result;
 }
@@ -570,17 +571,17 @@ bool RobotModule::runIsWallAtRight()
 		return curConsoleField->isRightWall();
 	}
 	bool result = !field->currentCell()->canRight();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 //    if (sender() && qobject_cast<QDeclarativeItem*>(sender())) {
 //        emit sendToPultLog(status);
 //    }
 	if (sender() == m_pultWidget) {
 		if (result)
 			m_pultWidget->Logger->appendText(QString::fromUtf8("вывод \'Справа стена: \',справа стена,нс"),
-				trUtf8("справа стена"), trUtf8("Да"));
+				tr("справа стена"), tr("Да"));
 		else
 			m_pultWidget->Logger->appendText(QString::fromUtf8("вывод \'Справа стена: \',справа стена,нс"),
-				trUtf8("справа стена"), trUtf8("Нет"));
+				tr("справа стена"), tr("Нет"));
 	}
 	return result;
 }
@@ -593,10 +594,10 @@ bool RobotModule::runIsFreeAtTop()
 	}
 
 	bool result = field->currentCell()->canUp();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 	if (sender() == m_pultWidget)
 		m_pultWidget->Logger->appendText(QString::fromUtf8("вывод \'Сверху свободно: \',сверху свободно,нс"),
-			trUtf8("сверху свободно"), status);
+			tr("сверху свободно"), status);
 	return result;
 }
 
@@ -610,10 +611,10 @@ bool RobotModule::runIsFreeAtBottom()
 	}
 
 	bool result = field->currentCell()->canDown();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 	if (sender() == m_pultWidget)
 		m_pultWidget->Logger->appendText(QString::fromUtf8("вывод \'Снизу свободно: \',снизу свободно,нс"),
-			trUtf8("снизу свободно"), status);
+			tr("снизу свободно"), status);
 	return result;
 }
 
@@ -625,11 +626,11 @@ bool RobotModule::runIsFreeAtLeft()
 	}
 
 	bool result = field->currentCell()->canLeft();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 	if (sender() == m_pultWidget) {
 		m_pultWidget->Logger->appendText(
 			QString::fromUtf8("вывод \'Слева свободно: \',слева свободно,нс"),
-			trUtf8("слева свободно"),
+			tr("слева свободно"),
 			status
 		);
 	}
@@ -643,11 +644,11 @@ bool RobotModule::runIsFreeAtRight()
 		return !curConsoleField->isRightWall();
 	}
 	bool result = field->currentCell()->canRight();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 	if (sender() == m_pultWidget) {
 		m_pultWidget->Logger->appendText(
 			QString::fromUtf8("вывод \'Справа свободно: \',справа свободно,нс"),
-			trUtf8("справа свободно"),
+			tr("справа свободно"),
 			status
 		);
 	}
@@ -661,7 +662,7 @@ bool RobotModule::runIsColor()
 	}
 
 	bool result = field->currentCell()->isColored();
-	QString status = result ? trUtf8("Да") : trUtf8("Нет");
+	QString status = result ? tr("Да") : tr("Нет");
 
 	if (sender() == m_pultWidget) {
 		m_pultWidget->Logger->appendText(
@@ -680,7 +681,7 @@ bool RobotModule::runIsClear()
 	}
 
 	bool result = !field->currentCell()->isColored();
-	QString status = result ? trUtf8("да") : trUtf8("нет");
+	QString status = result ? tr("да") : tr("нет");
 	if (sender() == m_pultWidget) {
 		m_pultWidget->Logger->appendText(
 			QString::fromUtf8("вывод \'Клетка чистая: \',клетка чистая,нс"),
@@ -752,7 +753,7 @@ bool RobotModule::runMark(int row, int col)
 			r >= curConsoleField->Rows() ||
 			c >= curConsoleField->Cols()
 		) {
-			setError(trUtf8("Нет какой клетки!"));
+			setError(tr("Нет какой клетки!"));
 			return false;
 		}
 
@@ -765,7 +766,7 @@ bool RobotModule::runMark(int row, int col)
 		row - 1 < 0 ||
 		col - 1 < 0
 	) {
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 		return false;
 	}
 	return field->cellAt(row - 1, col - 1)->mark;
@@ -780,7 +781,7 @@ bool RobotModule::runColored(int row, int col)
 			r >= curConsoleField->Rows() ||
 			c >= curConsoleField->Cols()
 		) {
-			setError(trUtf8("Нет какой клетки!"));
+			setError(tr("Нет какой клетки!"));
 			return false;
 		}
 
@@ -788,7 +789,7 @@ bool RobotModule::runColored(int row, int col)
 	}
 
 	if (row - 1 >= field->rows() || col - 1 >= field->columns()) {
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 		return false;
 	}
 	return  field->cellAt(row - 1, col - 1)->isColored();
@@ -803,7 +804,7 @@ void RobotModule::runRobotPos(int &row, int &col)
 	}
 
 	if (row - 1 >= field->rows() || col - 1 >= field->columns()) {
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 		return;
 	}
 	col = field->robotX() + 1;
@@ -818,7 +819,7 @@ QChar RobotModule::runUpChar(int row, int col)
 			r >= curConsoleField->Rows() ||
 			c >= curConsoleField->Cols()
 		) {
-			setError(trUtf8("Нет какой клетки!"));
+			setError(tr("Нет какой клетки!"));
 			return ' ';
 		}
 
@@ -828,7 +829,7 @@ QChar RobotModule::runUpChar(int row, int col)
 
 	if (row - 1 >= field->rows() || col - 1 >= field->columns()) {
 
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 
 		return ' ';
 	}
@@ -843,7 +844,7 @@ int RobotModule::runCellTemp(int row, int col)
 		if (r >= curConsoleField->Rows() ||
 			c >= curConsoleField->Cols()
 		) {
-			setError(trUtf8("Нет какой клетки!"));
+			setError(tr("Нет какой клетки!"));
 			return 0;
 		}
 
@@ -853,7 +854,7 @@ int RobotModule::runCellTemp(int row, int col)
 
 	if (row - 1 >= field->rows() || col - 1 >= field->columns()) {
 
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 
 		return ' ';
 	}
@@ -869,14 +870,14 @@ qreal RobotModule::runCellRad(int row, int col)
 			r >= curConsoleField->Rows() ||
 			c >= curConsoleField->Cols()
 		) {
-			setError(trUtf8("Нет какой клетки!"));
+			setError(tr("Нет какой клетки!"));
 			return 0;
 		}
 		return curConsoleField->getItem(r, c)->radiation;
 	}
 
 	if (row - 1 >= field->rows() || col - 1 >= field->columns()) {
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 		return ' ';
 	}
 
@@ -893,7 +894,7 @@ QChar RobotModule::runDownChar(int row, int col)
 			r >= curConsoleField->Rows() ||
 			c >= curConsoleField->Cols()
 		) {
-			setError(trUtf8("Нет какой клетки!"));
+			setError(tr("Нет какой клетки!"));
 			return ' ';
 		}
 
@@ -902,7 +903,7 @@ QChar RobotModule::runDownChar(int row, int col)
 
 	if (row - 1 >= field->rows() || col - 1 >= field->columns()) {
 
-		setError(trUtf8("Нет какой клетки!"));
+		setError(tr("Нет какой клетки!"));
 
 		return ' ';
 	}
@@ -927,7 +928,7 @@ int RobotModule::LoadFromFile(QString p_FileName)
 	QFileInfo fi(p_FileName);
 	QString name = fi.fileName();
 
-	QString Title = trUtf8("Robot") + " - " + name;
+	QString Title = tr("Robot") + " - " + name;
 	m_mainWidget->setWindowTitle(Title);
 
 	field->drawField(FIELD_SIZE_SMALL);
@@ -978,16 +979,16 @@ bool RobotModule::isSafeToQuit()
 
 		QMessageBox messageBox(
 			QMessageBox::Question,
-			trUtf8("Робот"),
-			trUtf8("Сохранить изменения?"),
+			tr("Робот"),
+			tr("Сохранить изменения?"),
 			QMessageBox::NoButton, mainWidget()
 		);
 
-		QPushButton *btnSave = messageBox.addButton(trUtf8("Да"),
+		QPushButton *btnSave = messageBox.addButton(tr("Да"),
 			QMessageBox::AcceptRole);
-		QPushButton *btnDiscard = messageBox.addButton(trUtf8("Нет"),
+		QPushButton *btnDiscard = messageBox.addButton(tr("Нет"),
 			QMessageBox::DestructiveRole);
-		QPushButton *btnCancel = messageBox.addButton(trUtf8("Отмена"),
+		QPushButton *btnCancel = messageBox.addButton(tr("Отмена"),
 			QMessageBox::RejectRole);
 
 		messageBox.setDefaultButton(btnSave);
@@ -1057,7 +1058,7 @@ void RobotModule::loadEnv()
 	}
 
 	setWindowSize();
-	view->setWindowTitle(trUtf8("Робот  - ") + info.baseName());
+	view->setWindowTitle(tr("Робот  - ") + info.baseName());
 }
 
 void RobotModule::resetEnv()
@@ -1093,13 +1094,13 @@ void RobotModule::prepareNewWindow()
 	NewWindow->setLayout(nwl);
 	NewWindow->setWindowModality(Qt::WindowModal);
 	NewWindow->setWindowTitle(QString::fromUtf8("Новая обстановка"));
-	QLabel *lKol = new QLabel(QString::fromUtf8("Количество:"), NewWindow, 0);
+	QLabel *lKol = new QLabel(QString::fromUtf8("Количество:"), NewWindow, Qt::WindowFlags());
 	nwl->addWidget(lKol, 0, 0, 1, 2, Qt::AlignCenter);
 
-	QLabel *lXSize = new QLabel(QString::fromUtf8("Столбцов"), NewWindow, 0);
+	QLabel *lXSize = new QLabel(QString::fromUtf8("Столбцов"), NewWindow, Qt::WindowFlags());
 	nwl->addWidget(lXSize, 1, 1, 1, 1, Qt::AlignCenter);
 
-	QLabel *lYSize = new QLabel(QString::fromUtf8("Строк"), NewWindow, 0);
+	QLabel *lYSize = new QLabel(QString::fromUtf8("Строк"), NewWindow, Qt::WindowFlags());
 	nwl->addWidget(lYSize, 1, 0, 1, 1, Qt::AlignCenter);
 
 	NewWindow->setFixedSize(250, 150);
@@ -1118,7 +1119,7 @@ void RobotModule::prepareNewWindow()
 	QDialogButtonBox *buttonBox = new QDialogButtonBox(NewWindow);
 
 	btnOK1 = buttonBox->addButton(QDialogButtonBox::Ok);
-	btnCancel1 = new QPushButton(trUtf8("Отмена"));
+	btnCancel1 = new QPushButton(tr("Отмена"));
 	buttonBox->addButton(btnCancel1, QDialogButtonBox::RejectRole);
 
 	nwl->addWidget(buttonBox, 3, 0, 1, 2, Qt::AlignRight);
@@ -1154,19 +1155,19 @@ void RobotModule::newEnv()
 
 		QMessageBox messageBox(
 			QMessageBox::Question,
-			trUtf8("Новая обстановка"),
-			trUtf8("Сохранить текущую?"),
+			tr("Новая обстановка"),
+			tr("Сохранить текущую?"),
 			QMessageBox::NoButton, mainWidget()
 		);
 
 		QPushButton *btnSave = messageBox.addButton(
-			trUtf8("Сохранить"), QMessageBox::AcceptRole
+			tr("Сохранить"), QMessageBox::AcceptRole
 		);
 		QPushButton *btnDiscard = messageBox.addButton(
-			trUtf8("Не сохранять"), QMessageBox::DestructiveRole
+			tr("Не сохранять"), QMessageBox::DestructiveRole
 		);
 		QPushButton *btnCancel = messageBox.addButton(
-			trUtf8("Отмена"), QMessageBox::RejectRole
+			tr("Отмена"), QMessageBox::RejectRole
 		);
 
 		messageBox.setDefaultButton(btnSave);
@@ -1209,7 +1210,7 @@ void RobotModule::saveEnv()
 	curDir = dir.path();
 	robotSettings()->setValue("Robot/Dir", QVariant(curDir));
 	if (RobotFile.contains("*") || RobotFile.contains("?")) {
-		QMessageBox::information(0, "", trUtf8("Недопустимый символ в имени файла!"), 0, 0, 0);
+		QMessageBox::information(0, "", tr("Недопустимый символ в имени файла!"), 0, 0, 0);
 		return;
 	}
 
@@ -1222,7 +1223,7 @@ void RobotModule::saveEnv()
 	RobotModule::robotSettings()->setValue("Robot/SFF", RobotFile);
 	updateLastFiles(RobotFile);
 
-	mainWidget()->setWindowTitle(trUtf8("Робот - ") + info.baseName());
+	mainWidget()->setWindowTitle(tr("Робот - ") + info.baseName());
 }
 
 int RobotModule::SaveToFile(QString p_FileName)
@@ -1239,7 +1240,7 @@ int RobotModule::SaveToFile(QString p_FileName)
 void RobotModule::createRescentMenu()
 {
 	QString sFiles = mySettings()->value("Robot/LastFiles").toString();
-	QStringList lFiles = sFiles.split(';', QString::SkipEmptyParts);
+	QStringList lFiles = sFiles.split(';', Qt::SkipEmptyParts);
 	qDebug() << lFiles;
 
 	rescentMenu->clear();
@@ -1378,7 +1379,7 @@ void RobotModule::updateLastFiles(QString newFile)
 	}
 
 	QString sFiles = RobotModule::robotSettings()->value("Robot/LastFiles").toString();
-	QStringList lFiles = sFiles.split(';', QString::SkipEmptyParts);
+	QStringList lFiles = sFiles.split(';', Qt::SkipEmptyParts);
 	if (!lFiles.contains(newFile)) {
 		lFiles.prepend(newFile);
 		lFiles = lFiles.mid(0, 11);

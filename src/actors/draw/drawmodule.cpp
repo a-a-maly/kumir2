@@ -372,7 +372,7 @@ void DrawModule::showNavigator(bool state)
 	/* алг надпись(вещ width, лит text) */
 
 	if (width <= 0) {
-		setError(trUtf8("Отрицательная или нулевая ширина надписи!"));
+		setError(tr("Отрицательная или нулевая ширина надписи!"));
 		return;
 	}
 	qreal offset = CurScene->drawText(text, width, mPen->pos(), penColor);

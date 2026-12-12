@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include "tabwidgetelement.h"
 #include "kumirprogram.h"
 #include <QToolBar>
@@ -63,22 +64,6 @@ TabWidgetElement::TabWidgetElement(
 			toolbarContextMenu_->setSettingsObject(settings, "MainToolBar");
 			tb->installEventFilter(this);
 			tb->setIconSize(QSize(22, 22));
-#ifdef Q_OS_MAC
-			static const char *css = ""
-				"QToolBar {"
-				"   border: 0px;"
-				"   background-color: $windowColor;"
-				"   padding: 8px;"
-				"}"
-				"QToolButton {"
-				"   border: 0px;"
-				"}"
-				"";
-#else
-			static const char *css = ""
-				"QToolBar { border: 0px }";
-#endif
-			tb->setStyleSheet(QString::fromLatin1(css).replace("$windowColor", palette().brush(QPalette::Window).color().name()));
 			l->addWidget(tb);
 			if (type != MainWindow::StartPage) {
 				Q_FOREACH (QAction *a, gr_fileActions->actions()) {

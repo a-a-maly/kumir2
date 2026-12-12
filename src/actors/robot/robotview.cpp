@@ -128,7 +128,7 @@ void RobotView::mouseMoveEvent(QMouseEvent *event)
 
 void RobotView::wheelEvent(QWheelEvent *event)
 {
-	float numDegrees = event->delta() / 8;
+	float numDegrees = event->angleDelta().y() / 8;
 	qDebug() << "wheel: " << numDegrees;
 	qDebug() << "Scale: " << c_scale;
 

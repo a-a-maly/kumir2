@@ -3,6 +3,8 @@
 #include <QColor>
 #include <QBrush>
 #include <QFile>
+#include <QApplication>
+#include <QPalette>
 
 int courseModel::loadCourse(QString file)
 {
@@ -88,13 +90,11 @@ QVariant courseModel::data(const QModelIndex &index, int role) const
 	}
 
 	if (role == Qt::ForegroundRole) {
-		if (isTeacher) {
-			QVariant(QBrush(QColor(0, 0, 0)));
-		}
+		const QPalette pal = QApplication::palette();
 		if (!taskAvailable(node)) {
-			return QVariant(QBrush(QColor(150, 150, 150)));
+			return QBrush(pal.color(QPalette::Disabled, QPalette::Text));
 		}
-		return QVariant(QBrush(QColor(0, 0, 0)));
+		return QBrush(pal.color(QPalette::Text));
 	}
 
 	if (role == Qt::CheckStateRole) {
@@ -112,7 +112,7 @@ QVariant courseModel::data(const QModelIndex &index, int role) const
 	}
 
 	if (role == Qt::BackgroundRole) {
-		return QBrush(QColor(255, 255, 255));
+		return QVariant();
 	}
 
 	qDebug() << "No" << role << "role";
@@ -221,7 +221,7 @@ QDomNode courseModel::nodeById(int id, QDomNode parent) const
 Qt::ItemFlags courseModel::flags(const QModelIndex &index) const
 {
 	if (!index.isValid()) {
-		return 0;
+		return Qt::NoItemFlags;
 	}
 	// qDebug()<<"IS teacher:"<<isTeacher;
 	if (isTeacher) {

@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include <QActionGroup>
 #include "plugin.h"
 #include "terminal.h"
 #include "side.h"
@@ -28,7 +29,7 @@
 #include <QSharedPointer>
 #include <QMenuBar>
 #include <QFileDialog>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QMimeData>
@@ -103,12 +104,7 @@ MainWindow::MainWindow(Plugin *p) :
 	b_workspaceSwitching = false;
 
 
-	ui->actionNewProgram->setIcon(Widgets::IconProvider::self()->iconForName("file-new"));
-	ui->actionNewProgram->setObjectName("file-new");
-	ui->actionOpen->setIcon(Widgets::IconProvider::self()->iconForName("file-open"));
-	ui->actionOpen->setObjectName("file-open");
-	ui->actionSave->setIcon(Widgets::IconProvider::self()->iconForName("file-save"));
-	ui->actionSave->setObjectName("file-save");
+	reloadActionIcons();
 
 
 	ui->menuFile->setWindowTitle(ui->menuFile->title());
@@ -237,6 +233,18 @@ void MainWindow::addMenuBeforeHelp(QMenu *menu)
 	} else {
 		topLevelMenus_.append(menu);
 	}
+}
+
+void MainWindow::reloadActionIcons()
+{
+	ui->actionNewProgram->setIcon(Widgets::IconProvider::self()->iconForName("file-new"));
+	ui->actionNewProgram->setObjectName("file-new");
+	ui->actionOpen->setIcon(Widgets::IconProvider::self()->iconForName("file-open"));
+	ui->actionOpen->setObjectName("file-open");
+	ui->actionSave->setIcon(Widgets::IconProvider::self()->iconForName("file-save"));
+	ui->actionSave->setObjectName("file-save");
+	_presentationModeContext.leavePresentationModeButton->setIcon(
+		Widgets::IconProvider::self()->iconForName("fullscreen-exit"));
 }
 
 void MainWindow::setupMenuBarContextMenu()
@@ -1729,7 +1737,7 @@ void MainWindow::loadSettings(const QStringList &keys)
 			if (r.topLeft() != QPoint(-1, -1)) {
 				ps = r.topLeft();
 			} else {
-				const QSize screenSize = QApplication::desktop()->availableGeometry().size();
+				const QSize screenSize = QGuiApplication::primaryScreen()->availableGeometry().size();
 				int x = screenSize.width() - r.width();
 				int y = screenSize.height() - r.height();
 				x /= 2;
@@ -1769,7 +1777,7 @@ void MainWindow::loadSettings(const QStringList &keys)
 
 void MainWindow::setFirstTimeWindowLayout()
 {
-	const QRect workspaceSize = QApplication::desktop()->availableGeometry();
+	const QRect workspaceSize = QGuiApplication::primaryScreen()->availableGeometry();
 	bool maximizeWindow =
 		workspaceSize.width() <= 1280 || workspaceSize.height() <= 700;
 	if (maximizeWindow) {

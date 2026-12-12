@@ -89,6 +89,12 @@ public:
 	static QString DockSideKey;
 	static QString UseSystemFontSizeKey;
 	static bool UseSystemFontSizeDefaultValue;
+	static QString UseSystemIconThemeKey;
+	static bool UseSystemIconThemeDefaultValue;
+	static QString UseOldActorIconsKey;
+	static bool UseOldActorIconsDefaultValue;
+	static QString UseNewEditorKey;
+	static bool UseNewEditorDefaultValue;
 	static QString OverrideFontSizeKey;
 	static QString PresentationModeMainFontSizeKey;
 	static QString PresentationModeEditorFontSizeKey;
@@ -144,6 +150,7 @@ protected:
 	void stop();
 	QList<QWidget *> settingsEditorPages() override;
 	void createPluginSpec() override;
+	void reloadActorIcons();
 
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MAC)
 	static void handleSIGUSR1(int, siginfo_t *, void *);
@@ -176,6 +183,8 @@ protected:
 	static Plugin *instance_;
 	QString fileNameToOpenOnReady_;
 	QMap<QByteArray, QAction *> showActorActions_;
+	QMap<QByteArray, QString> actorWindowKeys_;
+	QMap<QByteArray, QString> actorPultKeys_;
 	GUISettingsPage *guiSettingsPage_;
 	IOSettingsEditorPage *ioSettingsPage_;
 

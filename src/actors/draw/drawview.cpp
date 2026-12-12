@@ -26,7 +26,7 @@ DrawView::DrawView(DrawModule *draw, QMutex *_mutex, QWidget *parent) : QGraphic
 
 	smallNetLabel = new QLabel(this);
 	smallNetLabel->hide();
-	smallNetLabel->setText(trUtf8("Слишком мелкая сетка"));
+	smallNetLabel->setText(tr("Слишком мелкая сетка"));
 }
 
 DrawView::~DrawView()
@@ -183,7 +183,7 @@ void DrawView::setNet()
 
 void    DrawView::wheelEvent(QWheelEvent *event)
 {
-	float numDegrees = event->delta() / 8;
+	float numDegrees = event->angleDelta().y() / 8;
 	qDebug() << "whell:" << numDegrees;
 	//        c_scale=c_scale*0.8;
 	qDebug() << "Scale" << c_scale;

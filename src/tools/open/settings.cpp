@@ -9,7 +9,6 @@ Settings &Settings::get()
 
 Settings::Settings(const QString &dir, const QString &file) : q_(dir, file)
 {
-	q_.setIniCodec("UTF-8");
 }
 
 

@@ -23,6 +23,7 @@
 
 #include <QGraphicsSimpleTextItem>
 #include <QCloseEvent>
+#include <QStandardPaths>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsSceneWheelEvent>
 #include <QMessageBox>
@@ -184,8 +185,9 @@ KumKuznec::KumKuznec(const QDir &mresd)
 	MV->setAttribute(Qt::WA_KeyboardFocusChange, false);
 	MV->setGeometry(10, 10, 500, 500);
 	QIcon icon(":/grasshopper.png");
-	Q_ASSERT(!icon.isNull());
-	MV->setWindowIcon(icon);
+	if (!icon.isNull()) {
+		MV->setWindowIcon(icon);
+	}
 
 	MV->setWindowTitle(QString::fromUtf8("Кузнечик - нет файла"));
 	QPalette PallGrey;
@@ -706,7 +708,7 @@ int KumKuznec::LoadFromFile(QString p_FileName)
 	qDebug() << ttt;
 	l_String = QString::fromUtf8(ttt);
 	l_String = l_String.simplified();
-	zadanie = l_String.split(" ", QString::SkipEmptyParts);
+	zadanie = l_String.split(" ", Qt::SkipEmptyParts);
 	for (int i = 0; i < zadanie.count() - 1; i++) {
 		qDebug() << "flag:" << zadanie[i];
 		flags_pos.append(zadanie[i].toInt(&ok));
@@ -1007,7 +1009,7 @@ void KumKuznec::Createbtn11()
 	btn11 = new QToolButton(MV);
 	btn11->setIcon(QIcon(QString::fromUtf8(":/icons/media-skip-forward.png")));
 	btn11->setIconSize(QSize(20, 20));
-	btn11->setToolTip(trUtf8("Крупнее"));
+	btn11->setToolTip(tr("Крупнее"));
 	btn11->move(ButtonSdwig, 5);
 	btn11->resize(BUTTON_SIZE, BUTTON_SIZE);
 	btn11->show();
@@ -1018,7 +1020,7 @@ void KumKuznec::Createbtn12()
 	btn12 = new QToolButton(MV);
 	btn12->setIcon(QIcon(QString::fromUtf8(":/icons/document-open.png")));
 	btn12->setIconSize(QSize(20, 20));
-	btn12->setToolTip(trUtf8("Загрузить"));
+	btn12->setToolTip(tr("Загрузить"));
 	btn12->move(100 + BUTTON_SIZE, 5);
 	btn12->resize(BUTTON_SIZE, BUTTON_SIZE);
 	btn12->hide();
@@ -1029,7 +1031,7 @@ void KumKuznec::Createbtn13()
 	btn13 = new QToolButton(MV);
 	btn13->setIcon(QIcon(QString::fromUtf8(":/icons/media-skip-backward.png")));
 	btn13->setIconSize(QSize(20, 20));
-	btn13->setToolTip(trUtf8("Мельче"));
+	btn13->setToolTip(tr("Мельче"));
 	btn13->move(ButtonSdwig + BUTTON_SIZE, 5);
 	btn13->resize(BUTTON_SIZE, BUTTON_SIZE);
 	btn13->hide();
@@ -1452,11 +1454,11 @@ void KumKuznec::InfoOKClick(void)
 
 void KumKuznec::CreateXYLabel(void)
 {
-	lXCur = new QLabel(QString::fromUtf8("X= "), MV, 0);
+	lXCur = new QLabel(QString::fromUtf8("X= "), MV, Qt::WindowFlags());
 	lXCur->setGeometry(QRect(ButtonSdwig + 90, 0, 80, 20));
 	lXCur->hide();
 
-	lYCur = new QLabel(QString::fromUtf8("Y= "), MV, 0);
+	lYCur = new QLabel(QString::fromUtf8("Y= "), MV, Qt::WindowFlags());
 	lYCur->setGeometry(QRect(ButtonSdwig + 90, 12, 80, 20));
 	lYCur->hide();
 //qWarning("XYYYYYYYY");
@@ -1501,7 +1503,7 @@ void KumKuznec::LoadFromFileActivated()
 
 	sett.setValue("Last", VodFileN);
 	if (LoadFromFile(VodFileN) > 0) {
-		QMessageBox::information(0, "", trUtf8("Чтение записи: ") + VodFileN, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Чтение записи: ") + VodFileN, 0, 0, 0);
 		return;
 	}
 	myModule->jumpsChanged();
@@ -1511,7 +1513,7 @@ void KumKuznec::SaveToFileActivated()
 {
 	QSettings sett("NIISI RAS", "Grasshopper");
 	QString cd = sett.value("Last", curDir).toString();
-	QFileDialog dialog(MV, trUtf8("Сохранить файл"), curDir, "(*.kz)");
+	QFileDialog dialog(MV, tr("Сохранить файл"), curDir, "(*.kz)");
 	dialog.setAcceptMode(QFileDialog::AcceptSave);
 	if (!dialog.exec()) {
 		return;
@@ -1523,7 +1525,7 @@ void KumKuznec::SaveToFileActivated()
 	sett.setValue("Last", VodFile);
 	QFile vFile(VodFile);
 	if (!vFile.open(QIODevice::WriteOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка записи: ") + VodFile, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка записи: ") + VodFile, 0, 0, 0);
 		return;
 	};
 	if (!borderEnable) {

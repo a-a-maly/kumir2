@@ -17,8 +17,15 @@ SidePanel::SidePanel(QWidget *parent) :
 	ui->label_3->setText(tr("Filter:"));
 	ui->label_4->setText(tr("Filter:"));
 
-	static const QList<QPushButton *> buttons = QList<QPushButton *>()
-		<< ui->contents << ui->algorithms << ui->examples /* << ui->tables*/;
+	ui->sectionSelector->addItem(tr("Contents"));
+	ui->sectionSelector->addItem(tr("Algorithms"));
+	ui->sectionSelector->addItem(tr("Examples"));
+	ui->sectionSelector->addItem(tr("Tables"));
+	ui->sectionSelector->setCurrentIndex(0);
+	ui->stackedWidget->setCurrentIndex(0);
+
+	connect(ui->sectionSelector, SIGNAL(currentIndexChanged(int)),
+		ui->stackedWidget, SLOT(setCurrentIndex(int)));
 
 	static const QList<QTreeWidget *> treeWidgets = QList<QTreeWidget *>()
 		<< ui->contentsNavigator << ui->algorithmsNavigator
@@ -27,10 +34,6 @@ SidePanel::SidePanel(QWidget *parent) :
 	static const QList<QLineEdit *> lineEdits = QList<QLineEdit *>()
 		<< ui->searchContents << ui->searchAlgorithms
 		<< ui->searchExamples << ui->searchTables;
-
-	foreach (QPushButton *button, buttons) {
-		connect(button, SIGNAL(clicked()), this, SLOT(hadleButtonPressed()));
-	}
 
 	foreach (QTreeWidget *widget, treeWidgets) {
 		connect(widget, SIGNAL(itemClicked(QTreeWidgetItem *, int)),
@@ -76,64 +79,32 @@ void SidePanel::addDocument(Document document, bool bookSetItemsAsTopLevel)
 	}
 }
 
-void SidePanel::hadleButtonPressed()
-{
-	QObject *who = sender();
-	static const QList<QPushButton *> buttons = QList<QPushButton *>()
-		<< ui->contents << ui->algorithms << ui->examples/* << ui->tables*/;
-
-	for (int index = 0; index < buttons.size() ; index ++) {
-		if (who == buttons[index]) {
-			ui->stackedWidget->setCurrentIndex(index);
-		} else {
-			buttons[index]->setChecked(false);
-		}
-	}
-}
 
 void SidePanel::saveState(ExtensionSystem::SettingsPtr settings, const QString &prefix)
 {
 	QString shown;
-	if (ui->contents->isChecked()) {
-		shown = "Contents";
-	} else if (ui->algorithms->isChecked()) {
-		shown = "Algorithms";
-	} else if (ui->examples->isChecked()) {
-		shown = "Examples";
+	switch (ui->sectionSelector->currentIndex()) {
+	case 1: shown = "Algorithms"; break;
+	case 2: shown = "Examples"; break;
+	case 3: shown = "Tables"; break;
+	default: shown = "Contents"; break;
 	}
-//    else if (ui->tables->isChecked())
-//        shown = "Tables";
 	settings->setValue(prefix + "/ShowMode", shown);
 }
 
 void SidePanel::restoreState(ExtensionSystem::SettingsPtr settings, const QString &prefix)
 {
-	QString shown = settings->value(prefix + "/ShowMode").toString().toLower();
-	if (shown == "contents") {
-		ui->contents->setChecked(true);
-		ui->algorithms->setChecked(false);
-		ui->examples->setChecked(false);
-//        ui->tables->setChecked(false);
-		ui->stackedWidget->setCurrentIndex(0);
-	} else if (shown == "algorithms") {
-		ui->contents->setChecked(false);
-		ui->algorithms->setChecked(true);
-		ui->examples->setChecked(false);
-//        ui->tables->setChecked(false);
-		ui->stackedWidget->setCurrentIndex(1);
+	const QString shown = settings->value(prefix + "/ShowMode").toString().toLower();
+	int index = 0;
+	if (shown == "algorithms") {
+		index = 1;
 	} else if (shown == "examples") {
-		ui->contents->setChecked(false);
-		ui->algorithms->setChecked(false);
-		ui->examples->setChecked(true);
-//        ui->tables->setChecked(false);
-		ui->stackedWidget->setCurrentIndex(2);
+		index = 2;
 	} else if (shown == "tables") {
-		ui->contents->setChecked(false);
-		ui->algorithms->setChecked(false);
-		ui->examples->setChecked(false);
-//        ui->tables->setChecked(true);
-		ui->stackedWidget->setCurrentIndex(3);
+		index = 3;
 	}
+	ui->sectionSelector->setCurrentIndex(index);
+	ui->stackedWidget->setCurrentIndex(index);
 }
 
 void SidePanel::selectItem(ModelPtr itemModel)
@@ -159,38 +130,26 @@ void SidePanel::selectItem(ModelPtr itemModel, const QString &searchText)
 			item->setSelected(true);
 			item->treeWidget()->scrollToItem(item);
 			if (item->treeWidget() == ui->contentsNavigator) {
-				ui->contents->setChecked(true);
-				ui->algorithms->setChecked(false);
-				ui->examples->setChecked(false);
 //                ui->tables->setChecked(false);
-				ui->stackedWidget->setCurrentIndex(0);
+				ui->sectionSelector->setCurrentIndex(0);
 				if (searchText.length() > 0) {
 					ui->searchContents->setText(searchText);
 				}
 			} else if (item->treeWidget() == ui->examplesNavigator) {
-				ui->contents->setChecked(false);
-				ui->algorithms->setChecked(false);
-				ui->examples->setChecked(true);
 //                ui->tables->setChecked(false);
-				ui->stackedWidget->setCurrentIndex(2);
+				ui->sectionSelector->setCurrentIndex(2);
 				if (searchText.length() > 0) {
 					ui->searchExamples->setText(searchText);
 				}
 			} else if (item->treeWidget() == ui->tablesNavigator) {
-				ui->contents->setChecked(false);
-				ui->algorithms->setChecked(false);
-				ui->examples->setChecked(false);
 //                ui->tables->setChecked(true);
-				ui->stackedWidget->setCurrentIndex(3);
+				ui->sectionSelector->setCurrentIndex(3);
 				if (searchText.length() > 0) {
 					ui->searchTables->setText(searchText);
 				}
 			} else if (item->treeWidget() == ui->algorithmsNavigator) {
-				ui->contents->setChecked(false);
-				ui->algorithms->setChecked(true);
-				ui->examples->setChecked(false);
 //                ui->tables->setChecked(false);
-				ui->stackedWidget->setCurrentIndex(1);
+				ui->sectionSelector->setCurrentIndex(1);
 				if (searchText.length() > 0) {
 					ui->searchAlgorithms->setText(searchText);
 				}

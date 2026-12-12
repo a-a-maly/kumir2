@@ -22,7 +22,7 @@ QString newKursDialog::name() const
 
 void newKursDialog::showFileSelect()
 {
-	QFileDialog dialog(this, trUtf8("Cохранить файл курса"), "", "(*.kurs.xml )");
+	QFileDialog dialog(this, tr("Cохранить файл курса"), "", "(*.kurs.xml )");
 	dialog.setAcceptMode(QFileDialog::AcceptSave);
 	if (!dialog.exec()) {
 		return;

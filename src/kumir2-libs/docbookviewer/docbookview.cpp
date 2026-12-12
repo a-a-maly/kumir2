@@ -40,6 +40,7 @@ void DocBookView::showEvent(QShowEvent *event)
 	if (pImpl_->settings_) {
 		pImpl_->restoreState(pImpl_->settings_, pImpl_->settingsPrefix_);
 	}
+	pImpl_->updateToggleSideBarButton();
 	QWidget::showEvent(event);
 }
 

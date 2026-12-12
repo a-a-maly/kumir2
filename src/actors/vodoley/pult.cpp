@@ -177,7 +177,7 @@ linkLight::linkLight(QWidget *parent) : QWidget(parent)
 	posX = 1;
 	posY = 1;
 	onLine = true;
-	text = trUtf8("СВЯЗЬ");
+	text = tr("СВЯЗЬ");
 };
 
 void linkLight::paintEvent(QPaintEvent *event)
@@ -280,7 +280,7 @@ VodoleyPult::VodoleyPult(
 	askFree = new MainButton(rDir, this);
 	//        askFree->move(SvobodnoB->pos());
 	askFree->setCheckable(true);
-	askFree->setText(trUtf8(" "));
+	askFree->setText(tr(" "));
 	askFree->loadIcon(rDir.absoluteFilePath("svobodno.png"));
 	askFree->setCheckable(true);
 	askFree->hide();
@@ -288,7 +288,7 @@ VodoleyPult::VodoleyPult(
 	AtoBb->hide();
 	AtoB = new MainButton(rDir, this);
 	AtoB->setGeometry(AtoBb->geometry());
-	AtoB->setText(trUtf8(" "));
+	AtoB->setText(tr(" "));
 	if (!AtoB->loadIcon(rDir.absoluteFilePath("a2b.png"))) {
 		qWarning("Image not loaded!");
 	}
@@ -296,7 +296,7 @@ VodoleyPult::VodoleyPult(
 	CtoBb->hide();
 	CtoB = new MainButton(rDir, this);
 	CtoB->setGeometry(CtoBb->geometry());
-	CtoB->setText(trUtf8(" "));
+	CtoB->setText(tr(" "));
 	if (!CtoB->loadIcon(rDir.absoluteFilePath("c2b.png"))) {
 		qWarning("Image not loaded!");
 	}
@@ -304,7 +304,7 @@ VodoleyPult::VodoleyPult(
 	CtoAb->hide();
 	CtoA = new MainButton(rDir, this);
 	CtoA->setGeometry(CtoAb->geometry());
-	CtoA->setText(trUtf8(" "));
+	CtoA->setText(tr(" "));
 	if (!CtoA->loadIcon(rDir.absoluteFilePath("c2a.png"))) {
 		qWarning("Image not loaded!");
 	}
@@ -324,19 +324,19 @@ VodoleyPult::VodoleyPult(
 	FillA->hide();
 
 	aFill = new MainButton(rDir, this);
-	aFill->setText(trUtf8(" "));
+	aFill->setText(tr(" "));
 	aFill->loadIcon(rDir.absoluteFilePath("afill.png"));
 	aFill->setGeometry(FillA->geometry());
 
 	FillB->hide();
 	bFill = new MainButton(rDir, this);
-	bFill->setText(trUtf8(" "));
+	bFill->setText(tr(" "));
 	bFill->loadIcon(rDir.absoluteFilePath("bfill.png"));
 	bFill->setGeometry(FillB->geometry());
 
 	FillC->hide();
 	cFill = new MainButton(rDir, this);
-	cFill->setText(trUtf8(" "));
+	cFill->setText(tr(" "));
 	cFill->loadIcon(rDir.absoluteFilePath("cfill.png"));
 	cFill->setGeometry(FillC->geometry());
 
@@ -392,7 +392,7 @@ void VodoleyPult::Up()
 	if (!greenLight->link()) {
 		return;
 	}
-	Logger->appendText(trUtf8("перелей из B в C"), trUtf8("перелей из B в C"), "OK");
+	Logger->appendText(tr("перелей из B в C"), tr("перелей из B в C"), "OK");
 	VodoleyObj->MoveFromTo(1, 2);
 }
 
@@ -401,7 +401,7 @@ void VodoleyPult::BOutS()
 	if (!greenLight->link()) {
 		return;
 	}
-	Logger->appendText(trUtf8("вылей B"), trUtf8("вылей B"), "OK");
+	Logger->appendText(tr("вылей B"), tr("вылей B"), "OK");
 	VodoleyObj->MoveFromTo(1, 3);
 }
 
@@ -411,10 +411,10 @@ void VodoleyPult::COutS()
 		return;
 	}
 	if (VodoleyObj->Csize() == 0) {
-		Logger->appendText(trUtf8("вылей C"), trUtf8("вылей C"), trUtf8("Отказ"));
+		Logger->appendText(tr("вылей C"), tr("вылей C"), tr("Отказ"));
 		return;
 	}
-	Logger->appendText(trUtf8("вылей C"), trUtf8("вылей C"), "OK");
+	Logger->appendText(tr("вылей C"), tr("вылей C"), "OK");
 	VodoleyObj->MoveFromTo(2, 3);
 }
 
@@ -424,7 +424,7 @@ void VodoleyPult::AOutS()
 		return;
 	}
 
-	Logger->appendText(trUtf8("вылей A"), trUtf8("вылей A"), "OK");
+	Logger->appendText(tr("вылей A"), tr("вылей A"), "OK");
 	VodoleyObj->MoveFromTo(0, 3);
 
 }
@@ -435,7 +435,7 @@ void VodoleyPult::AtoCS()
 		return;
 	}
 
-	Logger->appendText(trUtf8("перелей из A в C"), trUtf8("перелей из A в C"), "OK");
+	Logger->appendText(tr("перелей из A в C"), tr("перелей из A в C"), "OK");
 	VodoleyObj->MoveFromTo(0, 2);
 }
 
@@ -445,7 +445,7 @@ void VodoleyPult::FillAs()
 		return;
 	}
 
-	Logger->appendText(trUtf8("наполни A"), trUtf8("наполни А"), "OK");
+	Logger->appendText(tr("наполни A"), tr("наполни А"), "OK");
 	VodoleyObj->FillA();
 }
 
@@ -455,7 +455,7 @@ void VodoleyPult::FillBs()
 		return;
 	}
 
-	Logger->appendText(trUtf8("наполни B"), trUtf8("наполни B"), "OK");
+	Logger->appendText(tr("наполни B"), tr("наполни B"), "OK");
 	VodoleyObj->FillB();
 }
 
@@ -465,10 +465,10 @@ void VodoleyPult::FillCs()
 		return;
 	}
 	if (VodoleyObj->Csize() == 0) {
-		Logger->appendText(trUtf8("наполни C"), trUtf8("наполни C"), trUtf8("Отказ"));
+		Logger->appendText(tr("наполни C"), tr("наполни C"), tr("Отказ"));
 		return;
 	}
-	Logger->appendText(trUtf8("наполни C"), trUtf8("наполни C"), "OK");
+	Logger->appendText(tr("наполни C"), tr("наполни C"), "OK");
 	VodoleyObj->FillC();
 }
 
@@ -478,7 +478,7 @@ void VodoleyPult::TempS()
 		return;
 	}
 
-	Logger->appendText(trUtf8("перелей из B в A"), trUtf8("перелей из B в A"), "OK");
+	Logger->appendText(tr("перелей из B в A"), tr("перелей из B в A"), "OK");
 	VodoleyObj->MoveFromTo(1, 0);
 }
 
@@ -488,7 +488,7 @@ void VodoleyPult::AtoBS()
 		return;
 	}
 
-	Logger->appendText(trUtf8("перелей из A в B"), trUtf8("перелей из A в B"), "OK");
+	Logger->appendText(tr("перелей из A в B"), tr("перелей из A в B"), "OK");
 	VodoleyObj->MoveFromTo(0, 1);
 }
 
@@ -500,10 +500,10 @@ void VodoleyPult::CtoAS()
 		return;
 	}
 	if (VodoleyObj->Csize() == 0) {
-		Logger->appendText(trUtf8("перелей из C в A"), trUtf8("перелей из C в A"), trUtf8("Отказ"));
+		Logger->appendText(tr("перелей из C в A"), tr("перелей из C в A"), tr("Отказ"));
 		return;
 	}
-	Logger->appendText(trUtf8("перелей из C в A"), trUtf8("перелей из C в A"), "OK");
+	Logger->appendText(tr("перелей из C в A"), tr("перелей из C в A"), "OK");
 	VodoleyObj->MoveFromTo(2, 0);
 }
 
@@ -514,10 +514,10 @@ void VodoleyPult::CtoBS()
 		return;
 	}
 	if (VodoleyObj->Csize() == 0) {
-		Logger->appendText(trUtf8("перелей из C в B"), trUtf8("перелей из C в B"), trUtf8("Отказ"));
+		Logger->appendText(tr("перелей из C в B"), tr("перелей из C в B"), tr("Отказ"));
 		return;
 	}
-	Logger->appendText(trUtf8("перелей из C в B"), trUtf8("перелей из C в B"), "OK");
+	Logger->appendText(tr("перелей из C в B"), tr("перелей из C в B"), "OK");
 	VodoleyObj->MoveFromTo(2, 1);
 }
 

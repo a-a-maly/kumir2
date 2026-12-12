@@ -77,7 +77,7 @@ void EditDialog::setPrg()
     QString dir=curDir;
     QDir chD(curDir);
     if(!chD.exists())dir=QDir::homePath ();
-     QFileDialog dialog(this,trUtf8("Выбор файла программы"),dir, "(*.kum )");
+     QFileDialog dialog(this,tr("Выбор файла программы"),dir, "(*.kum )");
      dialog.setAcceptMode(QFileDialog::AcceptOpen);
      if(!dialog.exec())return;
      QFileInfo fi(dialog.selectedFiles().first());
@@ -97,7 +97,7 @@ void EditDialog::addEnv()
     QString dir=curDir;
     QDir chD(curDir);
     if(!chD.exists())dir=QDir::homePath ();
-     QFileDialog dialog(this,trUtf8("Выбор файла обстановки"),dir, "(*.fil)");
+     QFileDialog dialog(this,tr("Выбор файла обстановки"),dir, "(*.fil)");
      dialog.setFileMode(QFileDialog::ExistingFiles);
      dialog.setAcceptMode(QFileDialog::AcceptOpen);
      if(!dialog.exec())return;

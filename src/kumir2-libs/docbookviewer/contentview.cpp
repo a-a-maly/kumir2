@@ -1,3 +1,4 @@
+#include <QRegExp>
 #include "contentview.h"
 #include "docbookmodel.h"
 #include "mathmlrenderer.h"
@@ -155,54 +156,111 @@ QString ContentView::renderArticle(ModelPtr data) const
 QString ContentView::wrapHTML(const QString &body) const
 {
 	const QPalette pal = palette();
-	const QColor fg = pal.brush(QPalette::Text).color();
-	const QColor bg = pal.brush(QPalette::Base).color();
+	const QColor fg = pal.color(QPalette::Text);
+	const QColor bg = pal.color(QPalette::Base);
+	const QColor link = pal.color(QPalette::Link);
+	const QColor linkVisited = pal.color(QPalette::LinkVisited);
+	const QColor mid = pal.color(QPalette::Mid);
+	const QColor altBase = pal.color(QPalette::AlternateBase);
+	const QColor button = pal.color(QPalette::Button);
+	const QColor buttonText = pal.color(QPalette::ButtonText);
+	const QColor highlight = pal.color(QPalette::Highlight);
+	const QColor highlightedText = pal.color(QPalette::HighlightedText);
+
+	// Follow the system/user font instead of hardcoded serif sizes, so the
+	// help text matches the rest of the application and HiDPI scaling.
+	const QFont appFont = QApplication::font();
+	const int basePointSize = appFont.pointSize() > 0 ? appFont.pointSize() : 10;
+	const QString mainFamily = appFont.family() + ",sans-serif";
+	const QString guiFamily = appFont.family();
+	const QString mainSize = QString::number(basePointSize) + "pt";
+	const QString guiSize = QString::number(basePointSize) + "pt";
+	const QString codeSize = QString::number(qMax(8, basePointSize - 1)) + "pt";
 	return QString() +
 		"<html><head>"
 		"<style type=\"text/css\">"
+		"body {"
+		"   font-family: " + mainFamily + ";"
+		"   font-size: " + mainSize + ";"
+		"   color: " + fg.name() + ";"
+		"   background-color: " + bg.name() + ";"
+		"   margin: 20px 28px;"
+		"   line-height: 1.4;"
+		"}"
+		"p { margin-top: 0.6em; margin-bottom: 0.6em; }"
+		"h1 {"
+		"   font-size: 1.8em;"
+		"   margin: 0.2em 0 0.6em 0;"
+		"}"
+		"h2 {"
+		"   font-size: 1.4em;"
+		"   margin: 1.0em 0 0.5em 0;"
+		"}"
+		"h3 {"
+		"   font-size: 1.2em;"
+		"   margin: 0.9em 0 0.4em 0;"
+		"}"
 		"a {"
-		"   color: gray;"
+		"   color: " + link.name() + ";"
 		"   font-weight: bold;"
 		"   text-decoration: none;"
 		"}"
+		"a:visited { color: " + linkVisited.name() + "; }"
 		".abstract {"
-		"   margin: 30;"
+		"   margin: 18px 0;"
+		"   padding: 12px 16px;"
+		"   background-color: " + altBase.name() + ";"
+		"   border-left: 3px solid " + mid.name() + ";"
 		"   font-style: italic;"
 		"}"
 		".subtitle {"
-		"   font-size: " + MainFontSize + ";"
+		"   font-size: " + mainSize + ";"
 		"}"
-		"body {"
-		"   font-family: " + MainFontFamily + ";"
-		"   font-size: " + MainFontSize + ";"
-		"   margin: 10;"
+		".guimenu, .guibutton {"
+		"   font-family: " + guiFamily + ";"
+		"   font-size: " + guiSize + ";"
 		"}"
-		".guimenu {"
-		"   font-family: " + GuiElementsFontFamily + ";"
-		"   font-size: " + GuiElementsFontSize + ";"
-		"}"
-		".guibutton {"
-		"   font-family: " + GuiElementsFontFamily + ";"
-		"   font-size: " + GuiElementsFontSize + ";"
-		"}"
-		".code {"
+		".code, pre, code {"
 		"   font-family: " + codeFontFamily() + ";"
-		"   font-size: " + CodeFontSize + ";"
+		"   font-size: " + codeSize + ";"
+		"   background-color: " + altBase.name() + ";"
+		"}"
+		"pre {"
+		"   padding: 8px 12px;"
+		"   border: 1px solid " + mid.name() + ";"
 		"}"
 		"th {"
 		"   font-weight: bold;"
-		"   color: " + bg.name() + ";"
-		"   background-color: " + fg.name() + ";"
+		"   color: " + buttonText.name() + ";"
+		"   background-color: " + button.name() + ";"
+		"   border: 1px solid " + mid.name() + ";"
+		"   padding: 6px 10px;"
 		"}"
-		"h2 {"
-		"   align: center;"
-		"   margin: 30;"
+		"td {"
+		"   border: 1px solid " + mid.name() + ";"
+		"   padding: 6px 10px;"
+		"}"
+		"table { border-collapse: collapse; }"
+		"hr {"
+		"   color: " + mid.name() + ";"
+		"   background-color: " + mid.name() + ";"
+		"   border: 0;"
+		"   height: 1px;"
 		"}"
 		"kbd {"
-		"   font-family: " + GuiElementsFontFamily + ";"
-		"   background-color: lightgray;"
-		"   color: black;"
-		"   min-width: 1em;"
+		"   font-family: " + guiFamily + ";"
+		"   background-color: " + button.name() + ";"
+		"   color: " + buttonText.name() + ";"
+		"   border: 1px solid " + mid.name() + ";"
+		"   padding: 1px 4px;"
+		"}"
+		"blockquote {"
+		"   margin: 12px 24px;"
+		"   color: " + fg.name() + ";"
+		"}"
+		"mark, .highlight {"
+		"   background-color: " + highlight.name() + ";"
+		"   color: " + highlightedText.name() + ";"
 		"}"
 		"</style></head>"
 		"<body>\n" + body + "\n</body></html>";
@@ -346,7 +404,7 @@ QString ContentView::renderKeySym(ModelPtr data) const
 	foreach (ModelPtr  child, data->children()) {
 		keysym += child->text();
 	}
-	const QStringList keys = keysym.split("+", QString::SkipEmptyParts);
+	const QStringList keys = keysym.split("+", Qt::SkipEmptyParts);
 	QStringList parts;
 	foreach (const QString &key, keys) {
 		QString part = "<kbd>";
@@ -1277,7 +1335,7 @@ QString ContentView::renderSection(ModelPtr data) const
 
 QString ContentView::modelToLink(ModelPtr data) const
 {
-	const quintptr ptr = quintptr(data.toWeakRef().data());
+	const quintptr ptr = quintptr(data.data());
 	QByteArray buffer;
 	QDataStream ds(&buffer, QIODevice::WriteOnly);
 	ds << ptr;
@@ -1453,7 +1511,7 @@ QString ContentView::renderSet(ModelPtr data) const
 	const QString &title = data->title();
 	result += "<h1 class='title' align='center'>" + title + "</h1>\n";
 	foreach (ModelPtr child, data->children()) {
-		const quintptr dataPtr = quintptr(child.toWeakRef().data());
+		const quintptr dataPtr = quintptr(child.data());
 		QByteArray buffer;
 		QDataStream ds(&buffer, QIODevice::WriteOnly);
 		ds << dataPtr;
@@ -1472,7 +1530,7 @@ QString ContentView::renderSet(ModelPtr data) const
 
 QString ContentView::renderTOCElement(ModelPtr data, quint8 level, bool enumerate) const
 {
-	const quintptr dataPtr = quintptr(data.toWeakRef().data());
+	const quintptr dataPtr = quintptr(data.data());
 	QByteArray buffer;
 	QDataStream ds(&buffer, QIODevice::WriteOnly);
 	ds << dataPtr;

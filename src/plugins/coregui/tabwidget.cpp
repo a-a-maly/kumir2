@@ -52,40 +52,8 @@ void TabWidget::paintEvent(QPaintEvent *e)
 
 void TabWidget::customizeStyle()
 {
-#ifdef Q_OS_MAC
-	static const char *css =
-		"QTabBar::close-button {"
-		"  image: url(:/coregui/close-tab.png);"
-		"}"
-		"QTabBar::close-button:hover {"
-		"  image: url(:/coregui/close-tab-hovered.png);"
-		"}"
-		;
-#else
-	static const char *css =
-		"QTabBar::tab {"
-		"  min-width: 18ex;"
-		"  height: 28px;"
-		"  text-align: right;"
-		"}"
-		"QTabBar::tab:selected {"
-		"}"
-		"QTabBar::close-button {"
-		"  image: url(:/coregui/close-tab.png);"
-		"}"
-		"QTabBar::close-button:hover {"
-		"  image: url(:/coregui/close-tab-hovered.png);"
-		"}"
-		;
-#endif // MAC
-
-	const QString preprocessedCss = QString::fromLatin1(css)
-		.replace("$windowColor", palette().brush(QPalette::Window).color().name())
-		.replace("$baseColor", palette().brush(QPalette::Base).color().name())
-		.replace("$textColor", palette().brush(QPalette::Text).color().name())
-		;
-
-	setStyleSheet(preprocessedCss);
+	// Use the native Qt6 style and the application palette.
+	setStyleSheet(QString());
 }
 
 

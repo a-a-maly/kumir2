@@ -30,6 +30,8 @@ GUISettingsPage::GUISettingsPage(ExtensionSystem::SettingsPtr settings, QWidget 
     ui->gridLayout_2->setAlignment(ui->lblRowsFirst, Qt::AlignHCenter|Qt::AlignBottom);
     ui->gridLayout_2->setAlignment(ui->btnColumnsFirst, Qt::AlignHCenter|Qt::AlignTop);
     ui->gridLayout_2->setAlignment(ui->btnRowsFirst, Qt::AlignHCenter|Qt::AlignTop);
+    connect(ui->useSystemIcons, &QCheckBox::toggled,
+            ui->useOldActorIcons, &QWidget::setVisible);
     createVisibleIconsGrid();
     init();
 }
@@ -258,6 +260,17 @@ void GUISettingsPage::init()
         ui->btnRowsFirst->setChecked(true);
     }
 
+    ui->useSystemIcons->setChecked(
+                settings_->value(Plugin::UseSystemIconThemeKey,
+                                 Plugin::UseSystemIconThemeDefaultValue).toBool());
+    ui->useOldActorIcons->setChecked(
+                settings_->value(Plugin::UseOldActorIconsKey,
+                                 Plugin::UseOldActorIconsDefaultValue).toBool());
+    ui->useOldActorIcons->setVisible(ui->useSystemIcons->isChecked());
+    ui->useNewEditor->setChecked(
+                settings_->value(Plugin::UseNewEditorKey,
+                                 Plugin::UseNewEditorDefaultValue).toBool());
+
     // Visible toolbar icons
     for (int i=0; i<toolbarVisibleItems_.size(); i++) {
         QCheckBox* const item = toolbarVisibleItems_[i];
@@ -280,6 +293,9 @@ void GUISettingsPage::accept()
     settings_->setValue(Plugin::OverrideFontSizeKey, ui->overrideFontSize->value());
     settings_->setValue(Plugin::PresentationModeMainFontSizeKey, ui->presentationModeMainFontSize->value());
     settings_->setValue(Plugin::PresentationModeEditorFontSizeKey, ui->presentationModeEditorFontSize->value());
+    settings_->setValue(Plugin::UseSystemIconThemeKey, ui->useSystemIcons->isChecked());
+    settings_->setValue(Plugin::UseOldActorIconsKey, ui->useOldActorIcons->isChecked());
+    settings_->setValue(Plugin::UseNewEditorKey, ui->useNewEditor->isChecked());
 
     const QString layoutValue = settings_->value(LayoutKey, ColumnsFirstValue).toString();
     if (ui->btnColumnsFirst->isChecked()) {
@@ -294,6 +310,10 @@ void GUISettingsPage::accept()
     if (layoutValue != settings_->value(LayoutKey, RowsFirstValue).toString()) {
         keys << LayoutKey;
     }
+
+    keys << Plugin::UseSystemIconThemeKey;
+    keys << Plugin::UseOldActorIconsKey;
+    keys << Plugin::UseNewEditorKey;
 
     for (int i=0; i<toolbarVisibleItems_.size(); i++) {
         QCheckBox* const item = toolbarVisibleItems_[i];

@@ -4,6 +4,7 @@
 #include <QClipboard>
 #include <QMessageBox>
 #include <QDateTime>
+#include <QHeaderView>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2-libs/extensionsystem/kplugin.h>
 #include <kumir2/analizerinterface.h>
@@ -95,7 +96,8 @@ void AboutDialog::initializeEnvironmentData()
 {
 	ui->tableWidget->setRowCount(0);
 	ui->tableWidget->setColumnCount(2);
-	ui->tableWidget->setColumnWidth(1, 1000);
+	ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
+	ui->tableWidget->verticalHeader()->setVisible(false);
 	ui->tableWidget->horizontalHeaderItem(1)->setTextAlignment(Qt::AlignLeft);
 
 	addExecuablePath();

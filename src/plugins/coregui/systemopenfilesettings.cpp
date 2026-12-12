@@ -34,7 +34,6 @@ SystemOpenFileSettings::SystemOpenFileSettings(QWidget *parent) :
     ui->groupBox->layout()->addItem(new QSpacerItem(10, 50, QSizePolicy::Fixed, QSizePolicy::MinimumExpanding));
 
     sett_ = new QSettings("kumir2", "kumir2-open");
-    sett_->setIniCodec("UTF-8");
 }
 
 void SystemOpenFileSettings::init()
@@ -79,7 +78,7 @@ void SystemOpenFileSettings::scanForApplications(const QString &appsDirPath,
         QFile f(appsDir.absoluteFilePath(fileName));
         if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
             QTextStream ts(&f);
-            ts.setCodec("UTF-8");
+            ts.setEncoding(QStringConverter::Utf8);
             QStringList lines = ts.readAll().split("\n");
             f.close();
             Application app;

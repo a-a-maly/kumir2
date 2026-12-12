@@ -1,3 +1,4 @@
+#include <QRegExp>
 #include "course_model.h"
 #include <kumir2/coursesinterface.h>
 
@@ -97,7 +98,7 @@ int courseModel::loadCourse(QString file, bool cmode)
 	int eline, ecol;
 	QString taskData;
 	QTextStream ts(&f);
-	ts.setCodec("UTF-8");
+	ts.setEncoding(QStringConverter::Utf8);
 	taskData.append(ts.readAll());
 	qDebug() << "Cource len in symbols:", taskData.length();
 	if (!courceXml.setContent(taskData, true, &error, &eline, &ecol)) {
@@ -325,7 +326,7 @@ QDomNode courseModel::nodeById(int id, const QDomNode &parent) const
 Qt::ItemFlags courseModel::flags(const QModelIndex &index) const
 {
 	if (!index.isValid()) {
-		return 0;
+		return Qt::NoItemFlags;
 	}
 	// qDebug()<<"IS teacher:"<<isTeacher;
 	if (isTeacher) {

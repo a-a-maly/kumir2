@@ -1,3 +1,4 @@
+#include <QRegExp>
 /*
 This file is generated, but you can safely change it
 until you run "gen_actor_source.py" with "--project" flag.
@@ -244,7 +245,7 @@ Complex ComplexNumbersModule::runOperatorASSIGN(qreal x)
 Complex ComplexNumbersModule::runOperatorINPUT(const QString& x, bool& ok)
 {
 	static const QRegExp rxPlusMinus("[+-]");
-	int p = x.indexOf(rxPlusMinus);
+	int p = rxPlusMinus.indexIn(x);
 	QString re = "0.0", im = "0.0";
 	if (p==-1) {
 		if (x.trimmed().endsWith(QChar('i'), Qt::CaseInsensitive))

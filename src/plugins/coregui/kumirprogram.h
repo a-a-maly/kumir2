@@ -81,6 +81,7 @@ signals:
 	void giveMeAProgram();
 
 public slots:
+	void reloadActionIcons();
 	void blindRun();
 	void regularRun();
 	void testingRun();

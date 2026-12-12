@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include "kumirprogram.h"
 #include "terminal.h"
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
@@ -11,6 +12,8 @@
 #include <kumir2-libs/widgets/actionproxy.h>
 
 #include <QMessageBox>
+#include <QApplication>
+#include <QPalette>
 #include <QDebug>
 
 namespace CoreGUI
@@ -64,6 +67,28 @@ void KumirProgram::setEditorInstance(Shared::Editor::InstanceInterface *editor)
 	}
 }
 
+
+void KumirProgram::reloadActionIcons()
+{
+	if (regularRunAction_) {
+		regularRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-regular"));
+	}
+	if (stepRunAction_) {
+		stepRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-over"));
+	}
+	if (stepInAction_) {
+		stepInAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-in"));
+	}
+	if (stepOutAction_) {
+		stepOutAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-out"));
+	}
+	if (stopAction_) {
+		stopAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-stop"));
+	}
+	if (blindRunAction_) {
+		blindRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-blind"));
+	}
+}
 
 void KumirProgram::createActions()
 {
@@ -245,7 +270,10 @@ void KumirProgram::createConnections()
 void KumirProgram::handleMarginTextReplace(int lineNo, const QString &text, bool redFgColor)
 {
 	if (lineNo != -1 && !text.isEmpty()) {
-		editor_->setMarginText(lineNo, text, redFgColor ? QColor("red") : QColor("black"));
+		QColor color = redFgColor
+			? QColor(Qt::red)
+			: QApplication::palette().color(QPalette::Text);
+		editor_->setMarginText(lineNo, text, color);
 	}
 }
 

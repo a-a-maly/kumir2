@@ -1,4 +1,5 @@
 #include "suggestionswindow.h"
+#include <algorithm>
 #include "editor.h"
 #include "editorplane.h"
 #include "textcursor.h"
@@ -127,11 +128,8 @@ void EditorInstance::loadDocument(QIODevice *device, const QString &fileNameSuff
 		if (!codec) {
 			codec = QTextCodec::codecForLocale();
 		}
-		QTextStream ts(bytes);
-		ts.setCodec(codec);
-		ts.setAutoDetectUnicode(true);
 		data.hasHiddenText = false;
-		data.visibleText = ts.readAll();
+		data.visibleText = codec->toUnicode(bytes);
 	}
 	data.canonicalSourceLanguageName = fileNameSuffix;
 	data.sourceUrl = sourceUrl;
@@ -330,7 +328,7 @@ void EditorInstance::loadMacros()
 		PluginManager::instance()->loadedConstPlugins("Actor*");
 
 	foreach (const KPlugin *plugin, actorPlugins) {
-		ActorInterface *actor = qobject_cast<ActorInterface *>(plugin);
+		ActorInterface *actor = qobject_cast<ActorInterface *>(const_cast<KPlugin *>(plugin));
 		QString canonicalName = actorCanonicalName<QString>(actor->asciiModuleName());
 		canonicalName.remove(" ");
 		const QString actorMacrosFileName = plugin_->myResourcesDir().absoluteFilePath(
@@ -351,7 +349,7 @@ void EditorInstance::loadMacros()
 		std::deque<QString> availableActorNames;
 
 		foreach (const KPlugin *plugin, actorPlugins) {
-			ActorInterface *actor = qobject_cast<ActorInterface *>(plugin);
+			ActorInterface *actor = qobject_cast<ActorInterface *>(const_cast<KPlugin *>(plugin));
 			if (actor && !actor->localizedModuleName(QLocale::Russian).startsWith("_")) {
 				availableActorNames.push_back(Shared::actorCanonicalName(actor->localizedModuleName(QLocale::Russian)));
 			}
@@ -409,7 +407,7 @@ void EditorInstance::updateInsertMenu()
 		int groupNo = m->showInLastBlock ? 1 : 0;
 		groups[groupNo].append(m);
 	}
-	qSort(groups[1]);
+	std::sort(groups[1].begin(), groups[1].end());
 	for (int z = 0; z < 2; ++z) {
 		QList<QSharedPointer<Macro> > group = groups[z];
 		if (1 == z && groups[1].size() > 0) {
@@ -1235,15 +1233,19 @@ void EditorInstance::saveDocument(QIODevice *device, QString *error)
 		QByteArray bytes = analizerPlugin_->sourceFileHandler()->toBytes(documentContents());
 		device->write(bytes);
 	} else {
-		QTextStream ts(device);
 #ifdef Q_OS_WIN32
-		ts.setCodec("CP1251");
+		QTextCodec *codec = QTextCodec::codecForName("CP1251");
+		const QByteArray bytes = codec
+			? codec->fromUnicode(documentContents().visibleText)
+			: documentContents().visibleText.toUtf8();
+		device->write(bytes);
 #else
-		ts.setCodec("UTF-8");
+		QTextStream ts(device);
+		ts.setEncoding(QStringConverter::Utf8);
 		ts.setGenerateByteOrderMark(true);
-#endif
 		ts << documentContents().visibleText;
 		ts.flush();
+#endif
 	}
 	notSaved_ = false;
 	checkForClean();
@@ -1273,27 +1275,13 @@ quint32 EditorInstance::errorLinesCount() const
 
 void EditorInstance::highlightLineGreen(int lineNo, quint32 colStart, quint32 colEnd)
 {
-	const QColor bgColor = palette().color(QPalette::Base);
-	int darkness = bgColor.red() + bgColor.green() + bgColor.blue();
-	QColor color;
-	if (darkness / 3 <= 127) {
-		color = QColor("palegreen");
-	} else {
-		color = QColor(Qt::darkGreen);
-	}
+	const QColor color(0, 160, 0, 64);
 	setLineHighlighted(lineNo, color, colStart, colEnd);
 }
 
 void EditorInstance::highlightLineRed(int lineNo, quint32 colStart, quint32 colEnd)
 {
-	const QColor bgColor = palette().color(QPalette::Base);
-	int darkness = bgColor.red() + bgColor.green() + bgColor.blue();
-	QColor color;
-	if (darkness / 3 <= 127) {
-		color = QColor("lightcoral");
-	} else {
-		color = QColor(Qt::red);
-	}
+	const QColor color(200, 32, 32, 64);
 	setLineHighlighted(lineNo, color, colStart, colEnd);
 }
 

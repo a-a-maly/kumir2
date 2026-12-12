@@ -8,6 +8,8 @@
 #include <QDebug>
 #include <QMouseEvent>
 #include <QResizeEvent>
+#include <QToolButton>
+#include <QStyle>
 
 
 CoreGUI::DefaultStartPage::DefaultStartPage(Plugin *plugin, MainWindow *mw, QWidget *parent)
@@ -29,9 +31,20 @@ CoreGUI::DefaultStartPage::DefaultStartPage(Plugin *plugin, MainWindow *mw, QWid
 
 	ui->headerText->setText(_mainWindow->applicationTitle() + " " + _plugin->applicationVersionString());
 
+	QFont headerFont = font();
+	headerFont.setBold(true);
+	headerFont.setPointSizeF(headerFont.pointSizeF() * 1.5);
+	ui->headerText->setFont(headerFont);
+
+	QFont sectionFont = font();
+	sectionFont.setBold(true);
+	sectionFont.setPointSizeF(sectionFont.pointSizeF() * 1.1);
+	ui->programsText->setFont(sectionFont);
+	ui->coursesText->setFont(sectionFont);
+	ui->helpText->setFont(sectionFont);
+
 	installEventFilter(this);
 	createConnections();
-	reloadStyleSheet();
 }
 
 QString CoreGUI::DefaultStartPage::startPageTabStyle() const
@@ -67,13 +80,8 @@ void CoreGUI::DefaultStartPage::createConnections()
 
 void CoreGUI::DefaultStartPage::reloadStyleSheet()
 {
-	const QString cssFileName = _plugin->myResourcesDir().absoluteFilePath("default_startpage.css");
-	QFile cssFile(cssFileName);
-	if (cssFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-		const QString cssData = QString::fromUtf8(cssFile.readAll());
-		cssFile.close();
-		setStyleSheet(cssData);
-	}
+	// Native Qt6 palette-based look. Kept for API compatibility.
+	setStyleSheet(QString());
 }
 
 void CoreGUI::DefaultStartPage::relayoutBlocks(const int width)
@@ -151,7 +159,7 @@ void CoreGUI::DefaultStartPage::updateRecentFiles()
 	const QStringList paths = _mainWindow->recentFiles(true);
 
 	Q_FOREACH (QObject *child, ui->programsList->children()) {
-		QPushButton *btn = qobject_cast<QPushButton *>(child);
+		QToolButton *btn = qobject_cast<QToolButton *>(child);
 		if (btn) {
 			ui->programsList->layout()->removeWidget(btn);
 			btn->disconnect();
@@ -163,16 +171,14 @@ void CoreGUI::DefaultStartPage::updateRecentFiles()
 	for (int i = 0; i < names.size(); ++i) {
 		const QString &name = names[i];
 		const QString &path = paths[i];
-		QPushButton *item = new QPushButton;
+		QToolButton *item = new QToolButton;
 		item->setCursor(Qt::PointingHandCursor);
-		if (0 == i && 1 == names.size()) {
-			item->setProperty("single", true);
-		} else if (0 == i) {
-			item->setProperty("first", true);
-		} else if (names.size() - 1 == i) {
-			item->setProperty("last", true);
-		}
-		QVBoxLayout *l = qobject_cast<QVBoxLayout *>(ui->programsList->layout());
+		item->setAutoRaise(true);
+		item->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+		item->setMinimumHeight(28);
+		item->setArrowType(Qt::RightArrow);
+		item->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+		QVBoxLayout *l = qobject_cast<QVBoxLayout *>( ui->programsList->layout());
 		l->insertWidget(l->count() - 1, item);
 		item->setText(makeShortText(name, ui->programsList->width(), item->fontMetrics()));
 		item->setToolTip(path);
@@ -187,7 +193,7 @@ void CoreGUI::DefaultStartPage::updateRecentCourses()
 	const QStringList paths = _plugin->coursesList(true);
 
 	Q_FOREACH (QObject *child, ui->coursesList->children()) {
-		QPushButton *btn = qobject_cast<QPushButton *>(child);
+		QToolButton *btn = qobject_cast<QToolButton *>(child);
 		if (btn) {
 			ui->coursesList->layout()->removeWidget(btn);
 			btn->disconnect();
@@ -199,16 +205,14 @@ void CoreGUI::DefaultStartPage::updateRecentCourses()
 	for (int i = 0; i < names.size(); ++i) {
 		const QString &name = names[i];
 		const QString &path = paths[i];
-		QPushButton *item = new QPushButton;
+		QToolButton *item = new QToolButton;
 		item->setCursor(Qt::PointingHandCursor);
-		if (0 == i && 1 == names.size()) {
-			item->setProperty("single", true);
-		} else if (0 == i) {
-			item->setProperty("first", true);
-		} else if (names.size() - 1 == i) {
-			item->setProperty("last", true);
-		}
-		QVBoxLayout *l = qobject_cast<QVBoxLayout *>(ui->coursesList->layout());
+		item->setAutoRaise(true);
+		item->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+		item->setMinimumHeight(28);
+		item->setArrowType(Qt::RightArrow);
+		item->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+		QVBoxLayout *l = qobject_cast<QVBoxLayout *>( ui->coursesList->layout());
 		l->insertWidget(l->count() - 1, item);
 		item->setText(makeShortText(name, ui->coursesList->width(), item->fontMetrics()));
 		item->setToolTip(path);
@@ -221,9 +225,9 @@ void CoreGUI::DefaultStartPage::updateHelp()
 	const QStringList names = _plugin->helpList();
 
 	Q_FOREACH (QObject *child, ui->helpList->children()) {
-		QPushButton *btn = qobject_cast<QPushButton *>(child);
+		QToolButton *btn = qobject_cast<QToolButton *>(child);
 		if (btn) {
-			ui->coursesList->layout()->removeWidget(btn);
+			ui->helpList->layout()->removeWidget(btn);
 			btn->disconnect();
 			btn->deleteLater();
 		}
@@ -231,18 +235,16 @@ void CoreGUI::DefaultStartPage::updateHelp()
 
 	for (int i = 0; i < names.size(); ++i) {
 		const QString &name = names[i];
-		QPushButton *item = new QPushButton;
+		QToolButton *item = new QToolButton;
 		item->setCursor(Qt::PointingHandCursor);
-		if (0 == i && 1 == names.size()) {
-			item->setProperty("single", true);
-		} else if (0 == i) {
-			item->setProperty("first", true);
-		} else if (names.size() - 1 == i) {
-			item->setProperty("last", true);
-		}
-		QVBoxLayout *l = qobject_cast<QVBoxLayout *>(ui->helpList->layout());
+		item->setAutoRaise(true);
+		item->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+		item->setMinimumHeight(28);
+		item->setArrowType(Qt::RightArrow);
+		item->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+		QVBoxLayout *l = qobject_cast<QVBoxLayout *>( ui->helpList->layout());
 		l->insertWidget(l->count() - 1, item);
-		item->setText(makeShortText(name, ui->coursesList->width(), item->fontMetrics()));
+		item->setText(makeShortText(name, ui->helpList->width(), item->fontMetrics()));
 		item->setProperty("helpIndex", i);
 		connect(item, SIGNAL(clicked()), this, SLOT(handleHelpItemClicked()));
 	}
@@ -253,13 +255,13 @@ QString CoreGUI::DefaultStartPage::makeShortText(const QString &s, const int max
 	static const int Margins = 30;
 	const int availableWidth = maxWidth - Margins;
 	QString ss = s;
-	int w = fm.width(ss);
+	int w = fm.horizontalAdvance(ss);
 	if (w <= availableWidth) {
 		return ss;
 	}
 	while (ss.length() > 0) {
 		ss.remove(ss.length() - 1, 1);
-		w = fm.width(ss + "...");
+		w = fm.horizontalAdvance(ss + "...");
 		if (w <= availableWidth) {
 			break;
 		}
@@ -299,7 +301,7 @@ void CoreGUI::DefaultStartPage::handleShowHelpPressed()
 
 void CoreGUI::DefaultStartPage::handleRecentFileClicked()
 {
-	QPushButton *btn = qobject_cast<QPushButton *>(sender());
+	QToolButton *btn = qobject_cast<QToolButton *>(sender());
 	if (!btn) {
 		return;
 	}
@@ -310,7 +312,7 @@ void CoreGUI::DefaultStartPage::handleRecentFileClicked()
 
 void CoreGUI::DefaultStartPage::handleRecentCourseClicked()
 {
-	QPushButton *btn = qobject_cast<QPushButton *>(sender());
+	QToolButton *btn = qobject_cast<QToolButton *>(sender());
 	if (!btn) {
 		return;
 	}
@@ -321,7 +323,7 @@ void CoreGUI::DefaultStartPage::handleRecentCourseClicked()
 
 void CoreGUI::DefaultStartPage::handleHelpItemClicked()
 {
-	QPushButton *btn = qobject_cast<QPushButton *>(sender());
+	QToolButton *btn = qobject_cast<QToolButton *>(sender());
 	if (!btn) {
 		return;
 	}
