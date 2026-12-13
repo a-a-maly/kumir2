@@ -1,15 +1,7 @@
 #ifndef WIDGETS_DOCKWINDOWPLACE_H
 #define WIDGETS_DOCKWINDOWPLACE_H
 
-#include <QtGlobal>
-#include <QTabWidget>
-
-namespace ExtensionSystem
-{
-	class Settings;
-	typedef QSharedPointer<Settings> SettingsPtr;
-}
-
+#include <QWidget>
 
 #ifdef WIDGETS_LIBRARY
 #define WIDGETS_EXPORT Q_DECL_EXPORT
@@ -17,38 +9,35 @@ namespace ExtensionSystem
 #define WIDGETS_EXPORT Q_DECL_IMPORT
 #endif
 
-
 namespace Widgets
 {
 
-class WIDGETS_EXPORT DockWindowPlace : public QTabWidget
+/**
+ * Describes the default dock area for a group of secondary windows.
+ * The actual panels are QDockWidgets created by SecondaryWindow or by
+ * addPersistentWidget, so Qt owns dragging, floating, tabifying and sizing.
+ */
+class WIDGETS_EXPORT DockWindowPlace : public QWidget
 {
-	friend class DockWindowPlaceImpl;
-	friend class SecondaryWindow;
 	Q_OBJECT
 public:
+	enum Role {
+		HelpRole,
+		DebuggerRole,
+		ConsoleRole,
+		ActorsRole,
+		UnknownRole
+	};
+
 	explicit DockWindowPlace(QWidget *parent,
 		const QString settingsKey);
-	QSize minimumSizeHint() const;
-	QSize sizeHint() const;
-	void updateSettings(ExtensionSystem::SettingsPtr settings);
+
+	QString settingsKey() const;
+	Role role() const;
 	void addPersistentWidget(QWidget *widget, const QString &title);
-	void saveState();
-	void restoreState();
-	void setPreferredItemSize(const QSize &size);
-public slots:
-	void activate(const QSize &prefSize);
-	void processResize(const QSize &sz);
-signals:
-	void visiblityRequest(bool visible, const QSize &size);
-	void resizeRequest(const QSize &size);
-protected:
-	void registerWindowHere(class SecondaryWindow *window);
-	void tabInserted(int index);
-	void tabRemoved(int);
-	void resizeEvent(QResizeEvent *e);
+
 private:
-	class DockWindowPlaceImpl *pImpl_;
+	QString settingsKey_;
 };
 
 } // namespace Widgets

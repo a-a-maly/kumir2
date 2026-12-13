@@ -1,3 +1,4 @@
+#include <QRegExp>
 // Self includes
 #include "docbookfactory.h"
 
@@ -92,14 +93,12 @@ void DocBookFactory::filterByOs(ModelPtr root) const
 		return;
 	}
 	QString pattern;
-#ifdef Q_WS_MAC
+#if defined(Q_OS_MACOS)
 	pattern = "mac";
-#endif
-#ifdef Q_WS_X11
-	pattern = "x11";
-#endif
-#ifdef Q_WS_WIN
+#elif defined(Q_OS_WIN)
 	pattern = "win";
+#elif defined(Q_OS_LINUX) || defined(Q_OS_UNIX)
+	pattern = "x11";
 #endif
 	QList<ModelPtr> newList;
 	for (ModelIterator it = root->children_.begin();

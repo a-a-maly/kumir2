@@ -1,7 +1,7 @@
 #include "mainwindow.h"
+#include <QActionGroup>
 #include "plugin.h"
 #include "terminal.h"
-#include "side.h"
 #include "ui_mainwindow.h"
 #include "tabwidgetelement.h"
 #include "aboutdialog.h"
@@ -27,8 +27,9 @@
 #include <algorithm>
 #include <QSharedPointer>
 #include <QMenuBar>
+#include <QDockWidget>
 #include <QFileDialog>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QMimeData>
@@ -89,11 +90,19 @@ MainWindow::MainWindow(Plugin *p) :
 	debuggerPlace_ = new Widgets::DockWindowPlace(this, "MainWindow/DebuggerDockPlace");
 	consolePlace_ = new Widgets::DockWindowPlace(this, "MainWindow/ConsoleDockPlace");
 	actorsPlace_ = new Widgets::DockWindowPlace(this, "MainWindow/ActorsDockPlace");
-	centralSide_ = new Side(this, "MainWindow/CentralRow");
-	secondarySide_ = new Side(this, "MainWindow/BottomRow");
-	ui->splitter->setCollapsible(1, true);
+	ui->splitter->addWidget(tabWidget_);
+	ui->splitter->setOrientation(Qt::Horizontal);
+	ui->splitter->setCollapsible(0, false);
 
-	connect(secondarySide_, SIGNAL(visiblityRequest()), this, SLOT(ensureSeconrarySideVisible()));
+	setDockNestingEnabled(true);
+	setDockOptions(QMainWindow::AnimatedDocks
+		| QMainWindow::AllowNestedDocks
+		| QMainWindow::AllowTabbedDocks);
+	// Keep the right column full height so the help and actor panels are
+	// never overlapped by the bottom console dock.
+	setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
+	setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
+
 	connect(ui->actionShow_Console_Pane, SIGNAL(triggered(bool)), this, SLOT(setConsoleVisible(bool)));
 
 	setStatusBar(statusBar_);
@@ -103,12 +112,7 @@ MainWindow::MainWindow(Plugin *p) :
 	b_workspaceSwitching = false;
 
 
-	ui->actionNewProgram->setIcon(Widgets::IconProvider::self()->iconForName("file-new"));
-	ui->actionNewProgram->setObjectName("file-new");
-	ui->actionOpen->setIcon(Widgets::IconProvider::self()->iconForName("file-open"));
-	ui->actionOpen->setObjectName("file-open");
-	ui->actionSave->setIcon(Widgets::IconProvider::self()->iconForName("file-save"));
-	ui->actionSave->setObjectName("file-save");
+	reloadActionIcons();
 
 
 	ui->menuFile->setWindowTitle(ui->menuFile->title());
@@ -178,7 +182,7 @@ MainWindow::MainWindow(Plugin *p) :
 	installEventFilter(menuBar());
 #endif
 
-	ui->actionRecent_files->setMenu(new QMenu());
+	ui->actionRecent_files->setMenu(new QMenu(this));
 	connect(ui->menuFile, SIGNAL(aboutToShow()), this, SLOT(prepareRecentFilesMenu()));
 
 	if (m_plugin->sessionsDisableFlag_) {
@@ -237,6 +241,18 @@ void MainWindow::addMenuBeforeHelp(QMenu *menu)
 	} else {
 		topLevelMenus_.append(menu);
 	}
+}
+
+void MainWindow::reloadActionIcons()
+{
+	ui->actionNewProgram->setIcon(Widgets::IconProvider::self()->iconForName("file-new"));
+	ui->actionNewProgram->setObjectName("file-new");
+	ui->actionOpen->setIcon(Widgets::IconProvider::self()->iconForName("file-open"));
+	ui->actionOpen->setObjectName("file-open");
+	ui->actionSave->setIcon(Widgets::IconProvider::self()->iconForName("file-save"));
+	ui->actionSave->setObjectName("file-save");
+	_presentationModeContext.leavePresentationModeButton->setIcon(
+		Widgets::IconProvider::self()->iconForName("fullscreen-exit"));
 }
 
 void MainWindow::setupMenuBarContextMenu()
@@ -318,259 +334,198 @@ void MainWindow::changeFocusOnMenubar()
 	}
 }
 
-void MainWindow::prepareLayoutChange()
+namespace {
+QDockWidget *firstDock(const QList<QDockWidget *> &docks)
 {
-
-	helpAndCoursesPlace_->disconnect(SIGNAL(resizeRequest(QSize)));
-	helpAndCoursesPlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-
-	debuggerPlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-	debuggerPlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-
-	consolePlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-	consolePlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-
-	actorsPlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-	actorsPlace_->disconnect(SIGNAL(visiblityRequest(bool, QSize)));
-
-	centralSide_->disconnect(SIGNAL(splitterMoved(int, int)), this, SLOT(checkForConsoleHiddenBySplitter(int, int)));
-	ui->splitter->disconnect(SIGNAL(splitterMoved(int, int)), this, SLOT(checkForConsoleHiddenBySplitter(int, int)));
-
-
-	helpAndCoursesPlace_->setParent(0);
-	debuggerPlace_->setParent(0);
-	consolePlace_->setParent(0);
-	actorsPlace_->setParent(0);
-
-	centralSide_->setParent(0);
-	secondarySide_->setParent(0);
-
+	return docks.isEmpty() ? nullptr : docks.first();
+}
 }
 
-QMap<QWidget *, QSize> MainWindow::saveSizes() const
+void MainWindow::applyDockLayout()
 {
-	QMap<QWidget *, QSize> result;
-	if (helpAndCoursesPlace_->isVisible()) {
-		result[helpAndCoursesPlace_] = helpAndCoursesPlace_->size();
-	}
-	if (debuggerPlace_->isVisible()) {
-		result[debuggerPlace_] = debuggerPlace_->size();
-	}
-	if (consolePlace_->isVisible()) {
-		result[consolePlace_] = consolePlace_->size();
-	}
-	if (actorsPlace_->isVisible()) {
-		result[actorsPlace_] = actorsPlace_->size();
+	const bool columnsFirst = isColumnFirstLayout();
+
+	QMap<int, QList<QDockWidget *> > byRole;
+	QMap<QDockWidget *, bool> wasVisible;
+	foreach (QDockWidget *dock, findChildren<QDockWidget *>()) {
+		const QVariant value = dock->property("kumirDockRole");
+		if (!value.isValid()) {
+			continue;
+		}
+		const int role = value.toInt();
+		if (role == Widgets::DockWindowPlace::UnknownRole) {
+			// Quick reference and control panels keep their floating state.
+			continue;
+		}
+		byRole[role].append(dock);
+		wasVisible[dock] = dock->isVisible();
+		removeDockWidget(dock);
 	}
 
-	return result;
-}
+	QList<QDockWidget *> helpDocks =
+		byRole.value(Widgets::DockWindowPlace::HelpRole);
+	QList<QDockWidget *> debuggerDocks =
+		byRole.value(Widgets::DockWindowPlace::DebuggerRole);
+	QList<QDockWidget *> consoleDocks =
+		byRole.value(Widgets::DockWindowPlace::ConsoleRole);
+	QList<QDockWidget *> actorDocks =
+		byRole.value(Widgets::DockWindowPlace::ActorsRole);
 
-void MainWindow::restoreSizes(const QMap<QWidget *, QSize> &sizes, const Qt::Orientation o)
-{
-	const int W = centralWidget()->width();
-	const int H = centralWidget()->height();
-	if (o == Qt::Vertical) {
-		// Rows first
-		int bottomH = sizes.contains(consolePlace_)
-			? sizes[consolePlace_].height() : 0;
-		if (sizes.contains(debuggerPlace_)) {
-			bottomH = qMax(bottomH, sizes[debuggerPlace_].height());
-		}
-		if (sizes.contains(actorsPlace_)) {
-			bottomH = qMax(bottomH, sizes[actorsPlace_].height());
-		}
-		QList<int> centralRowSizes, bottomRowSizes;
-		if (sizes.contains(helpAndCoursesPlace_)) {
-			centralRowSizes << 0 << sizes[helpAndCoursesPlace_].width();
-			centralRowSizes[0] = W - centralRowSizes[1] - centralSide_->handleWidth();
-		} else {
-			centralRowSizes << W << 0;
-		}
+	QDockWidget *consoleDock = firstDock(consoleDocks);
+	QDockWidget *helpDock = firstDock(helpDocks);
+	QDockWidget *actorDock = firstDock(actorDocks);
+	QDockWidget *debuggerDock = firstDock(debuggerDocks);
 
-		int bottomSplitters = 0;
-		bottomRowSizes << 0 << 0 << 0;
-		if (sizes.contains(debuggerPlace_)) {
-			bottomSplitters ++;
-			bottomRowSizes[0] = sizes[debuggerPlace_].width();
+	if (consoleDock) {
+		addDockWidget(Qt::BottomDockWidgetArea, consoleDock);
+		for (int i = 1; i < consoleDocks.size(); ++i) {
+			tabifyDockWidget(consoleDock, consoleDocks[i]);
 		}
-		if (sizes.contains(actorsPlace_)) {
-			bottomSplitters ++;
-			bottomRowSizes[2] = sizes[actorsPlace_].width();
-		}
-		bottomRowSizes[1] = W - bottomRowSizes[0] - bottomRowSizes[2] - bottomSplitters * secondarySide_->handleWidth();
-		QList<int> mainSizes;
-		mainSizes << 0 << 0;
-		if (!sizes.contains(helpAndCoursesPlace_) && sizes.contains(actorsPlace_)) {
-			if (sizes.contains(consolePlace_) && consolePlace_->height() > 0) {
-				bottomH = consolePlace_->height();
-			} else {
-				bottomH = H / 2;
+	}
+
+	if (columnsFirst) {
+		if (helpDock) {
+			addDockWidget(Qt::RightDockWidgetArea, helpDock);
+			for (int i = 1; i < helpDocks.size(); ++i) {
+				tabifyDockWidget(helpDock, helpDocks[i]);
 			}
 		}
-		mainSizes[1] = bottomH;
-		mainSizes[0] = H - bottomH - ui->splitter->handleWidth();
-		centralSide_->setSizes(centralRowSizes);
-		secondarySide_->setSizes(bottomRowSizes);
-		ui->splitter->setSizes(mainSizes);
+		if (actorDock) {
+			addDockWidget(Qt::RightDockWidgetArea, actorDock);
+			if (helpDock) {
+				splitDockWidget(helpDock, actorDock, Qt::Vertical);
+			}
+			for (int i = 1; i < actorDocks.size(); ++i) {
+				tabifyDockWidget(actorDock, actorDocks[i]);
+			}
+		}
+		if (debuggerDock) {
+			// Variables share the right column as a tab of the help panel.
+			addDockWidget(Qt::RightDockWidgetArea, debuggerDock);
+			if (helpDock) {
+				tabifyDockWidget(helpDock, debuggerDock);
+			} else if (actorDock) {
+				tabifyDockWidget(actorDock, debuggerDock);
+			}
+			for (int i = 1; i < debuggerDocks.size(); ++i) {
+				tabifyDockWidget(debuggerDock, debuggerDocks[i]);
+			}
+		}
 	} else {
-		// Columns first
-		int rightW = sizes.contains(helpAndCoursesPlace_)
-			? sizes[helpAndCoursesPlace_].width() : 0;
-		QList<int> centralColSizes, rightColSizes;
-		centralColSizes << 0 << 0;
-		if (sizes.contains(consolePlace_)) {
-			centralColSizes[1] = sizes[consolePlace_].height();
-			centralColSizes[0] = H - centralColSizes[1] - centralSide_->handleWidth();
-		} else {
-			centralColSizes[0] = H - centralSide_->handleWidth();
+		if (helpDock) {
+			addDockWidget(Qt::BottomDockWidgetArea, helpDock);
+			if (consoleDock) {
+				tabifyDockWidget(consoleDock, helpDock);
+			}
+			for (int i = 1; i < helpDocks.size(); ++i) {
+				tabifyDockWidget(helpDock, helpDocks[i]);
+			}
 		}
-
-		rightColSizes << 0 << 0;
-		if (sizes.contains(actorsPlace_)) {
-			rightColSizes[1] = sizes[actorsPlace_].height();
-			rightColSizes[0] = H - secondarySide_->handleWidth() - rightColSizes[1];
-			rightW = qMax(rightW, sizes[actorsPlace_].width());
-		} else {
-			rightColSizes[1] = sizes[actorsPlace_].height();
+		if (actorDock) {
+			addDockWidget(Qt::RightDockWidgetArea, actorDock);
+			for (int i = 1; i < actorDocks.size(); ++i) {
+				tabifyDockWidget(actorDock, actorDocks[i]);
+			}
 		}
-
-
-		QList<int> mainSizes;
-		mainSizes << 0 << 0;
-		if (rightW > 0) {
-			mainSizes[1] = rightW;
-			mainSizes[0] = W - rightW - ui->splitter->handleWidth();
-		} else {
-			mainSizes[0] = W;
+		if (debuggerDock) {
+			addDockWidget(Qt::BottomDockWidgetArea, debuggerDock);
+			if (consoleDock) {
+				tabifyDockWidget(consoleDock, debuggerDock);
+			}
+			for (int i = 1; i < debuggerDocks.size(); ++i) {
+				tabifyDockWidget(debuggerDock, debuggerDocks[i]);
+			}
 		}
-		ui->splitter->setSizes(mainSizes);
-		centralSide_->setSizes(centralColSizes);
-		secondarySide_->setSizes(rightColSizes);
 	}
+	foreach (QDockWidget *dock, wasVisible.keys()) {
+		if (wasVisible[dock]) {
+			dock->show();
+		}
+	}
+}
+
+namespace {
+void resizeDockGroup(
+	QMainWindow *window,
+	const QList<QDockWidget *> &docks,
+	int preferredSize,
+	Qt::Orientation orientation
+)
+{
+	if (docks.isEmpty()) {
+		return;
+	}
+	QList<int> sizes;
+	for (int i = 0; i < docks.size(); ++i) {
+		sizes << (i == 0 ? preferredSize : qMax(80, preferredSize / 2));
+	}
+	window->resizeDocks(docks, sizes, orientation);
+}
+}
+
+void MainWindow::showDefaultDocks()
+{
+	QList<QDockWidget *> helpDocks, consoleDocks, actorDocks;
+	foreach (QDockWidget *dock, findChildren<QDockWidget *>()) {
+		const int role = dock->property("kumirDockRole").toInt();
+		if (role == Widgets::DockWindowPlace::HelpRole) {
+			helpDocks << dock;
+		} else if (role == Widgets::DockWindowPlace::ConsoleRole) {
+			consoleDocks << dock;
+		} else if (role == Widgets::DockWindowPlace::ActorsRole) {
+			actorDocks << dock;
+		}
+	}
+	foreach (QDockWidget *dock, helpDocks) {
+		dock->show();
+	}
+	foreach (QDockWidget *dock, consoleDocks) {
+		dock->show();
+	}
+	if (!actorDocks.isEmpty()) {
+		QDockWidget *initialActor = actorDocks.first();
+		foreach (QDockWidget *dock, actorDocks) {
+			if (dock->objectName().contains(QString::fromLatin1("Robot"))) {
+				initialActor = dock;
+				break;
+			}
+		}
+		initialActor->show();
+	}
+	resizeDockGroup(this, helpDocks, 340, Qt::Horizontal);
+	resizeDockGroup(this, consoleDocks, 130, Qt::Vertical);
+	resizeDockGroup(this, actorDocks, 230, Qt::Vertical);
+}
+
+void MainWindow::restoreDockLayout()
+{
+	static const QString dockLayoutVersionKey =
+		QString::fromLatin1("State/DockLayoutVersion");
+	static const int currentDockLayoutVersion = 1;
+	if (settings_) {
+		const int storedVersion =
+			settings_->value(dockLayoutVersionKey, 0).toInt();
+		const QByteArray state =
+			settings_->value(Plugin::MainWindowStateKey).toByteArray();
+		if (storedVersion == currentDockLayoutVersion
+				&& !state.isEmpty()
+				&& restoreState(state, 1)) {
+			return;
+		}
+		settings_->setValue(dockLayoutVersionKey, currentDockLayoutVersion);
+	}
+	applyDockLayout();
+	showDefaultDocks();
 }
 
 void MainWindow::switchToRowFirstLayout()
 {
-	QMap<QWidget *, QSize> visibleSizes = saveSizes();
-
-	prepareLayoutChange();
-
-	ui->splitter->setOrientation(Qt::Vertical);
-	centralSide_->setOrientation(Qt::Horizontal);
-	secondarySide_->setOrientation(Qt::Horizontal);
-
-	debuggerWindow_->changeDockPlace(debuggerPlace_);
-
-	ui->splitter->addWidget(centralSide_);
-	ui->splitter->addWidget(secondarySide_);
-
-
-	centralSide_->addComponent(tabWidget_, true);
-	centralSide_->addComponent(helpAndCoursesPlace_, false);
-
-	secondarySide_->addComponent(debuggerPlace_, false);
-	secondarySide_->addComponent(consolePlace_, true);
-
-	secondarySide_->addComponent(actorsPlace_, false);
-
-	connect(helpAndCoursesPlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		centralSide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(helpAndCoursesPlace_, SIGNAL(resizeRequest(QSize)),
-		centralSide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(debuggerPlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		secondarySide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(debuggerPlace_, SIGNAL(resizeRequest(QSize)),
-		centralSide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(consolePlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		secondarySide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(consolePlace_, SIGNAL(resizeRequest(QSize)),
-		centralSide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(actorsPlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		secondarySide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(actorsPlace_, SIGNAL(resizeRequest(QSize)),
-		centralSide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(ui->splitter, SIGNAL(splitterMoved(int, int)), this, SLOT(checkForConsoleHiddenBySplitter(int, int)));
-
-	centralSide_->setCollapsible(0, false);
-	centralSide_->setCollapsible(1, /*true*/ false);
-	secondarySide_->setCollapsible(0, /*true*/ false);
-	secondarySide_->setCollapsible(1, /*true*/ false);
-	centralSide_->setVisible(true);
-	restoreSizes(visibleSizes, Qt::Vertical);
+	applyDockLayout();
 }
 
 void MainWindow::switchToColumnFirstLayout()
 {
-	QMap<QWidget *, QSize> visibleSizes = saveSizes();
-
-	prepareLayoutChange();
-
-	ui->splitter->setOrientation(Qt::Horizontal);
-	centralSide_->setOrientation(Qt::Vertical);
-	secondarySide_->setOrientation(Qt::Vertical);
-
-	debuggerWindow_->changeDockPlace(helpAndCoursesPlace_);
-
-	ui->splitter->addWidget(centralSide_);
-	ui->splitter->addWidget(secondarySide_);
-	ui->splitter->setCollapsible(0, false);
-	ui->splitter->setCollapsible(1, /*true*/ false);
-
-	centralSide_->addComponent(tabWidget_, true);
-	centralSide_->addComponent(consolePlace_, true);
-
-	secondarySide_->addComponent(helpAndCoursesPlace_, false);
-	secondarySide_->addComponent(actorsPlace_, false);
-
-	connect(helpAndCoursesPlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		secondarySide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(helpAndCoursesPlace_, SIGNAL(resizeRequest(QSize)),
-		secondarySide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(debuggerPlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		secondarySide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(debuggerPlace_, SIGNAL(resizeRequest(QSize)),
-		secondarySide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(consolePlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		centralSide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(consolePlace_, SIGNAL(resizeRequest(QSize)),
-		secondarySide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(actorsPlace_, SIGNAL(visiblityRequest(bool, QSize)),
-		secondarySide_, SLOT(handleVisiblityRequest(bool, QSize)),
-		Qt::DirectConnection);
-	connect(actorsPlace_, SIGNAL(resizeRequest(QSize)),
-		secondarySide_, SLOT(forceResizeItem(QSize)),
-		Qt::DirectConnection);
-
-	connect(centralSide_, SIGNAL(splitterMoved(int, int)), this, SLOT(checkForConsoleHiddenBySplitter(int, int)));
-
-	centralSide_->setCollapsible(0, false);
-	centralSide_->setCollapsible(1, /*true*/ false);
-	secondarySide_->setCollapsible(0, /*true*/ false);
-	secondarySide_->setCollapsible(1, /*true*/ false);
-	centralSide_->setVisible(true);
-	restoreSizes(visibleSizes, Qt::Horizontal);
+	applyDockLayout();
 }
 
 QSize MainWindow::minimumSizeHint() const
@@ -822,6 +777,7 @@ void MainWindow::timerEvent(QTimerEvent *e)
 	}
 	if (afterShowTimerId4_ == e->timerId()) {
 		killTimer(afterShowTimerId4_);
+		afterShowTimerId4_ = 0;
 		notifyAllActorsGuiReady();
 	}
 	if (isPresentationMode() && _presentationModeContext.clockTimerId == e->timerId()) {
@@ -889,10 +845,15 @@ void MainWindow::setTitleForTab(int index)
 		return;
 	}
 
-	TabWidgetElement *twe = currentTab();
+	TabWidgetElement *twe = qobject_cast<TabWidgetElement *>(currentTabWidget);
+	if (!twe) {
+		return;
+	}
 	QString title = twe->title();
 
-	setWindowTitle(title + " - " + applicationTitle());
+	if (tabWidget_->currentIndex() == index) {
+		setWindowTitle(title + " - " + applicationTitle());
+	}
 	tabWidget_->setTabText(index, title);
 }
 
@@ -1392,6 +1353,7 @@ bool MainWindow::closeTab(int index)
 			tabWidget_->removeTab(index);
 			return true;
 		} else if (r == QMessageBox::Save) {
+			tabWidget_->setCurrentIndex(index);
 			if (saveCurrentFile()) {
 				twe->deleteLater();
 				tabWidget_->removeTab(index);
@@ -1492,6 +1454,11 @@ void MainWindow::newProgram()
 		PluginManager::instance()->findPlugin<AnalizerInterface>();
 	const QString suffix = analizer->defaultDocumentFileNameSuffix();
 	DocumentType type = Program;
+	m_plugin->plugin_editor->setUseKTextEditor(
+		m_plugin->mySettings()->value(
+			Plugin::UseNewEditorKey, Plugin::UseNewEditorDefaultValue
+		).toBool()
+	);
 	Shared::Editor::InstanceInterface *editor =
 		m_plugin->plugin_editor->newDocument(suffix, QDir::currentPath());
 
@@ -1534,6 +1501,11 @@ void MainWindow::newText()
 
 void MainWindow::newText(const QString &fileName, const QString &text)
 {
+	m_plugin->plugin_editor->setUseKTextEditor(
+		m_plugin->mySettings()->value(
+			Plugin::UseNewEditorKey, Plugin::UseNewEditorDefaultValue
+		).toBool()
+	);
 	Shared::Editor::InstanceInterface *editor =
 		m_plugin->plugin_editor->newDocument("", QDir::currentPath());
 
@@ -1729,7 +1701,7 @@ void MainWindow::loadSettings(const QStringList &keys)
 			if (r.topLeft() != QPoint(-1, -1)) {
 				ps = r.topLeft();
 			} else {
-				const QSize screenSize = QApplication::desktop()->availableGeometry().size();
+				const QSize screenSize = QGuiApplication::primaryScreen()->availableGeometry().size();
 				int x = screenSize.width() - r.width();
 				int y = screenSize.height() - r.height();
 				x /= 2;
@@ -1738,30 +1710,19 @@ void MainWindow::loadSettings(const QStringList &keys)
 			}
 			move(ps);
 		}
-		if (keys.size() == 1 && "MainWindowLayout" == keys[0]) {
-			// do nothing on hot layout change
-		} else {
-			centralSide_->updateSettings(settings_, keys);
-			centralSide_->setVisible(true); // always visible even has null default settings
-			secondarySide_->updateSettings(settings_, keys);
-		}
-		if (keys.contains(Plugin::MainWindowSplitterStateKey + "0") || keys.isEmpty()) {
-			QList<int> sizes;
-			sizes << 0 << 0;
-			sizes[0] = settings_->value(Plugin::MainWindowSplitterStateKey + "0", 0).toInt();
-			sizes[1] = settings_->value(Plugin::MainWindowSplitterStateKey + "1", 0).toInt();
-			prevBottomSize_ = settings_->value("SavedBottomSize", DefaultConsoleHeight).toInt();
-			if (sizes[0] + sizes[1] > 0) {
-			} else {
-				sizes[1] = prevBottomSize_;
-				sizes[0] = height() - sizes[1];
+		if (!(keys.size() == 1 && "MainWindowLayout" == keys[0])) {
+			if (keys.isEmpty() || keys.contains(Plugin::MainWindowStateKey)) {
+				restoreDockLayout();
 			}
-			ui->splitter->setSizes(sizes);
-			bool showConsole = settings_->value(Plugin::MainWindowShowConsoleKey, false).toBool();
-//            ui->actionShow_Console_Pane->setChecked(sizes[1] > 0);
+			const bool showConsole = settings_->value(
+				Plugin::MainWindowShowConsoleKey, true).toBool();
 			ui->actionShow_Console_Pane->setChecked(showConsole);
+			setConsoleVisible(showConsole);
 		}
 		// notify GUI ready
+		if (afterShowTimerId4_) {
+			killTimer(afterShowTimerId4_);
+		}
 		afterShowTimerId4_ = startTimer(300);
 	}
 	menubarContextMenu_->loadSettings();
@@ -1769,7 +1730,7 @@ void MainWindow::loadSettings(const QStringList &keys)
 
 void MainWindow::setFirstTimeWindowLayout()
 {
-	const QRect workspaceSize = QApplication::desktop()->availableGeometry();
+	const QRect workspaceSize = QGuiApplication::primaryScreen()->availableGeometry();
 	bool maximizeWindow =
 		workspaceSize.width() <= 1280 || workspaceSize.height() <= 700;
 	if (maximizeWindow) {
@@ -1797,39 +1758,24 @@ void MainWindow::setFirstTimeWindowLayout_stage3()
 	m_plugin->showActorWindow("Robot");
 	showHelp();
 
-	const int AreaWidth =
-		width()
-		- layout()->contentsMargins().left()
-		- layout()->contentsMargins().right()
-		;
-	const int AreaHeight =
-		height()
-		- layout()->contentsMargins().top()
-		- layout()->contentsMargins().bottom()
-		- menuBar()->height()
-		- statusBar()->height()
-		;
-	static const int InitialBottomHeight = 120;
-	const int InitialTopHeight = AreaHeight - InitialBottomHeight - ui->splitter->handleWidth();
-	QList<int> terminalSplitterSizes;
-	terminalSplitterSizes.append(InitialTopHeight);
-	terminalSplitterSizes.append(InitialBottomHeight);
-	centralSide_->setSizes(terminalSplitterSizes);
-	const int editorWidth = (AreaWidth - ui->splitter->handleWidth()) / 2;
-	const int rightWidth = AreaWidth - editorWidth;
-	QList<int> horizontalSplitterSizes;
-	horizontalSplitterSizes.append(editorWidth);
-	horizontalSplitterSizes.append(rightWidth);
-	ui->splitter->setSizes(horizontalSplitterSizes);
-	static const int InitialRobotHeight = 220;
-	const int helpHeight =
-		secondarySide_->height() -
-		secondarySide_->handleWidth() -
-		InitialRobotHeight;
-	QList<int> sidePanelSplitterSizes;
-	sidePanelSplitterSizes.append(helpHeight);
-	sidePanelSplitterSizes.append(InitialRobotHeight);
-	secondarySide_->setSizes(sidePanelSplitterSizes);
+	applyDockLayout();
+	QList<QDockWidget *> helpDocks, consoleDocks, actorDocks, debuggerDocks;
+	foreach (QDockWidget *dock, findChildren<QDockWidget *>()) {
+		const int role = dock->property("kumirDockRole").toInt();
+		if (role == Widgets::DockWindowPlace::HelpRole) {
+			helpDocks << dock;
+		} else if (role == Widgets::DockWindowPlace::ConsoleRole) {
+			consoleDocks << dock;
+		} else if (role == Widgets::DockWindowPlace::ActorsRole) {
+			actorDocks << dock;
+		} else if (role == Widgets::DockWindowPlace::DebuggerRole) {
+			debuggerDocks << dock;
+		}
+	}
+	resizeDockGroup(this, helpDocks, 340, Qt::Horizontal);
+	resizeDockGroup(this, consoleDocks, 130, Qt::Vertical);
+	resizeDockGroup(this, actorDocks, 230, Qt::Vertical);
+	resizeDockGroup(this, debuggerDocks, 240, Qt::Horizontal);
 	m_plugin->helpViewer_->setInitialView();
 }
 
@@ -1840,13 +1786,9 @@ void MainWindow::saveSettings()
 	}
 	QRect r(pos(), size());
 	settings_->setValue(Plugin::MainWindowGeometryKey, r);
-	const QList<int> sizes = ui->splitter->sizes();
-	settings_->setValue(Plugin::MainWindowSplitterStateKey + "0", sizes[0]);
-	settings_->setValue(Plugin::MainWindowSplitterStateKey + "1", sizes[1]);
-	settings_->setValue("SavedBottomSize", prevBottomSize_);
-	settings_->setValue(Plugin::MainWindowShowConsoleKey, ui->actionShow_Console_Pane->isChecked());
-	centralSide_->save();
-	secondarySide_->save();
+	settings_->setValue(Plugin::MainWindowStateKey, saveState(1));
+	settings_->setValue(Plugin::MainWindowShowConsoleKey,
+		ui->actionShow_Console_Pane->isChecked());
 	menubarContextMenu_->saveSettings();
 }
 
@@ -2119,83 +2061,29 @@ void MainWindow::fileOpen()
 
 void MainWindow::ensureSeconrarySideVisible()
 {
-	QList<int> szs = ui->splitter->sizes();
-	if (szs.size() > 0 && 0 == szs[1]) {
-		if (isColumnFirstLayout()) {
-			szs[0] -= secondarySide_->minimumSizeHint().width();
-			szs[1] = secondarySide_->minimumSizeHint().width();
-		} else {
-			szs[0] -= secondarySide_->minimumSizeHint().height();
-			szs[1] = secondarySide_->minimumSizeHint().height();
+	foreach (QDockWidget *dock, findChildren<QDockWidget *>()) {
+		if (dock->property("kumirDockRole").toInt()
+				== Widgets::DockWindowPlace::ActorsRole) {
+			dock->show();
+			dock->raise();
 		}
-		ui->splitter->setSizes(szs);
 	}
-//    ui->actionShow_Console_Pane->setChecked(true);
-//    setConsoleVisible(true);
 }
 
 void MainWindow::checkForConsoleHiddenBySplitter(int, int)
 {
-	QSplitter *splitter = qobject_cast<QSplitter *>(sender());
-	int sz = splitter->sizes()[1];
-	ui->actionShow_Console_Pane->setChecked(sz > 0);
 }
 
 void MainWindow::setConsoleVisible(bool v)
 {
-	bool columnLayout = ui->splitter->orientation() == Qt::Horizontal;
-	if (! columnLayout) {
-		// Rows first layout
-		if (v) {
-			int top = ui->splitter->sizes()[0];
-			int bottom = ui->splitter->sizes()[1];
-			int minTopH = ui->splitter->widget(0)->minimumSizeHint().height();
-			if (prevBottomSize_ == 0) {
-				prevBottomSize_ = secondarySide_->minimumSizeHint().height();
-			}
-			int diff = prevBottomSize_ - bottom;
-			if (diff > 0) {
-				int spaceAtTop = top - minTopH;
-				int spaceToEat = qMin(diff, spaceAtTop);
-				top -= spaceToEat;
-				bottom += diff;
-				diff -= spaceToEat;
-				ui->splitter->setSizes(QList<int>() << top << bottom);
-			}
-		} else {
-			int top = ui->splitter->sizes()[0];
-			int bottom = ui->splitter->sizes()[1];
-			prevBottomSize_ = bottom;
-			int summ = top + bottom;
-			ui->splitter->setSizes(QList<int>() << summ << 0);
+	foreach (QDockWidget *dock, findChildren<QDockWidget *>()) {
+		if (dock->property("kumirDockRole").toInt()
+				== Widgets::DockWindowPlace::ConsoleRole) {
+			dock->setVisible(v);
 		}
-	} else {
-		// Columns first layout
-		if (v) {
-			int top = centralSide_->sizes()[0];
-			int bottom = centralSide_->sizes()[1];
-			int minTopH = centralSide_->widget(0)->minimumSizeHint().height();
-			if (0 == prevBottomSize_) {
-				prevBottomSize_ = minTopH;
-			}
-			int diff = prevBottomSize_ - bottom;
-			if (diff > 0) {
-				int spaceAtTop = top - minTopH;
-				int spaceToEat = qMin(diff, spaceAtTop);
-				top -= spaceToEat;
-				bottom += diff;
-				diff -= spaceToEat;
-				centralSide_->setSizes(QList<int>() << top << bottom);
-			}
-		} else {
-			int top = centralSide_->sizes()[0];
-			int bottom = centralSide_->sizes()[1];
-			prevBottomSize_ = bottom;
-			int summ = top + bottom;
-			centralSide_->setSizes(QList<int>() << summ << 0);
-		}
-
 	}
+	ui->actionShow_Console_Pane->setChecked(v);
+
 	QWidget *currentTabWidget = tabWidget_->currentWidget();
 	if (!currentTabWidget) {
 		return;
@@ -2344,6 +2232,11 @@ TabWidgetElement *MainWindow::loadFromUrl(const QUrl &url, bool addToRecentFiles
 			bigFileWarning->deleteLater();
 		}
 
+	m_plugin->plugin_editor->setUseKTextEditor(
+		m_plugin->mySettings()->value(
+			Plugin::UseNewEditorKey, Plugin::UseNewEditorDefaultValue
+		).toBool()
+	);
 		editor = m_plugin->plugin_editor->loadDocument(url.toLocalFile(), &error);
 
 		if (error.length() > 0) {
@@ -2358,7 +2251,9 @@ TabWidgetElement *MainWindow::loadFromUrl(const QUrl &url, bool addToRecentFiles
 			QString fileName = QFileInfo(url.toLocalFile()).fileName();
 			if (tabsDisabledFlag_) {
 				while (tabWidget_->count()) {
+					QWidget *oldTab = tabWidget_->widget(0);
 					tabWidget_->removeTab(0);
+					oldTab->deleteLater();
 				}
 			}
 			result = addCentralComponent(
@@ -2384,7 +2279,9 @@ TabWidgetElement *MainWindow::loadFromUrl(const QUrl &url, bool addToRecentFiles
 		browser->setTitleChangeHandler(this, SLOT(updateStartPageTitle(QString, const Shared::Browser::InstanceInterface *)));
 		if (tabsDisabledFlag_) {
 			while (tabWidget_->count()) {
+				QWidget *oldTab = tabWidget_->widget(0);
 				tabWidget_->removeTab(0);
+				oldTab->deleteLater();
 			}
 		}
 		result = addCentralComponent(
@@ -2438,6 +2335,11 @@ TabWidgetElement *MainWindow::loadFromCourseManager(
 		editor->forceCompleteCompilation();
 	} else {
 		QString error;
+	m_plugin->plugin_editor->setUseKTextEditor(
+		m_plugin->mySettings()->value(
+			Plugin::UseNewEditorKey, Plugin::UseNewEditorDefaultValue
+		).toBool()
+	);
 		Shared::Editor::InstanceInterface *editor =
 			m_plugin->plugin_editor->loadDocument(src, &error);
 		// Create new course manager tab

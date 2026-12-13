@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include "kumirprogram.h"
 #include "terminal.h"
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
@@ -11,6 +12,8 @@
 #include <kumir2-libs/widgets/actionproxy.h>
 
 #include <QMessageBox>
+#include <QApplication>
+#include <QPalette>
 #include <QDebug>
 
 namespace CoreGUI
@@ -54,16 +57,35 @@ void KumirProgram::setEditorInstance(Shared::Editor::InstanceInterface *editor)
 	}
 	breakpointActions_ = new QActionGroup(this);
 	if (editor_ && runner() && runner()->hasBreakpointsSupport()) {
-		if (editor_->toggleBreakpointAction()) {
-			toggleBreakpointAction_ = new Widgets::ActionProxy(editor_->toggleBreakpointAction(), this);
-		}
-		toggleBreakpointAction_ = editor->toggleBreakpointAction();
+		toggleBreakpointAction_ = editor_->toggleBreakpointAction();
 		if (toggleBreakpointAction_) {
 			breakpointActions_->addAction(toggleBreakpointAction_);
 		}
 	}
 }
 
+
+void KumirProgram::reloadActionIcons()
+{
+	if (regularRunAction_) {
+		regularRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-regular"));
+	}
+	if (stepRunAction_) {
+		stepRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-over"));
+	}
+	if (stepInAction_) {
+		stepInAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-in"));
+	}
+	if (stepOutAction_) {
+		stepOutAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-step-out"));
+	}
+	if (stopAction_) {
+		stopAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-stop"));
+	}
+	if (blindRunAction_) {
+		blindRunAction_->setIcon(Widgets::IconProvider::self()->iconForName("run-blind"));
+	}
+}
 
 void KumirProgram::createActions()
 {
@@ -244,21 +266,26 @@ void KumirProgram::createConnections()
 
 void KumirProgram::handleMarginTextReplace(int lineNo, const QString &text, bool redFgColor)
 {
-	if (lineNo != -1 && !text.isEmpty()) {
-		editor_->setMarginText(lineNo, text, redFgColor ? QColor("red") : QColor("black"));
+	if (editor_ && lineNo != -1 && !text.isEmpty()) {
+		QColor color = redFgColor
+			? QColor(Qt::red)
+			: QApplication::palette().color(QPalette::Text);
+		editor_->setMarginText(lineNo, text, color);
 	}
 }
 
 void KumirProgram::handleMarginTextRequest(int lineNo, const QString &text)
 {
-	if (lineNo != -1 && !text.isEmpty()) {
+	if (editor_ && lineNo != -1 && !text.isEmpty()) {
 		editor_->appendMarginText(lineNo, text);
 	}
 }
 
 void KumirProgram::handleMarginClearRequest(int fromLine, int toLine)
 {
-	editor_->clearMarginText(fromLine, toLine);
+	if (editor_) {
+		editor_->clearMarginText(fromLine, toLine);
+	}
 }
 
 void KumirProgram::setTerminal(Terminal::Term *t, QDockWidget *w)
@@ -379,14 +406,14 @@ bool KumirProgram::prepareRunner(Shared::GeneratorInterface::DebugLevel debugLev
 		kumirCodeGenerator()->generateExecutable(ast, bufArray, mimeType, fileNameSuffix);
 
 		program.executableData = bufArray;
-		runner()->loadProgram(program);
+		ok = runner()->loadProgram(program);
 	} else if (editor_->analizer()->externalToolchain()) {
 		// Use external toolchain to make executable
 		editor_->ensureAnalized();
 		editor_->analizer()->externalToolchain()->prepareToRun(Shared::Analizer::RegularRun);
 		program.executableFileName = editor_->analizer()->externalToolchain()->executableFilePath();
 		program.sourceFileName = editor_->analizer()->externalToolchain()->debuggableSourceFileName();
-		runner()->loadProgram(program);
+		ok = runner()->loadProgram(program);
 	} else {
 		// Use source text as executable
 		program.executableData = editor_->analizer()->plugin()->sourceFileHandler()->toBytes(editor_->documentContents());
@@ -415,7 +442,7 @@ bool KumirProgram::prepareRunner(Shared::GeneratorInterface::DebugLevel debugLev
 	}
 
 	terminal_->start(sourceProgramPath);
-	return true;
+	return ok;
 }
 
 void KumirProgram::stepRun()
@@ -539,6 +566,7 @@ void KumirProgram::handleRunnerStopped(int rr)
 		} else if (reason == Shared::RunInterface::SR_Error) {
 			courseManager->setTestingResult(CI::AbortedOnError, 0);
 		}
+		courseManagerRequest_ = false;
 	}
 
 }

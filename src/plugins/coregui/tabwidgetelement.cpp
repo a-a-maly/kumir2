@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include "tabwidgetelement.h"
 #include "kumirprogram.h"
 #include <QToolBar>
@@ -45,9 +46,7 @@ TabWidgetElement::TabWidgetElement(
 	Q_CHECK_PTR(w);
 	Q_ASSERT(!QString::fromLatin1(w->metaObject()->className()).isEmpty());
 	setProperty("uncloseable", w->property("uncloseable"));
-	if (type == MainWindow::StartPage) {
-		connect(w, SIGNAL(titleChanged(QString)), this, SIGNAL(changeTitle(QString)));
-	} else {
+	if (type != MainWindow::StartPage) {
 		connect(w, SIGNAL(documentCleanChanged(bool)), this, SIGNAL(documentCleanChanged(bool)));
 		connect(w, SIGNAL(documentCleanChanged(bool)), this, SLOT(setDocumentChangesClean(bool)));
 	}
@@ -63,22 +62,6 @@ TabWidgetElement::TabWidgetElement(
 			toolbarContextMenu_->setSettingsObject(settings, "MainToolBar");
 			tb->installEventFilter(this);
 			tb->setIconSize(QSize(22, 22));
-#ifdef Q_OS_MAC
-			static const char *css = ""
-				"QToolBar {"
-				"   border: 0px;"
-				"   background-color: $windowColor;"
-				"   padding: 8px;"
-				"}"
-				"QToolButton {"
-				"   border: 0px;"
-				"}"
-				"";
-#else
-			static const char *css = ""
-				"QToolBar { border: 0px }";
-#endif
-			tb->setStyleSheet(QString::fromLatin1(css).replace("$windowColor", palette().brush(QPalette::Window).color().name()));
 			l->addWidget(tb);
 			if (type != MainWindow::StartPage) {
 				Q_FOREACH (QAction *a, gr_fileActions->actions()) {

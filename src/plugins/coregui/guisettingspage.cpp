@@ -7,6 +7,7 @@
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include "kumirprogram.h"
 #include <kumir2/actorinterface.h>
+#include <kumir2/editorinterface.h>
 
 #include <kumir2-libs/widgets/iconprovider.h>
 #include <QApplication>
@@ -16,6 +17,22 @@ namespace CoreGUI {
 const QString GUISettingsPage::LayoutKey = "MainWindowLayout";
 const QString GUISettingsPage::RowsFirstValue = "RowsFirst";
 const QString GUISettingsPage::ColumnsFirstValue = "ColumnsFirst";
+
+namespace {
+
+bool kTextEditorAvailable()
+{
+    QList<Shared::EditorInterface *> editors =
+        ExtensionSystem::PluginManager::instance()->findPlugins<Shared::EditorInterface>();
+    foreach (Shared::EditorInterface *editor, editors) {
+        if (editor->isKTextEditorAvailable()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+}
 
 
 GUISettingsPage::GUISettingsPage(ExtensionSystem::SettingsPtr settings, QWidget *parent)
@@ -30,6 +47,8 @@ GUISettingsPage::GUISettingsPage(ExtensionSystem::SettingsPtr settings, QWidget 
     ui->gridLayout_2->setAlignment(ui->lblRowsFirst, Qt::AlignHCenter|Qt::AlignBottom);
     ui->gridLayout_2->setAlignment(ui->btnColumnsFirst, Qt::AlignHCenter|Qt::AlignTop);
     ui->gridLayout_2->setAlignment(ui->btnRowsFirst, Qt::AlignHCenter|Qt::AlignTop);
+    connect(ui->useSystemIcons, &QCheckBox::toggled,
+            ui->useOldActorIcons, &QWidget::setVisible);
     createVisibleIconsGrid();
     init();
 }
@@ -244,7 +263,7 @@ void GUISettingsPage::init()
     ui->overrideFontSize->setValue(overrideFontSize);
 
     int presentationMainSize = settings_->value(Plugin::PresentationModeMainFontSizeKey,
-                                                Plugin::PresentationModeEditorFontSizeDefaultValue).toInt();
+                                                Plugin::PresentationModeMainFontSizeDefaultValue).toInt();
     int presentationEditorSize = settings_->value(Plugin::PresentationModeEditorFontSizeKey,
                                                   Plugin::PresentationModeEditorFontSizeDefaultValue).toInt();
     ui->presentationModeMainFontSize->setValue(presentationMainSize);
@@ -257,6 +276,19 @@ void GUISettingsPage::init()
     else {
         ui->btnRowsFirst->setChecked(true);
     }
+
+    ui->useSystemIcons->setChecked(
+                settings_->value(Plugin::UseSystemIconThemeKey,
+                                 Plugin::UseSystemIconThemeDefaultValue).toBool());
+    ui->useOldActorIcons->setChecked(
+                settings_->value(Plugin::UseOldActorIconsKey,
+                                 Plugin::UseOldActorIconsDefaultValue).toBool());
+    ui->useOldActorIcons->setVisible(ui->useSystemIcons->isChecked());
+    const bool newEditorAvailable = kTextEditorAvailable();
+    ui->useNewEditor->setVisible(newEditorAvailable);
+    ui->useNewEditor->setChecked(newEditorAvailable &&
+                settings_->value(Plugin::UseNewEditorKey,
+                                 Plugin::UseNewEditorDefaultValue).toBool());
 
     // Visible toolbar icons
     for (int i=0; i<toolbarVisibleItems_.size(); i++) {
@@ -280,6 +312,19 @@ void GUISettingsPage::accept()
     settings_->setValue(Plugin::OverrideFontSizeKey, ui->overrideFontSize->value());
     settings_->setValue(Plugin::PresentationModeMainFontSizeKey, ui->presentationModeMainFontSize->value());
     settings_->setValue(Plugin::PresentationModeEditorFontSizeKey, ui->presentationModeEditorFontSize->value());
+    settings_->setValue(Plugin::UseSystemIconThemeKey, ui->useSystemIcons->isChecked());
+    settings_->setValue(Plugin::UseOldActorIconsKey, ui->useOldActorIcons->isChecked());
+    // The page lives inside a QStackedWidget, so its widgets report
+    // isVisible() == false when another tab is selected. Base the stored
+    // value on availability, not on the current visibility.
+    const bool useNewEditor = kTextEditorAvailable() &&
+        ui->useNewEditor->isChecked();
+    settings_->setValue(Plugin::UseNewEditorKey, useNewEditor);
+    QList<Shared::EditorInterface *> editors =
+        ExtensionSystem::PluginManager::instance()->findPlugins<Shared::EditorInterface>();
+    foreach (Shared::EditorInterface *editor, editors) {
+        editor->setUseKTextEditor(useNewEditor);
+    }
 
     const QString layoutValue = settings_->value(LayoutKey, ColumnsFirstValue).toString();
     if (ui->btnColumnsFirst->isChecked()) {
@@ -294,6 +339,10 @@ void GUISettingsPage::accept()
     if (layoutValue != settings_->value(LayoutKey, RowsFirstValue).toString()) {
         keys << LayoutKey;
     }
+
+    keys << Plugin::UseSystemIconThemeKey;
+    keys << Plugin::UseOldActorIconsKey;
+    keys << Plugin::UseNewEditorKey;
 
     for (int i=0; i<toolbarVisibleItems_.size(); i++) {
         QCheckBox* const item = toolbarVisibleItems_[i];

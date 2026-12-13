@@ -107,6 +107,10 @@ public:
 	QString applicationTitle() const;
 
 public slots:
+	void reloadActionIcons();
+	void applyDockLayout();
+	void restoreDockLayout();
+	void showDefaultDocks();
 	void switchToRowFirstLayout();
 	void switchToColumnFirstLayout();
 
@@ -193,9 +197,6 @@ private slots:
 private:
 	void createSettingsDialog();
 
-	void prepareLayoutChange();
-	QMap<QWidget *, QSize> saveSizes() const;
-	void restoreSizes(const QMap<QWidget *, QSize> &sizes, const Qt::Orientation o);
 	void timerEvent(QTimerEvent *e);
 	bool eventFilter(QObject *o, QEvent *e);
 	void resizeEvent(QResizeEvent *);
@@ -235,8 +236,6 @@ private:
 	Ui::MainWindow *ui;
 	Plugin *m_plugin;
 	class StatusBar *statusBar_;
-	class Side *secondarySide_;
-	class Side *centralSide_;
 	class TabWidget *tabWidget_;
 	Widgets::DockWindowPlace *helpAndCoursesPlace_;
 	Widgets::DockWindowPlace *debuggerPlace_;

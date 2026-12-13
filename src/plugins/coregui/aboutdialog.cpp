@@ -4,6 +4,7 @@
 #include <QClipboard>
 #include <QMessageBox>
 #include <QDateTime>
+#include <QHeaderView>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 #include <kumir2-libs/extensionsystem/kplugin.h>
 #include <kumir2/analizerinterface.h>
@@ -95,7 +96,8 @@ void AboutDialog::initializeEnvironmentData()
 {
 	ui->tableWidget->setRowCount(0);
 	ui->tableWidget->setColumnCount(2);
-	ui->tableWidget->setColumnWidth(1, 1000);
+	ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
+	ui->tableWidget->verticalHeader()->setVisible(false);
 	ui->tableWidget->horizontalHeaderItem(1)->setTextAlignment(Qt::AlignLeft);
 
 	addExecuablePath();
@@ -123,17 +125,8 @@ void AboutDialog::addOsVersion()
 	ui->tableWidget->setRowCount(ui->tableWidget->rowCount() + 1);
 	ui->tableWidget->setItem(ui->tableWidget->rowCount() - 1, 0, new QTableWidgetItem(tr("Operating System")));
 #ifdef Q_OS_WIN
-	QString winVer = "Windows ";
-	if (QSysInfo::windowsVersion() == QSysInfo::WV_XP) {
-		winVer += "XP";
-	} else if (QSysInfo::windowsVersion() == QSysInfo::WV_2003) {
-		winVer += "2003";
-	} else if (QSysInfo::windowsVersion() == QSysInfo::WV_VISTA) {
-		winVer += "Vista";
-	} else if (QSysInfo::windowsVersion() == QSysInfo::WV_WINDOWS7) {
-		winVer += "7";
-	}
-	ui->tableWidget->setItem(1, 1, new QTableWidgetItem(winVer));
+	ui->tableWidget->setItem(ui->tableWidget->rowCount() - 1, 1,
+		new QTableWidgetItem(QSysInfo::prettyProductName()));
 #endif
 	QString linuxDist = "Linux";
 	QDir d("/etc");
@@ -153,15 +146,8 @@ void AboutDialog::addOsVersion()
 	ui->tableWidget->setItem(1, 1, new QTableWidgetItem(linuxDist));
 #endif
 #ifdef Q_OS_MAC
-	QString macVersion = "MacOS X ";
-	if (QSysInfo::MacVersion() == QSysInfo::MV_TIGER) {
-		macVersion += "Tiger";
-	} else if (QSysInfo::MacVersion() == QSysInfo::MV_LEOPARD) {
-		macVersion += "Leopard";
-	} else if (QSysInfo::MacVersion() == QSysInfo::MV_SNOWLEOPARD) {
-		macVersion += "Snow Leopard";
-	}
-	ui->tableWidget->setItem(1, 1, new QTableWidgetItem(macVersion));
+	ui->tableWidget->setItem(ui->tableWidget->rowCount() - 1, 1,
+		new QTableWidgetItem(QSysInfo::prettyProductName()));
 #endif
 }
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SIZES=(32 48 64 128 256)
+SIZES=(16 24 32 48 64 128 256)
 PARAMETERS="-alpha on -channel RGBA -depth 8"
 
 if [ $# -eq 0 ]

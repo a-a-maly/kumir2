@@ -9,7 +9,7 @@
 #ifndef Kumir2_draw_turtle_field_h
 #define Kumir2_draw_turtle_field_h
 
-#include <QGraphicsView>
+#include <QFrame>
 
 class QLabel;
 class QCheckBox;
@@ -22,7 +22,7 @@ class QToolButton;
 #define WIDGETS_EXPORT Q_DECL_IMPORT
 #endif
 
-class WIDGETS_EXPORT DrawNavigator : public QGraphicsView
+class WIDGETS_EXPORT DrawNavigator : public QFrame
 {
 	Q_OBJECT
 public:
@@ -55,13 +55,8 @@ signals:
 	void netStepChange(double value);
 private:
 	double Zoom;
-	QGraphicsScene *myScene;
-	QGraphicsLineItem *mainLineX, *mainLineY;
-	QGraphicsTextItem *zoomText, *zoomLab, *netLab;
-
-
+	QLabel *zoomText, *zoomLab, *netLab;
 	QCheckBox *isAutonet;
-	QLabel *isAnLabel;
 };
 
 #endif

@@ -307,7 +307,7 @@ linkLight::linkLight(QWidget *parent): QWidget(parent)
 	posX = 1;
 	posY = 1;
 	onLine = true;
-	text = trUtf8("СВЯЗЬ");
+	text = tr("СВЯЗЬ");
 }
 
 void linkLight::paintEvent(QPaintEvent *event)
@@ -492,7 +492,11 @@ void MainButton::mouseReleaseEvent(QMouseEvent *event)
 }
 
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void MainButton::enterEvent(QEnterEvent *event)
+#else
 void MainButton::enterEvent(QEvent *event)
+#endif
 {
 	Q_UNUSED(event);
 	if (!mouseOver) {

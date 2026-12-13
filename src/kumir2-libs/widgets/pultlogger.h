@@ -10,6 +10,9 @@
 #define Kumir2_pultlogger_h
 
 #include <QWidget>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEnterEvent>
+#endif
 class QLabel;
 class QFrame;
 class QDir;
@@ -236,7 +239,11 @@ protected:
 	void paintEvent(QPaintEvent *event);
 	void mousePressEvent(QMouseEvent *event);
 	void mouseReleaseEvent(QMouseEvent *event);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+	void enterEvent(QEnterEvent *event);
+#else
 	void enterEvent(QEvent *event);
+#endif
 	void leaveEvent(QEvent *event);
 
 private:

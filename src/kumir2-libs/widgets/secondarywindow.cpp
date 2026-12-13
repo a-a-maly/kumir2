@@ -1,32 +1,30 @@
 #include "secondarywindow.h"
-#include "secondarywindow_interface.h"
 #include "dockwindowplace.h"
-#include "secondarywindow_generic.h"
-#include "dockwindowplace_container.h"
 
 #include <kumir2-libs/extensionsystem/settings.h>
 
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QDockWidget>
+#include <QMainWindow>
+#include <QScreen>
 
 namespace Widgets
 {
 
 SecondaryWindow::SecondaryWindow(
 	QWidget *topLevelParent,
-	class SecondaryWindowImplementationInterface *windowContainer,
-	class SecondaryWindowImplementationInterface *dockContainer,
+	QDockWidget *dockWidget,
 	const QString &settingsKey,
-	QWidget *centralWidget
+	QWidget *centralWidget,
+	int dockRole
 ):
 	QObject(topLevelParent),
-	dockContainer_(dockContainer),
-	windowContainer_(windowContainer),
+	dockWidget_(dockWidget),
 	settingsKey_(settingsKey),
 	topLevelParent_(topLevelParent),
-	centralWidget_(centralWidget)
+	centralWidget_(centralWidget),
+	dockRole_(dockRole)
 {
-
 }
 
 SecondaryWindow *SecondaryWindow::createSecondaryWindow(
@@ -38,36 +36,49 @@ SecondaryWindow *SecondaryWindow::createSecondaryWindow(
 	const QString &settingsKey,
 	bool resizable)
 {
-	SecondaryWindowImplementationInterface *window = createWindowContainer(
-		title,
-		icon,
-		topLevelParent,
-		resizable
-	);
+	Q_UNUSED(resizable)
 
-	SecondaryWindowImplementationInterface *dock = createDockContainer(
-		title,
-		dockPlace
-	);
+	QDockWidget *dock = new QDockWidget(title, topLevelParent);
+	dock->setObjectName(settingsKey);
+	dock->setWindowTitle(title);
+	dock->setWindowIcon(icon);
+	dock->setWidget(centralWidget);
+	dock->setFeatures(QDockWidget::DockWidgetClosable
+		| QDockWidget::DockWidgetMovable
+		| QDockWidget::DockWidgetFloatable);
+	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
+
+	int role = DockWindowPlace::UnknownRole;
+	if (dockPlace) {
+		role = static_cast<int>(dockPlace->role());
+	}
+	dock->setProperty("kumirDockRole", role);
+
+	QMainWindow *mainWindow = qobject_cast<QMainWindow *>(topLevelParent);
+	if (mainWindow) {
+		const Qt::DockWidgetArea area =
+			(role == DockWindowPlace::ConsoleRole
+				|| role == DockWindowPlace::DebuggerRole)
+			? Qt::BottomDockWidgetArea
+			: Qt::RightDockWidgetArea;
+		mainWindow->addDockWidget(area, dock);
+		if (!dockPlace) {
+			// Quick reference and actor control panels start as separate
+			// windows but can be docked by dragging their title bar.
+			dock->setFloating(true);
+		}
+	} else {
+		dock->setFloating(true);
+	}
+	dock->hide();
 
 	SecondaryWindow *result = new SecondaryWindow(
-		topLevelParent,
-		window, dock, settingsKey,
-		centralWidget
-	);
-
-	if (dock) {
-		dock->setPairedContainer(window);
-		dockPlace->registerWindowHere(result);
-		window->setPairedContainer(dock);
-	}
-
-	window->getWidgetOwnership(centralWidget);
+		topLevelParent, dock, settingsKey, centralWidget, role);
 
 	const QMetaObject *meta = centralWidget->metaObject();
 	if (meta->indexOfSignal("resizeRequest(QSize)") != -1) {
 		connect(centralWidget, SIGNAL(resizeRequest(QSize)),
-			window->toWidget(), SLOT(handleResizeRequest(QSize)));
+			result, SLOT(activate()));
 	}
 	if (meta->indexOfSignal("activateRequest()") != -1) {
 		connect(centralWidget, SIGNAL(activateRequest()),
@@ -77,67 +88,41 @@ SecondaryWindow *SecondaryWindow::createSecondaryWindow(
 	return result;
 }
 
-void SecondaryWindow::changeDockPlace(DockWindowPlace *dockPlace)
+SecondaryWindowImplementationInterface *SecondaryWindow::dockContainer() const
 {
-	Q_ASSERT(dockContainer_);
-	SecondaryWindowImplementationInterface *dock =
-		createDockContainer(dockContainer_->title(), dockPlace);
-	dock->setPairedContainer(windowContainer_);
-	dockPlace->registerWindowHere(this);
-	windowContainer_->setPairedContainer(dock);
-//	QObject* old = dynamic_cast<QObject*>(dockContainer_);
-//	old->deleteLater();
-	dockContainer_ = dock;
+	return nullptr;
 }
 
-SecondaryWindowImplementationInterface *
-SecondaryWindow::createWindowContainer(
-	const QString &title,
-	const QIcon &icon,
-	QWidget *topLevelParent,
-	bool resizable
-) {
-	SecondaryWindowImplementationInterface *result = nullptr;
-	QWidget *parent = topLevelParent;
-#ifdef Q_WS_WIN32
-	parent = 0;
-#endif
-	result = new SecondaryWindowGenericImplementation(parent);
-	//          TODO create platform-specific implementations
-
-	result->setResizeble(resizable);
-	result->setTitle(title);
-	result->setIcon(icon);
-
-	return result;
+SecondaryWindowImplementationInterface *SecondaryWindow::windowContainer() const
+{
+	return nullptr;
 }
 
-SecondaryWindowImplementationInterface *
-SecondaryWindow::createDockContainer(
-	const QString &title,
-	DockWindowPlace *dockPlace
-) {
-	if (dockPlace) {
-		SecondaryWindowImplementationInterface *result =
-			new DockWindowPlaceContainer(dockPlace);
+QDockWidget *SecondaryWindow::dockWidget() const
+{
+	return dockWidget_;
+}
 
-		result->setTitle(title);
-		return result;
-	} else {
-		return nullptr;
+int SecondaryWindow::dockRole() const
+{
+	return dockRole_;
+}
+
+void SecondaryWindow::setIcon(const QIcon &icon)
+{
+	if (dockWidget_) {
+		dockWidget_->setWindowIcon(icon);
 	}
 }
 
-SecondaryWindowImplementationInterface *
-SecondaryWindow::dockContainer() const
+void SecondaryWindow::changeDockPlace(DockWindowPlace *dockPlace)
 {
-	return dockContainer_;
-}
-
-SecondaryWindowImplementationInterface *
-SecondaryWindow::windowContainer() const
-{
-	return windowContainer_;
+	if (dockPlace) {
+		dockRole_ = static_cast<int>(dockPlace->role());
+		if (dockWidget_) {
+			dockWidget_->setProperty("kumirDockRole", dockRole_);
+		}
+	}
 }
 
 const QString &SecondaryWindow::settingsKey() const
@@ -147,116 +132,56 @@ const QString &SecondaryWindow::settingsKey() const
 
 void SecondaryWindow::activate()
 {
-	SecondaryWindowImplementationInterface *whom = currentContainer();
-	if (whom) {
-		whom->activate(QPoint(), QSize());
+	if (!dockWidget_) {
+		return;
+	}
+	if (dockWidget_->isFloating()) {
+		if (dockWidget_->isMinimized()) {
+			dockWidget_->showNormal();
+		}
+		dockWidget_->show();
+		dockWidget_->raise();
+		dockWidget_->activateWindow();
+	} else {
+		dockWidget_->show();
+		dockWidget_->raise();
 	}
 }
 
 bool SecondaryWindow::isSeparateWindow() const
 {
-	return currentContainer() == windowContainer();
-}
-
-SecondaryWindowImplementationInterface *
-SecondaryWindow::currentContainer() const
-{
-	SecondaryWindowImplementationInterface *result = nullptr;
-	if (windowContainer_ && windowContainer_->hasWidgetOwnership()) {
-		result = windowContainer_;
-	} else if (dockContainer_ && dockContainer_->hasWidgetOwnership()) {
-		result = dockContainer_;
-	}
-	return result;
+	return dockWidget_ && dockWidget_->isFloating();
 }
 
 void SecondaryWindow::updateSettings(
 	ExtensionSystem::SettingsPtr settings,
-	const QStringList &
+	const QStringList &keys
 ) {
-	saveState();
+	if (settings_ && settings != settings_) {
+		saveState();
+	}
 	settings_ = settings;
-	restoreState();
+	Q_UNUSED(keys)
 }
 
 static const char *WindowSize = "/WindowSize";
 static const char *WindowPos = "/WindowPos";
-static const char *DockSize = "/DockSize";
 static const char *IsDocked = "/IsDocked";
-static const char *IsDockVisible = "/IsDockVisible";
 
 void SecondaryWindow::saveState()
 {
-	if (!settings_) {
+	if (!settings_ || !dockWidget_ || !dockWidget_->isFloating()) {
 		return;
 	}
-	if (windowContainer_) {
-		settings_->setValue(settingsKey_ + WindowSize,
-			windowContainer_->toWidget()->size());
-		settings_->setValue(settingsKey_ + WindowPos,
-			windowContainer_->toWidget()->pos());
-
-	}
-	if (dockContainer_) {
-		settings_->setValue(settingsKey_ + DockSize,
-			dockContainer_->toWidget()->size());
-		settings_->setValue(settingsKey_ + IsDockVisible,
-			dockContainer_->toWidget()->isVisible());
-		settings_->setValue(settingsKey_ + IsDocked,
-			dockContainer_ == currentContainer());
-	}
+	settings_->setValue(settingsKey_ + WindowSize, dockWidget_->size());
+	settings_->setValue(settingsKey_ + WindowPos, dockWidget_->pos());
+	settings_->setValue(settingsKey_ + IsDocked, false);
 }
 
 void SecondaryWindow::restoreState()
 {
-	if (!settings_) {
-		return;
-	}
-	if (windowContainer_) {
-		QWidget *window = windowContainer_->toWidget();
-		const QSize prefSize = centralWidget_ ? centralWidget_->sizeHint() : QSize();
-		QSize sz = settings_->value(settingsKey_ + WindowSize, prefSize).toSize();
-		QPoint ps = settings_->value(settingsKey_ + WindowPos, QPoint(-1, -1)).toPoint();
-		if (ps == QPoint(-1, -1) || ps.x() < -sz.width() || ps.y() < -16) {
-			ps = QApplication::desktop()->availableGeometry(topLevelParent_).center();
-			ps.rx() -= sz.width() / 2;
-			ps.ry() -= sz.height() / 2;
-		}
-		window->resize(sz);
-		window->move(ps);
-	}
-	bool docked = settings_->value(settingsKey_ + IsDocked, true).toBool();
-	if (dockContainer_ && docked) {
-		QWidget *w = currentContainer()->releaseWidgetOwnership();
-		dockContainer_->getWidgetOwnership(w);
-		bool dockVisible = settings_->value(settingsKey_ + IsDockVisible, false).toBool();
-		if (dockVisible) {
-			dockContainer_->activate(QPoint(), QSize());
-			if (centralWidget_) {
-				QObject *obj = centralWidget_;
-				if (-1 != obj->metaObject()->indexOfMethod("setDock(bool)")) {
-					QMetaObject::invokeMethod(obj, "setDock", Q_ARG(bool, true));
-				}
-			}
-		}
-		QWidget *dock = dockContainer_->toWidget();
-		QSize sz = settings_->value(settingsKey_ + DockSize).toSize();
-		dock->resize(sz);
-	} else {
-		QWidget *w = currentContainer()->releaseWidgetOwnership();
-		windowContainer_->getWidgetOwnership(w);
-	}
-}
-
-bool SecondaryWindow::event(QEvent *evt)
-{
-	if (QEvent::ApplicationFontChange == evt->type()) {
-		if (dockContainer()) {
-			QObject *dockTarget = dockContainer()->toWidget();
-			qApp->sendEvent(dockTarget, evt);
-		}
-	}
-	return QObject::event(evt);
+	// QMainWindow::saveState/restoreState owns the dock layout. Per-window
+	// state is only used for floating geometry and is applied on demand.
 }
 
 } // namespace Widgets

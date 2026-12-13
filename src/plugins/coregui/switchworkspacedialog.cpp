@@ -48,9 +48,10 @@ void SwitchWorkspaceDialog::setMessage(SwitchWorkspaceDialog::Message message)
 {
 	const QString css =
 		"<style type='text/css'>"
-		".main { font-size: 11pt; }"
-		".heading { font-size: 12pt; font-weight: bold; text-align: left; }"
-		".code { font-family: monospace; font-weight: bold;}"
+		"body { margin: 0; }"
+		".main { margin: 0 0 0.6em 0; }"
+		".heading { font-size: 1.15em; font-weight: bold; margin: 0 0 0.6em 0; }"
+		".code { font-family: monospace; font-weight: bold; }"
 		"</style>";
 	const QString heading = tr("<p class='heading'>Choose working directory</p>");
 	QString text = tr("<p class='main'>Working directory is a place to access files within your program using <span class='code'>WORKING_DIRECTORY</span> location.</p>");

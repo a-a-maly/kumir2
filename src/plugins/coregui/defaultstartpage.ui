@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>551</width>
-    <height>344</height>
+    <width>820</width>
+    <height>560</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -33,24 +33,30 @@
     <widget class="QWidget" name="headerBox" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout">
       <property name="spacing">
-       <number>0</number>
+       <number>12</number>
       </property>
       <property name="leftMargin">
-       <number>0</number>
+       <number>24</number>
       </property>
       <property name="topMargin">
-       <number>0</number>
+       <number>18</number>
       </property>
       <property name="rightMargin">
-       <number>0</number>
+       <number>24</number>
       </property>
       <property name="bottomMargin">
-       <number>0</number>
+       <number>12</number>
       </property>
       <item>
        <widget class="QLabel" name="headerText">
         <property name="text">
          <string>TextLabel</string>
+        </property>
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
         </property>
        </widget>
       </item>
@@ -59,6 +65,9 @@
    </item>
    <item>
     <widget class="QScrollArea" name="centralViewScroll">
+     <property name="frameShape">
+      <enum>QFrame::NoFrame</enum>
+     </property>
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
@@ -67,49 +76,58 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>549</width>
-        <height>314</height>
+        <width>820</width>
+        <height>500</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
        <property name="spacing">
-        <number>0</number>
+        <number>16</number>
        </property>
        <property name="leftMargin">
-        <number>0</number>
+        <number>24</number>
        </property>
        <property name="topMargin">
-        <number>0</number>
+        <number>16</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>24</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>24</number>
        </property>
        <item>
         <widget class="QWidget" name="centralView" native="true">
          <layout class="QGridLayout" name="centralViewLayout">
           <property name="leftMargin">
-           <number>10</number>
+           <number>0</number>
           </property>
           <property name="topMargin">
-           <number>10</number>
+           <number>0</number>
           </property>
           <property name="rightMargin">
-           <number>10</number>
+           <number>0</number>
           </property>
           <property name="bottomMargin">
-           <number>10</number>
+           <number>0</number>
           </property>
-          <property name="spacing">
-           <number>10</number>
+          <property name="horizontalSpacing">
+           <number>24</number>
+          </property>
+          <property name="verticalSpacing">
+           <number>24</number>
           </property>
           <item row="0" column="0">
            <widget class="QWidget" name="programsBox" native="true">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
             <layout class="QVBoxLayout" name="verticalLayout_2">
              <property name="spacing">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="leftMargin">
               <number>0</number>
@@ -131,7 +149,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="btnNewProgram">
+              <widget class="QCommandLinkButton" name="btnNewProgram">
                <property name="cursor">
                 <cursorShape>PointingHandCursor</cursorShape>
                </property>
@@ -141,7 +159,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="btnLoadProgram">
+              <widget class="QCommandLinkButton" name="btnLoadProgram">
                <property name="cursor">
                 <cursorShape>PointingHandCursor</cursorShape>
                </property>
@@ -160,13 +178,13 @@
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_6">
                 <property name="spacing">
-                 <number>0</number>
+                 <number>2</number>
                 </property>
                 <property name="leftMargin">
                  <number>0</number>
                 </property>
                 <property name="topMargin">
-                 <number>0</number>
+                 <number>4</number>
                 </property>
                 <property name="rightMargin">
                  <number>0</number>
@@ -195,9 +213,15 @@
           </item>
           <item row="0" column="1">
            <widget class="QWidget" name="coursesBox" native="true">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
             <layout class="QVBoxLayout" name="verticalLayout_3">
              <property name="spacing">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="leftMargin">
               <number>0</number>
@@ -219,7 +243,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="btnShowCourses">
+              <widget class="QCommandLinkButton" name="btnShowCourses">
                <property name="cursor">
                 <cursorShape>PointingHandCursor</cursorShape>
                </property>
@@ -238,13 +262,13 @@
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_7">
                 <property name="spacing">
-                 <number>0</number>
+                 <number>2</number>
                 </property>
                 <property name="leftMargin">
                  <number>0</number>
                 </property>
                 <property name="topMargin">
-                 <number>0</number>
+                 <number>4</number>
                 </property>
                 <property name="rightMargin">
                  <number>0</number>
@@ -273,9 +297,15 @@
           </item>
           <item row="0" column="2">
            <widget class="QWidget" name="helpBox" native="true">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
             <layout class="QVBoxLayout" name="verticalLayout_4">
              <property name="spacing">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="leftMargin">
               <number>0</number>
@@ -297,7 +327,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="btnShowHelp">
+              <widget class="QCommandLinkButton" name="btnShowHelp">
                <property name="cursor">
                 <cursorShape>PointingHandCursor</cursorShape>
                </property>
@@ -316,13 +346,13 @@
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_8">
                 <property name="spacing">
-                 <number>0</number>
+                 <number>2</number>
                 </property>
                 <property name="leftMargin">
                  <number>0</number>
                 </property>
                 <property name="topMargin">
-                 <number>0</number>
+                 <number>4</number>
                 </property>
                 <property name="rightMargin">
                  <number>0</number>
@@ -360,7 +390,7 @@
          <property name="sizeHint" stdset="0">
           <size>
            <width>20</width>
-           <height>45</height>
+           <height>0</height>
           </size>
          </property>
         </spacer>
@@ -368,9 +398,6 @@
       </layout>
      </widget>
     </widget>
-   </item>
-   <item>
-    <widget class="QWidget" name="footerBox" native="true"/>
    </item>
   </layout>
  </widget>

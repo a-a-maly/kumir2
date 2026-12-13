@@ -5,6 +5,7 @@
 #include <QSharedPointer>
 
 class QIcon;
+class QDockWidget;
 
 #ifdef WIDGETS_LIBRARY
 #define WIDGETS_EXPORT Q_DECL_EXPORT
@@ -27,10 +28,15 @@ class WIDGETS_EXPORT SecondaryWindow : public QObject
 {
 	Q_OBJECT
 public:
+	// Legacy accessors kept for source compatibility. The modern docking
+	// backend uses a single QDockWidget, so these return null.
 	SecondaryWindowImplementationInterface *dockContainer() const;
 	SecondaryWindowImplementationInterface *windowContainer() const;
 
 	const QString &settingsKey() const;
+
+	QDockWidget *dockWidget() const;
+	int dockRole() const;
 
 	static SecondaryWindow *createSecondaryWindow(
 		QWidget *centralWidget,
@@ -44,8 +50,7 @@ public:
 
 	void changeDockPlace(DockWindowPlace *dockPlace);
 	bool isSeparateWindow() const;
-
-signals:
+	void setIcon(const QIcon &icon);
 
 public slots:
 	void activate();
@@ -56,39 +61,21 @@ public slots:
 	void saveState();
 	void restoreState();
 
-private /*methods*/:
-	bool event(QEvent *evt);
-
+private:
 	explicit SecondaryWindow(
 		QWidget *topLevelParent,
-		SecondaryWindowImplementationInterface *windowContainer,
-		SecondaryWindowImplementationInterface *dockContainer,
+		QDockWidget *dockWidget,
 		const QString &settingsKey,
-		QWidget *centralWidget
+		QWidget *centralWidget,
+		int dockRole
 	);
 
-	static SecondaryWindowImplementationInterface *createWindowContainer(
-		const QString &title,
-		const QIcon &icon,
-		QWidget *topLevelParent,
-		bool resizable
-	);
-
-	static SecondaryWindowImplementationInterface *createDockContainer(
-		const QString &title,
-		DockWindowPlace *dockPlace
-	);
-
-	SecondaryWindowImplementationInterface *currentContainer() const;
-
-private /*fields*/:
-	SecondaryWindowImplementationInterface *dockContainer_;
-	SecondaryWindowImplementationInterface *windowContainer_;
+	QDockWidget *dockWidget_;
 	QString settingsKey_;
 	ExtensionSystem::SettingsPtr settings_;
 	QWidget *topLevelParent_;
 	QWidget *centralWidget_;
-
+	int dockRole_;
 };
 
 } // namespace Widgets

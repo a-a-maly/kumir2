@@ -24,6 +24,12 @@ ActionProxy::ActionProxy(QAction *target, QObject *parent)
 void ActionProxy::handleTargetChanged()
 {
 	setEnabled(target_->isEnabled());
+	setIcon(target_->icon());
+	if (!target_->text().isEmpty()) {
+		setText(target_->text());
+	}
+	setIconText(target_->iconText());
+	setToolTip(target_->toolTip());
 	if (isCheckable()) {
 		setChecked(target_->isChecked());
 	}

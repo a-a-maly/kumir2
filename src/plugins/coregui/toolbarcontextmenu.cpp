@@ -8,7 +8,7 @@
 #include <QPainter>
 #include <QStyleOptionMenuItem>
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QMenuBar>
 #include <QToolBar>
 #include <QGridLayout>
@@ -281,7 +281,6 @@ void ToolbarContextMenu::paintEvent(QPaintEvent *event)
 	menuOpt.state = QStyle::State_None;
 	menuOpt.checkType = QStyleOptionMenuItem::NotCheckable;
 	menuOpt.maxIconWidth = 0;
-	menuOpt.tabWidth = 0;
 	style()->drawPrimitive(QStyle::PE_PanelMenu, &menuOpt, &p, this);
 	QWidget::paintEvent(event);
 	const int fw = style()->pixelMetric(QStyle::PM_MenuPanelWidth, 0, this);
@@ -340,8 +339,8 @@ void ToolbarContextMenu::showMe()
 	}
 
 	QRect contextRect(position, size());
-	QDesktopWidget *screen = qApp->desktop();
-	QRect screenRect = screen->availableGeometry(this);
+	QScreen *screen = this->screen();
+	QRect screenRect = screen ? screen->availableGeometry() : QRect();
 	if (contextRect.right() > screenRect.right()) {
 		contextRect.moveRight(screenRect.right());
 	}

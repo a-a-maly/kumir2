@@ -1,22 +1,29 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Generator: Adobe Illustrator 15.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 width="512px" height="512px" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve">
-<path fill="#FFFFFF" d="M512,412c0,55.229-44.771,100-100,100H100C44.771,512,0,467.229,0,412V100C0,44.772,44.771,0,100,0h312
-	c55.229,0,100,44.771,100,100V412z"/>
-<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="55.2896" y1="55.29" x2="456.7108" y2="456.7112">
-	<stop  offset="0" style="stop-color:#212494"/>
-	<stop  offset="1" style="stop-color:#0D0C30"/>
-</linearGradient>
-<path fill="url(#SVGID_1_)" d="M486,386c0,55.229-44.771,100-100,100H126c-55.229,0-100-44.771-100-100V126
-	C26,70.771,70.771,26,126,26h260c55.229,0,100,44.771,100,100V386z"/>
-<g opacity="0.2">
-	<path d="M155.75,406.572V115.428h54.923v129.287l88.577-129.287h76.039L285.25,243.572l95,163h-71l-70.196-122.791l-28.381,34.812
-		v87.979H161.75H155.75L155.75,406.572z"/>
-</g>
-<g>
-	<path fill="#FFF200" d="M141.75,396.572V105.428h54.923v129.287l88.577-129.287h76.039L271.25,233.572l95,163h-71l-70.196-122.791
-		l-28.381,34.812v87.979H147.75H141.75L141.75,396.572z"/>
-</g>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="56" y1="40" x2="456" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="256" y1="12" x2="256" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10"/>
+      <feOffset dy="8" result="offsetBlur"/>
+      <feFlood flood-color="#000000" flood-opacity="0.28"/>
+      <feComposite in2="offsetBlur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="20" y="16" width="472" height="472" rx="116" fill="url(#bg)" filter="url(#shadow)"/>
+  <rect x="20" y="16" width="472" height="472" rx="116" fill="url(#gloss)"/>
+  <rect x="24" y="20" width="464" height="464" rx="112" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="5"/>
+  <path d="M180 140 V372 M180 256 L326 140 M180 256 L326 372"
+        fill="none" stroke="#ffffff" stroke-width="70"
+        stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

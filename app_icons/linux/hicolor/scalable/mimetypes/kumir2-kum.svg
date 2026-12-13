@@ -1,51 +1,32 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
-<svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   version="1.1"
-   width="16"
-   height="16"
-   id="svg2">
-  <defs
-     id="defs4" />
-  <metadata
-     id="metadata7">
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <g
-     transform="translate(0,-1036.3622)"
-     id="layer1">
-    <path
-       d="m 2.5,1036.8622 0,15 7.28125,0 3.71875,-3.6562 0,-11.3438 -11,0 z"
-       id="rect2985"
-       style="fill:#ffffff;stroke:#4d4d4d;stroke-width:0.99999994;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" />
-    <text
-       x="7.5359397"
-       y="1049.2958"
-       id="text3781"
-       xml:space="preserve"
-       style="font-size:15.82526875px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:OpenGost Type A;-inkscape-font-specification:OpenGost Type A"><tspan
-         x="7.0359397"
-         y="1049.2958"
-         dx="0"
-         id="tspan3783"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:center;letter-spacing:-1px;text-anchor:middle;font-family:OpenGost Type B;-inkscape-font-specification:OpenGost Type B">.K</tspan></text>
-    <path
-       d="m 9.7946428,1051.8622 0,-3.6607 3.7053572,0 z"
-       id="path3755"
-       style="fill:#ffffff;stroke:#4d4d4d;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" />
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="band" x1="96" y1="300" x2="416" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22C55E"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="96" y1="64" x2="416" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef2f6"/>
+    </linearGradient>
+    <clipPath id="pageClip">
+      <path d="M96 104C96 81.9 113.9 64 136 64H330L416 150V408C416 430.1 398.1 448 376 448H136C113.9 448 96 430.1 96 408Z"/>
+    </clipPath>
+  </defs>
+  <path d="M96 104C96 81.9 113.9 64 136 64H330L416 150V408C416 430.1 398.1 448 376 448H136C113.9 448 96 430.1 96 408Z"
+        fill="url(#paper)" stroke="#b8c4d0" stroke-width="10"/>
+  <g clip-path="url(#pageClip)">
+    <rect x="90" y="296" width="332" height="158" fill="url(#band)"/>
+  </g>
+  <path d="M330 64V150H416" fill="#d7e0e8" stroke="#b8c4d0" stroke-width="10" stroke-linejoin="round"/>
+  <g fill="#c9d3dd">
+    <rect x="140" y="132" width="150" height="18" rx="9"/>
+    <rect x="140" y="176" width="108" height="18" rx="9"/>
+    <rect x="140" y="220" width="176" height="18" rx="9"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M206 320V424"/>
+    <path d="M206 372L290 320"/>
+    <path d="M206 372L290 424"/>
   </g>
 </svg>

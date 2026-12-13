@@ -90,6 +90,16 @@
         <translation>Показать панель навигации</translation>
     </message>
     <message>
+        <location filename="../../../src/shared/docbookviewer/docbookview_impl.cpp" line="90"/>
+        <source>Hide</source>
+        <translation>Скрыть</translation>
+    </message>
+    <message>
+        <location filename="../../../src/shared/docbookviewer/docbookview_impl.cpp" line="91"/>
+        <source>Show</source>
+        <translation>Показать</translation>
+    </message>
+    <message>
         <location filename="../../../src/shared/docbookviewer/docbookview_impl.cpp" line="223"/>
         <source>Toggle sidebar visible</source>
         <translation>Показывать боковую панель</translation>

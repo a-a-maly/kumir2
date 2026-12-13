@@ -10,6 +10,7 @@
 #include <QToolButton>
 #include <QHBoxLayout>
 #include <QColorDialog>
+#include <QRegExp>
 
 namespace Widgets
 {
@@ -32,6 +33,11 @@ void DeclarativeSettingsPageImpl::init()
 		const DeclarativeSettingsPage::Entry &entry = entries_[key];
 		if (entry.type == DeclarativeSettingsPage::Integer) {
 			int value = settings_->value(key, entry.defaultValue).toInt();
+			// Old configurations may contain values below the valid minimum,
+			// for example zero widths. Show the default instead of clamping.
+			if (entry.minimumValue.isValid() && value < entry.minimumValue.toInt()) {
+				value = entry.defaultValue.toInt();
+			}
 			QSpinBox *control = 0;
 			if (widgets_.contains(key) && QString(widgets_[key]->metaObject()->className()) == "QSpinBox") {
 				control = qobject_cast<QSpinBox *>(widgets_[key]);
@@ -41,6 +47,9 @@ void DeclarativeSettingsPageImpl::init()
 			}
 		} else if (entry.type == DeclarativeSettingsPage::Color) {
 			QColor value = settings_->value(key, entry.defaultValue).toString();
+			if (!value.isValid()) {
+				value = QColor(entry.defaultValue.toString());
+			}
 			QToolButton *control = 0;
 			if (widgets_.contains(key) && QString(widgets_[key]->metaObject()->className()) == "QToolButton") {
 				control = qobject_cast<QToolButton *>(widgets_[key]);
@@ -50,6 +59,9 @@ void DeclarativeSettingsPageImpl::init()
 			}
 		} else if (entry.type == DeclarativeSettingsPage::Double) {
 			qreal value = settings_->value(key, entry.defaultValue).toDouble();
+			if (entry.minimumValue.isValid() && value < entry.minimumValue.toDouble()) {
+				value = entry.defaultValue.toDouble();
+			}
 			QDoubleSpinBox *control = 0;
 			if (widgets_.contains(key) && QString(widgets_[key]->metaObject()->className()) == "QDoubleSpinBox") {
 				control = qobject_cast<QDoubleSpinBox *>(widgets_[key]);
@@ -286,6 +298,8 @@ void DeclarativeSettingsPageImpl::addBoolField(const QString &key, const Declara
 void DeclarativeSettingsPageImpl::addColorField(const QString &key, const DeclarativeSettingsPage::Entry &entry)
 {
 	QToolButton *control = new QToolButton(pClass_);
+	control->setFixedSize(28, 22);
+	control->setAutoRaise(false);
 	QColor defColor(Qt::black);
 	if (entry.defaultValue.isValid()) {
 		defColor = QColor(entry.defaultValue.toString());
@@ -300,9 +314,11 @@ void DeclarativeSettingsPageImpl::addField(const QString &labelText, QWidget *co
 {
 	QWidget *c = new QWidget(pClass_);
 	QHBoxLayout *cl = new QHBoxLayout(c);
-	c->setLayout(cl);
+	cl->setContentsMargins(0, 0, 0, 0);
+	cl->setSpacing(8);
 	if (!labelText.isEmpty()) {
 		QLabel *lbl = new QLabel(labelText + ":");
+		lbl->setBuddy(controlWidget);
 		cl->addWidget(lbl);
 		cl->addStretch();
 	}
