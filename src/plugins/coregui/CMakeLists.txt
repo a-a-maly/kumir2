@@ -16,7 +16,6 @@ set(SOURCES
 	aboutdialog.cpp
 	statusbar.cpp
 	debuggerview.cpp
-	side.cpp
 	switchworkspacedialog.cpp
 	systemopenfilesettings.cpp
 	guisettingspage.cpp
@@ -50,7 +49,6 @@ set(MOC_HEADERS
 	tabwidgetelement.h
 	statusbar.h
 	debuggerview.h
-	side.h
 	switchworkspacedialog.h
 	systemopenfilesettings.h
 	guisettingspage.h

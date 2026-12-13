@@ -19,6 +19,16 @@ class EditorInterface
 {
 public:
 	virtual QFont defaultEditorFont() const = 0;
+	virtual void setUseKTextEditor(bool enabled)
+	{
+		Q_UNUSED(enabled);
+	}
+
+	/** True when this backend was built with the KTextEditor support. */
+	virtual bool isKTextEditorAvailable() const
+	{
+		return false;
+	}
 
 	virtual Editor::InstanceInterface *loadDocument(
 		QIODevice *device,

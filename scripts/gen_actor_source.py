@@ -1126,11 +1126,11 @@ class SettingsEntry:
         else:
             default = unicode(self._default)
         if self._minimum is None:
-            minimum = "QVariant::Invalid"
+            minimum = "QVariant()"
         else:
             minimum = unicode(self._minimum)
         if self._maximum is None:
-            maximum = "QVariant::Invalid"
+            maximum = "QVariant()"
         else:
             maximum = unicode(self._maximum)
         items = "QStringList()";

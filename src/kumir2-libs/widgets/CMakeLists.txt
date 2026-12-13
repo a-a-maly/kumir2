@@ -11,13 +11,10 @@ set(SOURCES
 	pultlogger.cpp
 	draw_turtle_field.cpp
 	dockwindowplace.cpp
-	dockwindowplace_impl.cpp
-	dockwindowplace_container.cpp
 	multipagedialog.cpp
 	multipagedialog_impl.cpp
 	declarativesettingspage.cpp
 	declarativesettingspage_impl.cpp
-	secondarywindow_generic.cpp
 	utf8textbrowser.cpp
 	iconprovider.cpp
 	flowlayout.cpp
@@ -31,13 +28,10 @@ set(MOC_HEADERS
 	secondarywindow.h
 	draw_turtle_field.h
 	dockwindowplace.h
-	dockwindowplace_container.h
-	dockwindowplace_impl.h
 	multipagedialog.h
 	multipagedialog_impl.h
 	declarativesettingspage.h
 	declarativesettingspage_impl.h
-	secondarywindow_generic.h
 )
 
 kumir2_wrap_cpp(MOC_SOURCES ${MOC_HEADERS})

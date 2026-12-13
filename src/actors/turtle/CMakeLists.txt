@@ -1,7 +1,11 @@
 project(ActorTurtle)
 #cmake_minimum_required(VERSION 3.0)
 #find_package(Kumir2 REQUIRED)
-kumir2_use_qt(Core Gui Svg)
+if(${USE_QT} EQUAL 6)
+  kumir2_use_qt(Core Gui Svg SvgWidgets)
+else()
+  kumir2_use_qt(Core Gui Svg)
+endif()
 
 set(SOURCES
 	turtlemodule.cpp
