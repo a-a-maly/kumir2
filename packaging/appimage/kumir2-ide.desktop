@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Exec=kumir2-ide %F
+Name=Kumir 2
+Name[ru]=Кумир 2
+GenericName=Programming environment
+GenericName[ru]=Среда программирования
+Comment=Educational programming environment for the Kumir language
+Comment[ru]=Учебная среда программирования на языке Кумир
+Icon=kumir2-ide
+Terminal=false
+StartupWMClass=kumir2-ide
+Categories=Education;Programming;IDE;
+MimeType=application/vnd.niisi.kumir2.program;application/vnd.niisi.kumir2.bytecode;
+Keywords=programming;education;kumir;algorithm;
+Keywords[ru]=программирование;образование;кумир;алгоритм;
