@@ -17,16 +17,26 @@ Run `remove-unstable-modules-v.X.X.X.sh` before bundling source package.
 Build requirements (Linux)
 --------------------------
 
-1. CMake version at least 2.8.11
-2. Python interpreter version at least 2.7.0
-3. Qt4 SDK version at least 4.7.0. It is possible to build using Qt5 (>= 5.3.0)
-4. ZLib development files
-5. Boost 1.54.0 development files. Required Boost files are bundled into
+1. CMake version at least 3.10
+2. Python interpreter version at least 3.6
+3. Qt 6 SDK with the Core, Gui, Widgets, Network, PrintSupport, Svg, Xml,
+   DBus, Concurrent and Core5Compat modules
+4. KDE Frameworks 6 development files: KTextEditor, KSyntaxHighlighting,
+   KF6 CoreAddons and KF6 XmlGui
+5. ZLib development files
+6. Boost 1.54.0 development files. Required Boost files are bundled into
 this repository, but you can use your distribution provided package by 
 deleting `src/3rdparty/boost-1.54.0`
-6. LLVM development files version at least 3.4 are optional to build native code
+7. LLVM development files version at least 3.4 are optional to build native code
 generation feauture
-7. Python development files at least 3.2 in case of building branch `python`
+8. Python development files at least 3.2 in case of building branch `python`
+
+Qt 6 is the default and supported configuration. Qt 5 support is kept in the
+build scripts but is not tested.
+
+The KTextEditor-based editor needs KDE Frameworks 6 and is enabled by default
+on Linux. Elsewhere it is off by default; pass `-DKUMIR2_WITH_KTEXTEDITOR=ON`
+to build it, or `-DKUMIR2_WITH_KTEXTEDITOR=OFF` to use the legacy editor only.
 
 Build requirements (Windows)
 ----------------------------
@@ -52,27 +62,38 @@ toolchain*
 Build and source-install instructions (Linux)
 ---------------------------------------------
 
-Meet all requirements (see above)
+Meet all requirements (see above).
 
-Run cmake in separate directory: 
+Configure and build out of tree with Ninja:
 ```
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake -S . -B build -G Ninja \
+    -DUSE_QT=6 \
+    -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
 ```
 
-If you want to use Qt5 instead of Qt4, pass `-DUSE_QT=5` option to cmake.
+The IDE binary is `build/bin/kumir2-ide`.
 
-Run make:
+To install into `/usr/local` run:
 ```
-make
+cmake --install build
 ```
-This will build entire project into `build/Release` directory.
 
-To install in `/usr/local/` prefix run `make install`.
+Pass `-DCMAKE_INSTALL_PREFIX=` to cmake for a custom prefix.
 
-In order to provide custom prefix, you can pass option
-`-DCMAKE_INSTALL_PREFIX=` to cmake.
+The default editor uses KTextEditor. The legacy editor backend can be
+selected in the settings; the `Application/UseNewEditor` key in the
+`CoreGUI.conf` settings file switches between them.
+
+AppImage (Linux)
+----------------
+
+A portable AppImage can be built after a release build with:
+```
+APPIMAGE_EXTRACT_AND_RUN=1 scripts/appimage/build-appimage.sh
+```
+
+See `packaging/appimage/README.md` for tool requirements and details.
 
 Build instructions (Windows)
 ----------------------------
