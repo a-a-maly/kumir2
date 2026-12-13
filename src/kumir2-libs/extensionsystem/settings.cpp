@@ -16,7 +16,11 @@ Settings::Settings(const QString & pluginName) :
 	mutex_(new QMutex)
 {
 #if QT_VERSION >= 0x050000
-	static const QString DataLocation = QStandardPaths::standardLocations(QStandardPaths::DataLocation).at(0);
+	const QStringList dataLocations =
+		QStandardPaths::standardLocations(QStandardPaths::AppLocalDataLocation);
+	static const QString DataLocation = dataLocations.isEmpty()
+		? QDir::homePath()
+		: dataLocations.at(0);
 #else
 	static const QString DataLocation = QDesktopServices::storageLocation(QDesktopServices::DataLocation);
 #endif
@@ -31,7 +35,9 @@ Settings::Settings(const QString & pluginName) :
 	QSettings *sett = new QSettings(scope, pluginName);
 #endif
 	qsettings_.reset(sett);
+#if QT_VERSION < 0x060000
 	qsettings_->setIniCodec("UTF-8");
+#endif
 	settingsFile_ = qsettings_->fileName();
 }
 
@@ -79,7 +85,9 @@ void Settings::changeWorkingDirectory(const QString &workDirPath)
 	const QString settingsFileName =
 			workDirPath + "/.settings/" + pluginName_ + ".conf";
 	QSettings * sett = new QSettings(settingsFileName, QSettings::IniFormat);
+#if QT_VERSION < 0x060000
 	sett->setIniCodec("UTF-8");
+#endif
 
 	qsettings_.reset(sett);
 	settingsFile_ = qsettings_->fileName();
@@ -109,7 +117,7 @@ QString defaultSettingsScope()
 	static const QString result = "kumir2";
 	return result;
 #else
-	QString appLauncher = QDir::fromNativeSeparators(qApp->arguments().at(0));
+	QString appLauncher = QDir::fromNativeSeparators(qApp->arguments().value(0));
 	QString appName = QFileInfo(appLauncher).fileName();
 
 	if (appName.endsWith(".exe")) {

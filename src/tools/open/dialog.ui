@@ -22,11 +22,6 @@
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="QLabel" name="label">
-     <property name="font">
-      <font>
-       <pointsize>14</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>Установлено несколько вариантов системы Кумир. В каком открыть файл?</string>
      </property>
@@ -37,11 +32,6 @@
    </item>
    <item>
     <widget class="QComboBox" name="comboBox">
-     <property name="font">
-      <font>
-       <pointsize>13</pointsize>
-      </font>
-     </property>
      <property name="iconSize">
       <size>
        <width>32</width>

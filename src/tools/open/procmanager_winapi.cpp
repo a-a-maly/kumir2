@@ -1,5 +1,8 @@
 #include "procmanager_winapi.h"
 
+#ifndef NOMINMAX
+#  define NOMINMAX
+#endif
 #include <Windows.h>
 #include <Psapi.h>
 
@@ -20,6 +23,9 @@ Pid ProcManagerWindows::find(const QString &executable)
 	EnumProcesses(processIds, cb, &bytesReturned);
 
 	size_t numberOfProcesses = bytesReturned / sizeof(DWORD);
+	if (numberOfProcesses > 2048u) {
+		numberOfProcesses = 2048u;
+	}
 
 	for (size_t i = 0u; i < numberOfProcesses; i++) {
 		DWORD pid = processIds[i];

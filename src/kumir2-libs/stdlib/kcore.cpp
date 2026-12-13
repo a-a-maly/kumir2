@@ -116,23 +116,21 @@ std::deque<String> Core::splitString(
 	bool skipEmptyParts
 ) {
 	std::deque<String> result;
-	size_t prev_index;
-	prev_index = 0;
+	size_t start = 0;
 	while (true) {
-		size_t cur_index = s.find(sep, prev_index);
-		if (cur_index == s.npos) {
+		size_t cur_index = s.find(sep, start);
+		const bool last = (cur_index == s.npos);
+		if (last) {
 			cur_index = s.length();
 		}
-		size_t length = cur_index - prev_index;
-		if (length == 0 && !skipEmptyParts) {
-			result.push_back(String());
-		} else if (length > 0) {
-			result.push_back(s.substr(prev_index, length));
+		size_t length = cur_index - start;
+		if (length > 0 || !skipEmptyParts) {
+			result.push_back(s.substr(start, length));
 		}
-		prev_index = cur_index + 1;
-		if (prev_index >= s.length()) {
+		if (last) {
 			break;
 		}
+		start = cur_index + 1;
 	}
 	return result;
 }
@@ -280,6 +278,9 @@ void StringUtils::remove(String &s, int pos, int count)
 	if (count == 0) {
 		return;
 	}
+	if (pos - 1 >= (int)(s.length())) {
+		return;
+	}
 	if (pos - 1 + count > (int)(s.length())) {
 		s.resize(static_cast<size_t>(pos - 1));
 	} else {
@@ -293,6 +294,9 @@ void StringUtils::replace(
 	const String &newSubstr,
 	bool all
 ) {
+	if (oldSubstr.empty()) {
+		return;
+	}
 	size_t pos = 0;
 	while (true) {
 		pos = s.find(oldSubstr, pos);

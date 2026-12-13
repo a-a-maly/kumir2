@@ -57,7 +57,9 @@ KumirRunPlugin::KumirRunPlugin() :
 	console_(nullptr),
 	gui_(nullptr),
 	simulatedInputBuffer_(nullptr),
-	simulatedOutputBuffer_(nullptr)
+	defaultInputBuffer_(nullptr),
+	simulatedOutputBuffer_(nullptr),
+	defaultOutputBuffer_(nullptr)
 {
 	connect(this, SIGNAL(finishInput(QVariantList)), pRun_, SIGNAL(finishInput(QVariantList)));
 
@@ -307,7 +309,8 @@ QVariant KumirRunPlugin::getLocalTableValue(
 	QVariant result;
 	int kIndeces[4];
 	kIndeces[3] = indeces.size();
-	for (int i = 0; i < indeces.size(); i++) {
+	const int count = qMin(indeces.size(), 3);
+	for (int i = 0; i < count; i++) {
 		kIndeces[i] = indeces[i];
 	}
 	pRun_->lockVMMutex();
@@ -358,7 +361,8 @@ QVariant KumirRunPlugin::getGlobalTableValue(
 	QVariant result;
 	int kIndeces[4];
 	kIndeces[3] = indeces.size();
-	for (int i = 0; i < indeces.size(); i++) {
+	const int count = qMin(indeces.size(), 3);
+	for (int i = 0; i < count; i++) {
 		kIndeces[i] = indeces[i];
 	}
 	pRun_->lockVMMutex();
@@ -441,7 +445,9 @@ bool KumirRunPlugin::isTestingRun() const
 
 void KumirRunPlugin::terminate()
 {
-	common_->call.terminate();
+	if (common_) {
+		common_->call.terminate();
+	}
 	if (gui_) {
 		gui_->delay.stop();
 	}
@@ -539,6 +545,12 @@ KumirRunPlugin::~KumirRunPlugin()
 	}
 	if (common_) {
 		delete common_;
+	}
+	if (simulatedInputBuffer_) {
+		delete simulatedInputBuffer_;
+	}
+	if (simulatedOutputBuffer_) {
+		delete simulatedOutputBuffer_;
 	}
 }
 
@@ -730,7 +742,7 @@ QString KumirRunPlugin::initialize(
 	}
 
 	if (ExtensionSystem::PluginManager::instance()->startupModule() == this) {
-		if (runtimeArguments.hasFlag(QChar('p'))) {
+		if (runtimeArguments.hasFlag(QChar('p')) && console_) {
 			console_->returnMainValue.setQuietMode(true);
 			console_->getMainArgument.setQuietMode(true);
 		}

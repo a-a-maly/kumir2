@@ -1,6 +1,9 @@
 #include <vm_abstract_handlers.h>
 
 #if defined(WIN32) || defined(_WIN32)
+#   ifndef NOMINMAX
+#       define NOMINMAX
+#   endif
 #   include <windows.h>
 #else
 #   include <unistd.h>

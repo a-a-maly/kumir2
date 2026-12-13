@@ -42,7 +42,7 @@ bool PluginManagerImpl::extractRuntimeParametersForPlugin(const KPlugin *plugin,
 	}
 
 	// Eat unnamed parameters in case if plugin is startup module
-	if (plugin == objects.last()) {
+	if (!objects.isEmpty() && plugin == objects.last()) {
 		CommandLineParameter *chain = nullptr;
 		for (int i = 0; i < parameters.data_.size(); i++) {
 			CommandLineParameter &param = parameters.data_[i];
@@ -65,6 +65,7 @@ bool PluginManagerImpl::extractRuntimeParametersForPlugin(const KPlugin *plugin,
 				false);
 			param.value_ = unnamedProgramArguments.front();
 			unnamedProgramArguments.pop_front();
+			parameters.data_.append(param);
 		}
 	}
 
@@ -191,8 +192,9 @@ QString PluginManagerImpl::loadPlugin(PluginSpec spec, const QList<PluginSpec> &
 	}
 	KPlugin *plugin = qobject_cast<KPlugin *>(loader.instance());
 	if (!plugin) {
-		return QString("Plugin %1 is not valid (does not implement interface KPlugin)");
 		loader.unload();
+		return QString("Plugin %1 is not valid (does not implement interface KPlugin)")
+			.arg(QString::fromLatin1(spec.name));
 	}
 	plugin->createPluginSpec();
 	plugin->_pluginSpec.arguments = spec.arguments;
@@ -297,7 +299,7 @@ QString PluginManagerImpl::parsePluginsRequest(const QByteArray &templ, QList<Pl
 	plugins << cur;
 	int starts = 0;
 	// Qt bug !!! Use STL instead and then convert back to QList
-	std::list<PluginSpec> stdPlugins = plugins.toStdList();
+	std::list<PluginSpec> stdPlugins(plugins.begin(), plugins.end());
 	std::list<PluginSpec>::iterator it = stdPlugins.begin();
 	while (it != stdPlugins.end()) {
 		PluginSpec p = (*it);
@@ -325,7 +327,7 @@ QString PluginManagerImpl::parsePluginsRequest(const QByteArray &templ, QList<Pl
 			++it;
 		}
 	}
-	plugins = QList<PluginSpec>::fromStdList(stdPlugins);
+	plugins = QList<PluginSpec>(stdPlugins.begin(), stdPlugins.end());
 	for (int i = 0; i < plugins.size(); i++) {
 		if (plugins[i].main) {
 			starts ++;

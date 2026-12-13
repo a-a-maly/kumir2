@@ -280,8 +280,12 @@ bool Files::canOpenForRead(const String &fileName)
 #if defined(WIN32) || defined(_WIN32)
 	return exist(fileName); // TODO implement me
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
+	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 4 + 1, sizeof(char)));
+	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 4 + 1);
+	if (pl == (size_t)-1) {
+		free(path);
+		return false;
+	}
 	path[pl] = '\0';
 	struct stat st;
 	int res = stat(path, &st);
@@ -310,8 +314,12 @@ bool Files::canOpenForWrite(const String &fileName)
 	return true; // TODO implement me
 #else
 
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
+	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 4 + 1, sizeof(char)));
+	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 4 + 1);
+	if (pl == (size_t)-1) {
+		free(path);
+		return false;
+	}
 	path[pl] = '\0';
 	struct stat st;
 	int res = stat(path, &st);
@@ -320,30 +328,34 @@ bool Files::canOpenForWrite(const String &fileName)
 	bool writeAsGroup = false;
 	bool writeAsOther = false;
 	if (exists) {
-		bool w = st.st_mode & S_IRUSR;
-		bool g = st.st_mode & S_IRGRP;
-		bool o = st.st_mode & S_IROTH;
+		bool w = st.st_mode & S_IWUSR;
+		bool g = st.st_mode & S_IWGRP;
+		bool o = st.st_mode & S_IWOTH;
 		writeAsOwner = w && getuid() == st.st_uid;
 		writeAsGroup = g && getgid() == st.st_gid;
 		writeAsOther = o;
 	} else if (errno == ENOENT) {
 		while (!exists) {
 			int i = 0;
-			for (i = strlen(path) - 1; i >= 0; i++) {
+			const int pathLength = int(strlen(path));
+			if (pathLength == 0) {
+				break;
+			}
+			for (i = pathLength - 1; i >= 0; i--) {
 				if (path[i] == '/') {
 					path[i] = '\0';
 					break;
 				}
 			}
-			if (i == 0) {
+			if (i <= 0) {
 				break;
 			}
 			res = stat(path, &st);
 			exists = res == 0;
 			if (exists) {
-				bool w = st.st_mode & S_IRUSR;
-				bool g = st.st_mode & S_IRGRP;
-				bool o = st.st_mode & S_IROTH;
+				bool w = st.st_mode & S_IWUSR;
+				bool g = st.st_mode & S_IWGRP;
+				bool o = st.st_mode & S_IWOTH;
 				writeAsOwner = w && getuid() == st.st_uid;
 				writeAsGroup = g && getgid() == st.st_gid;
 				writeAsOther = o;
@@ -382,8 +394,12 @@ bool Files::isDirectory(const String &fileName)
 		(dwAttrib & FILE_ATTRIBUTE_DIRECTORY)
 	);
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
+	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 4 + 1, sizeof(char)));
+	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 4 + 1);
+	if (pl == (size_t)-1) {
+		free(path);
+		return false;
+	}
 	path[pl] = '\0';
 	struct stat st;
 	int res = stat(path, &st);
@@ -399,10 +415,14 @@ bool Files::mkdir(const String &fileName)
 	BOOL result = CreateDirectoryW(fileName.c_str(), NULL);
 	return result != 0;
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
+	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 4 + 1, sizeof(char)));
+	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 4 + 1);
+	if (pl == (size_t)-1) {
+		free(path);
+		return false;
+	}
 	path[pl] = '\0';
-	int res = ::mkdir(path, 0666);
+	int res = ::mkdir(path, 0777);
 	free(path);
 	bool result = (res == 0);
 	return result;
@@ -422,8 +442,12 @@ bool Files::unlink(const String &fileName)
 		}
 	}
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
+	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 4 + 1, sizeof(char)));
+	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 4 + 1);
+	if (pl == (size_t)-1) {
+		free(path);
+		return false;
+	}
 	path[pl] = '\0';
 	int res = ::unlink(path);
 	free(path);
@@ -441,8 +465,12 @@ bool Files::rmdir(const String &fileName)
 		return false;
 	}
 #else
-	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 2 + 1, sizeof(char)));
-	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 2 + 1);
+	char *path = reinterpret_cast<char *>(calloc(fileName.length() * 4 + 1, sizeof(char)));
+	size_t pl = wcstombs(path, fileName.c_str(), fileName.length() * 4 + 1);
+	if (pl == (size_t)-1) {
+		free(path);
+		return false;
+	}
 	path[pl] = '\0';
 	int res = ::rmdir(path);
 	free(path);
@@ -711,7 +739,7 @@ void Files::assignInStream(String fileName)
 void Files::assignOutStream(String fileName)
 {
 	StringUtils::trim<String, Char>(fileName);
-	if (assignedIN != stdout) {
+	if (assignedOUT != stdout) {
 		fclose(assignedOUT);
 	}
 	if (fileName.length() > 0) {
@@ -1004,7 +1032,7 @@ String IO::readString(InputStream &is)
 		is.pushLastCharBack();
 		return is.readUntil(delim);
 	}
-	Char current;
+	Char current = Char('\0');
 	String result;
 	result.reserve(10);
 	while (is.readRawChar(current)) {

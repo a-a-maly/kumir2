@@ -453,7 +453,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 			}
 			fileName = QString::fromStdWString(fileNameValue.toString());
 			if (!QFile::exists(fileName)) {
-				emit requestOutput(trUtf8("Файл %1 не существует. Введите имя еще раз.\n").arg(fileName));
+				emit requestOutput(tr("Файл %1 не существует. Введите имя еще раз.\n").arg(fileName));
 			} else {
 				break;
 			}
@@ -491,7 +491,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 				openMode = Kumir::FileType::Append;
 			}
 			if (Kumir::FileType::NotOpen == openMode) {
-				emit requestOutput(trUtf8("Неверный режим доступа. Введите еще раз.\n"));
+				emit requestOutput(tr("Неверный режим доступа. Введите еще раз.\n"));
 			} else {
 				QFileInfo fi(fileName);
 				bool enoughtPermissions = false;
@@ -501,7 +501,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 					enoughtPermissions = fi.isReadable();
 				}
 				if (!enoughtPermissions) {
-					emit requestOutput(trUtf8("Недостаточно прав для доступа к файлу. Попробуйте другой режим.\n"));
+					emit requestOutput(tr("Недостаточно прав для доступа к файлу. Попробуйте другой режим.\n"));
 				} else {
 					Kumir::FileType file = Kumir::Files::open(fileName.toStdWString(), openMode, false, 0);
 					VM::Record fileRecord = KumirVM::toRecordValue(file);
@@ -513,7 +513,7 @@ bool GetMainArgumentFunctor::inputScalarArgument(
 		return true;
 	}
 
-	message = trUtf8("Введите %1%2%3: ").arg(name).arg(indeces).arg(messageSuffix);
+	message = tr("Введите %1%2%3: ").arg(name).arg(indeces).arg(messageSuffix);
 
 	// Show message
 	emit requestOutput(message);

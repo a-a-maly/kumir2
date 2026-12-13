@@ -2,6 +2,7 @@
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 
 #include <QDebug>
+#include <QRegExp>
 
 namespace Shared
 {
@@ -52,7 +53,7 @@ bool ErrorMessages::loadMessages(const QByteArray &pluginName)
 
 	if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
 		QTextStream ts(&f);
-		ts.setCodec("UTF-8");
+		ts.setEncoding(QStringConverter::Utf8);
 		ts.setAutoDetectUnicode(true);
 		QStringList languages = readCSVRow(ts.readLine()).mid(1);
 		QList<Context> contexts;

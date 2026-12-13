@@ -10,6 +10,7 @@
 
 #include <vector>
 #include <QSet>
+#include <QRegExp>
 class QDir;
 
 namespace KumirAnalizer

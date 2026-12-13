@@ -124,7 +124,7 @@ static Bytecode::TableElem makeConstant(const ConstValue &val)
 {
 	Bytecode::TableElem e;
 	e.type = Bytecode::EL_CONST;
-	e.vtype = val.baseType.toStdList();
+	e.vtype = std::list<Bytecode::ValueType>(val.baseType.begin(), val.baseType.end());
 	e.dimension = val.dimension;
 	e.recordModuleLocalizedName = val.recordModuleName.toStdWString();
 	e.recordClassLocalizedName  = val.recordClassLocalizedName.toStdWString();
@@ -365,7 +365,7 @@ void Generator::generateExternTable()
 			const QList<AST::ModuleWPtr> &used = module->header.usedBy;
 			for (int j = 0; j < used.size(); j++) {
 				AST::ModuleWPtr reference = used[j];
-				const AST::ModuleHeader &header = reference.data()->header;
+				const AST::ModuleHeader &header = reference.toStrongRef().data()->header;
 				if (header.type == AST::ModTypeUser ||
 					header.type == AST::ModTypeUserMain ||
 					header.type == AST::ModTypeTeacher ||
@@ -500,7 +500,7 @@ void Generator::addKumirModule(int id, const AST::ModulePtr mod)
 		glob.id = quint16(i);
 		glob.name = var->name.toStdWString();
 		glob.dimension = quint8(var->dimension);
-		glob.vtype = valueType(var->baseType).toStdList();
+		glob.vtype = std::list<Bytecode::ValueType>(valueType(var->baseType).begin(), valueType(var->baseType).end());
 		glob.refvalue = valueKind(var->accessType);
 		glob.recordModuleAsciiName = var->baseType.actor ?
 			std::string(var->baseType.actor->asciiModuleName().constData()) : std::string();
@@ -515,7 +515,9 @@ void Generator::addKumirModule(int id, const AST::ModulePtr mod)
 	initElem.type = Bytecode::EL_INIT;
 	initElem.module = quint8(id);
 	initElem.moduleLocalizedName = mod->header.name.toStdWString();
-	initElem.instructions = instructions(id, -1, 0, mod->impl.initializerBody).toVector().toStdVector();
+	const QList<Bytecode::Instruction> initInstructions =
+		instructions(id, -1, 0, mod->impl.initializerBody);
+	initElem.instructions = std::vector<Bytecode::Instruction>(initInstructions.begin(), initInstructions.end());
 	if (!initElem.instructions.empty()) {
 		initElem.instructions << returnFromInit;
 	}
@@ -576,7 +578,7 @@ void Generator::addInputArgumentsMainAlgorhitm(int moduleId, int algorhitmId, co
 		loc.id = 0;
 		loc.name = tr("Function return value").toStdWString();
 		loc.dimension = 0;
-		loc.vtype = valueType(retval->baseType).toStdList();
+		loc.vtype = std::list<Bytecode::ValueType>(valueType(retval->baseType).begin(), valueType(retval->baseType).end());
 		loc.refvalue = Bytecode::VK_Plain;
 		byteCode_->d.push_back(loc);
 		varsToOut << constantValue(Bytecode::VT_int, 0, 0, QString(), QString());
@@ -593,7 +595,7 @@ void Generator::addInputArgumentsMainAlgorhitm(int moduleId, int algorhitmId, co
 		loc.id = locOffset + i;
 		loc.name = var->name.toStdWString();
 		loc.dimension = var->dimension;
-		loc.vtype = valueType(var->baseType).toStdList();
+		loc.vtype = std::list<Bytecode::ValueType>(valueType(var->baseType).begin(), valueType(var->baseType).end());
 		loc.recordModuleAsciiName = var->baseType.actor ?
 			std::string(var->baseType.actor->asciiModuleName().constData()) : std::string();
 		loc.recordModuleLocalizedName = var->baseType.actor ?
@@ -737,7 +739,7 @@ void Generator::addInputArgumentsMainAlgorhitm(int moduleId, int algorhitmId, co
 	func.module = moduleId;
 	func.moduleLocalizedName = mod->header.name.toStdWString();
 	func.name = QString::fromLatin1("@below_main").toStdWString();
-	func.instructions = instrs.toVector().toStdVector();
+	func.instructions = std::vector<Bytecode::Instruction>(instrs.begin(), instrs.end());
 	byteCode_->d.push_back(func);
 
 }
@@ -824,7 +826,7 @@ void Generator::addFunction(int id, int moduleId, Bytecode::ElemType type, const
 		loc.id = i;
 		loc.name = var->name.toStdWString();
 		loc.dimension = var->dimension;
-		loc.vtype = valueType(var->baseType).toStdList();
+		loc.vtype = std::list<Bytecode::ValueType>(valueType(var->baseType).begin(), valueType(var->baseType).end());
 		loc.refvalue = valueKind(var->accessType);
 		loc.recordModuleAsciiName = var->baseType.actor ?
 			std::string(var->baseType.actor->asciiModuleName().constData()) : std::string();
@@ -991,7 +993,7 @@ void Generator::addFunction(int id, int moduleId, Bytecode::ElemType type, const
 	ret << retturn;
 
 	QList<Bytecode::Instruction> instrs = argHandle + pre + body + post + ret;
-	func.instructions = instrs.toVector().toStdVector();
+	func.instructions = std::vector<Bytecode::Instruction>(instrs.begin(), instrs.end());
 	byteCode_->d.push_back(func);
 }
 

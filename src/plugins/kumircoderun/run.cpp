@@ -87,6 +87,8 @@ void Run::runStepOver()
 void Run::runStepIn()
 {
 	stepDoneFlag_ = false;
+	stoppingFlag_ = false;
+	ignoreLineChangeFlag_ = false;
 	breakHitFlag_ = false;
 	_runMode = Shared::RunInterface::RM_StepIn;
 	vm->setNextCallInto();
@@ -97,6 +99,7 @@ void Run::runToEnd()
 {
 	stepDoneFlag_ = false;
 	algDoneFlag_ = false;
+	stoppingFlag_ = false;
 	breakHitFlag_ = false;
 	ignoreLineChangeFlag_ = false;
 	emit lineChanged(-1, 0u, 0u);
@@ -386,6 +389,7 @@ int Run::effectiveLineNo() const
 bool Run::loadProgramFromBinaryBuffer(std::list<char> &stream, const String &filename)
 {
 	breakpoints_.clear();
+	programLoadError_.clear();
 	Kumir::EncodingError encodingError;
 	String errorMessage;
 	bool ok = vm->loadProgramFromBinaryBuffer(stream, true, filename, errorMessage);

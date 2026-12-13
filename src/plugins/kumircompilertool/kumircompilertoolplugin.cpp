@@ -137,7 +137,9 @@ void KumirCompilerToolPlugin::start()
 				": " + e.message;
 #ifdef Q_OS_WIN32
 			QTextCodec *cp866 = QTextCodec::codecForName("CP866");
-			fprintf(stderr, "%s\n", cp866->fromUnicode(errorMessage).constData());
+			fprintf(stderr, "%s\n", cp866
+				? cp866->fromUnicode(errorMessage).constData()
+				: errorMessage.toLocal8Bit().constData());
 #else
 			std::cerr << errorMessage.toLocal8Bit().data();
 #endif
@@ -166,7 +168,10 @@ void KumirCompilerToolPlugin::start()
 
 		QFile binOut(outFileName);
 
-		binOut.open(QIODevice::WriteOnly);
+		if (!binOut.open(QIODevice::WriteOnly)) {
+			qApp->setProperty("returnCode", 1);
+			return;
+		}
 		binOut.write(outData);
 		binOut.close();
 		if (mimeType.startsWith("executable") && QFile::exists(outFileName)) {
