@@ -910,4 +910,27 @@
         <translation>Установить/отменить защиту строк</translation>
     </message>
 </context>
+<context>
+    <name>Editor::KteEditorInstance</name>
+    <message>
+        <location filename="../../../src/plugins/editor/ktexteditorinstance.cpp" line="449"/>
+        <source>&amp;Edit</source>
+        <translation>&amp;Правка</translation>
+    </message>
+    <message>
+        <location filename="../../../src/plugins/editor/ktexteditorinstance.cpp" line="894"/>
+        <source>Can&apos;t open file %1 for reading</source>
+        <translation>Не могу открыть %1 для чтения</translation>
+    </message>
+    <message>
+        <location filename="../../../src/plugins/editor/ktexteditorinstance.cpp" line="1025"/>
+        <source>Can&apos;t open file %1 for writing</source>
+        <translation>Не могу открыть %1 для записи</translation>
+    </message>
+    <message>
+        <location filename="../../../src/plugins/editor/ktexteditorinstance.cpp" line="1182"/>
+        <source>Highlight line on execution</source>
+        <translation>Подсветить строку при выполнении</translation>
+    </message>
+</context>
 </TS>

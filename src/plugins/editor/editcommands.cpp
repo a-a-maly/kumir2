@@ -35,7 +35,7 @@ void InsertCommand::redo()
 	bool hardIndents = analizer &&
 		Shared::AnalizerInterface::HardIndents == analizer->plugin()->indentsBehaviour();
 	doc->insertText(text, analizer, line, pos, blankLines, blankChars);
-	QStringList lines = text.split("\n", QString::KeepEmptyParts);
+	QStringList lines = text.split("\n", Qt::KeepEmptyParts);
 	if (lines.size() > 1) {
 		int newRow = cursor->row() + lines.size() - 1;
 		int newCol = lines.last().length();
@@ -164,8 +164,9 @@ void RemoveCommand::redo()
 //            insertedSpaces = textPos-curLineText.length();
 		}
 		if (insertedSpaces) {
-			int bl;
-			doc->insertText(QString().fill(' ', insertedSpaces), analizer, cursorRow, curLineText.length(), bl, bl);
+			int bl = 0;
+			int bc = 0;
+			doc->insertText(QString().fill(' ', insertedSpaces), analizer, cursorRow, curLineText.length(), bl, bc);
 		}
 		//indentBefore = doc->indentAt(cursorRowAfter);
 		doc->removeText(removedText, analizer, line, pos, 0, 0, count);
@@ -184,7 +185,8 @@ void RemoveCommand::undo()
 	int blankLines, blankChars;
 	doc->insertText(removedText, analizer, line, pos, blankLines, blankChars);
 	if (insertedSpaces) {
-		doc->removeText(removedText, analizer, line, pos - insertedSpaces, blankLines, blankLines, insertedSpaces);
+		int removedLines = 0, removedChars = 0;
+		doc->removeText(removedText, analizer, line, pos - insertedSpaces, removedLines, removedChars, insertedSpaces);
 	}
 	cursor->setRow(cursorRow);
 	cursor->setColumn(cursorCol);
@@ -274,7 +276,7 @@ void RemoveBlockCommand::redo()
 			tl.selected << false;
 		}
 		if (analizer) {
-			tl.highlight = analizer->lineProp(i, tl.text).toList();
+			tl.highlight = QList<Shared::LexemType>(analizer->lineProp(i, tl.text).begin(), analizer->lineProp(i, tl.text).end());
 		} else
 			for (int j = 0; j < tl.text.length(); j++) {
 				tl.highlight << Shared::LxTypeEmpty;
@@ -305,7 +307,7 @@ void RemoveBlockCommand::undo()
 			tl.selected << false;
 		}
 		if (analizer) {
-			tl.highlight = analizer->lineProp(i, tl.text).toList();
+			tl.highlight = QList<Shared::LexemType>(analizer->lineProp(i, tl.text).begin(), analizer->lineProp(i, tl.text).end());
 		} else
 			for (int j = 0; j < tl.text.length(); j++) {
 				tl.highlight << Shared::LxTypeEmpty;
@@ -378,7 +380,7 @@ void InsertBlockCommand::redo()
 			tl.selected << false;
 		}
 		if (analizer) {
-			tl.highlight = analizer->lineProp(i, tl.text).toList();
+			tl.highlight = QList<Shared::LexemType>(analizer->lineProp(i, tl.text).begin(), analizer->lineProp(i, tl.text).end());
 		} else {
 			for (int j = 0; j < tl.text.length(); j++) {
 				tl.highlight << Shared::LxTypeEmpty;
@@ -410,7 +412,7 @@ void InsertBlockCommand::undo()
 			tl.selected << false;
 		}
 		if (analizer) {
-			tl.highlight = analizer->lineProp(i, tl.text).toList();
+			tl.highlight = QList<Shared::LexemType>(analizer->lineProp(i, tl.text).begin(), analizer->lineProp(i, tl.text).end());
 		} else {
 			for (int j = 0; j < tl.text.length(); j++) {
 				tl.highlight << Shared::LxTypeEmpty;
@@ -560,12 +562,17 @@ ToggleCommentCommand::ToggleCommentCommand(class TextDocument *Doc,
 	cursor = Cursor;
 	analizer = Analizer;
 	fromLineInclusive = qMax(0u, FromLineInclusive);
-	toLineInclusive = qMin(doc->linesCount() - 1, ToLineInclusive);
+	toLineInclusive = doc->linesCount() == 0
+		? 0u
+		: qMin(doc->linesCount() - 1, ToLineInclusive);
 }
 
 void ToggleCommentCommand::redo()
 {
 	if (TextDocument::noUndoRedo) {
+		return;
+	}
+	if (doc->linesCount() == 0) {
 		return;
 	}
 	bool uncomment = true;
@@ -594,9 +601,10 @@ void ToggleCommentCommand::redo()
 		}
 	} else {
 		for (uint i = fromLineInclusive; i <= toLineInclusive; i++) {
-			int dummy;
+			int addedLines = 0;
+			int addedChars = 0;
 			bool was_selection = doc->at(i).text.length() > 0 && doc->at(i).selected.first();
-			doc->insertText("| ", analizer, i, 0, dummy, dummy);
+			doc->insertText("| ", analizer, i, 0, addedLines, addedChars);
 			if (was_selection) {
 				doc->at(i).selected[0] = true;
 				doc->at(i).selected[1] = true;
@@ -614,19 +622,20 @@ void ToggleCommentCommand::undo()
 	}
 	if (uncommentedLines.isEmpty()) {
 		// do uncomment
-		foreach (int i, commentedLines.toList()) {
+		foreach (int i, commentedLines.values()) {
 			QString dummy;
 			doc->removeText(dummy, analizer, i, 0, 0, 0, 2);
 		}
 	} else {
 		// do comment
 		QPair<int, int> p;
-		foreach (p, uncommentedLines.toList()) {
+		foreach (p, uncommentedLines.values()) {
 			QString c;
 			c.fill(' ', p.second);
 			c[0] = '|';
-			int dummy;
-			doc->insertText(c, analizer, p.first, 0, dummy, dummy);
+			int addedLines = 0;
+			int addedChars = 0;
+			doc->insertText(c, analizer, p.first, 0, addedLines, addedChars);
 		}
 	}
 }
@@ -695,7 +704,6 @@ QDataStream &operator>> (QDataStream &stream, InsertBlockCommand &command)
 {
 	stream >> command.row;
 	stream >> command.column;
-	stream >> command.addedLines;
 	stream >> command.addedLines;
 	stream >> command.cursorRow;
 	stream >> command.cursorCol;

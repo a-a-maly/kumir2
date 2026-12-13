@@ -14,6 +14,10 @@
 namespace Editor
 {
 
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+class KteEditorInstance;
+#endif
+
 class EditorPlugin :
 	public ExtensionSystem::KPlugin,
 	public Shared::EditorInterface
@@ -26,6 +30,9 @@ class EditorPlugin :
 public:
 	friend class EditorInstance;
 	friend class EditorPlane;
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	friend class KteEditorInstance;
+#endif
 	EditorPlugin();
 	~EditorPlugin();
 
@@ -33,6 +40,9 @@ public:
 		const QString &canonicalLanguageName = "",
 		const QString &documentDir = ""
 	);
+	void setUseKTextEditor(bool enabled) override;
+	bool isKTextEditorAvailable() const override;
+	bool useKTextEditor() const { return useKTextEditor_; }
 
 	Shared::Editor::InstanceInterface *loadDocument(
 		QIODevice *device,
@@ -82,7 +92,7 @@ protected:
 
 	void createPluginSpec();
 
-	void connectGlobalSignalsToEditor(class EditorInstance *editor);
+	void connectGlobalSignalsToEditor(QObject *editor);
 
 	QString initialize(const QStringList &configurationArguments,
 		const ExtensionSystem::CommandLine &);
@@ -118,6 +128,7 @@ private:
 	QVector< Ed > editors_;
 	class SettingsPage *settingsPage_;
 	bool teacherMode_;
+	bool useKTextEditor_;
 //    DocBookViewer::DocBookView * helpViewer_;
 	QString currentDirectory_;
 	mutable QFont ptMonoFont_;

@@ -236,7 +236,7 @@ void TextCursor::normalizePlainText(QString &s)
 	}
 
 	// 2. Replace leading indents
-	QStringList lines = s.split('\n', QString::KeepEmptyParts);
+	QStringList lines = s.split('\n', Qt::KeepEmptyParts);
 	const int textLength = s.length();
 	s.clear();
 	s.reserve(textLength);
@@ -437,7 +437,7 @@ void TextCursor::evaluateCommand(const KeyCommand &command)
 					QRegExp rxLineComment = editor_->analizer()->helper()
 						? editor_->analizer()->helper()->lineCommentStartLexemPattern()
 						: QRegExp();
-					QStringList lines = textToInsert.split("\n", QString::KeepEmptyParts);
+					QStringList lines = textToInsert.split("\n", Qt::KeepEmptyParts);
 					for (int i = 0; i < lines.size(); i++) {
 						QString &line = lines[i];
 						if (0 == rxLeadingSpaces.indexIn(line)) {
@@ -489,7 +489,7 @@ void TextCursor::evaluateCommand(const KeyCommand &command)
 			// Ask for a compiler
 			if (append.first.length() > 0) {
 				// If found suggesstion
-				const QStringList extraLines = append.first.split('\n', QString::KeepEmptyParts);
+				const QStringList extraLines = append.first.split('\n', Qt::KeepEmptyParts);
 				for (int i = 0; i < extraLines.size(); i++) {
 					// insert closing bracket text lines
 					QString line = extraLines[i];
@@ -522,7 +522,7 @@ void TextCursor::evaluateCommand(const KeyCommand &command)
 			}
 
 			// Try to continue line comment
-			if (prevRow >= 0 && prevRow < editor_->document()->linesCount()) {
+			if (prevRow < editor_->document()->linesCount()) {
 				const TextLine &prevLine = editor_->document()->at(prevRow);
 				if (prevLine.text.length() > 0) {
 					int i = prevLine.highlight.size() - 1;

@@ -1,4 +1,5 @@
 #include "settingspage.h"
+#include <QRegExp>
 #include "ui_settingspage.h"
 
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
@@ -6,6 +7,7 @@
 
 #include <QFileDialog>
 #include <QColorDialog>
+#include <QFontDatabase>
 
 namespace Editor
 {
@@ -74,11 +76,11 @@ SettingsPage::FreeCursorMovementType SettingsPage::DefaultFreeCursorMovement = S
 QString SettingsPage::defaultFontFamily()
 {
 	QString result = "Courier";
-#ifdef Q_WS_X11
+#ifdef Q_OS_LINUX
 	result = "DejaVu Sans Mono";
 #endif
 #ifdef Q_OS_WIN32
-	if (QSysInfo::WindowsVersion >= 0x0080) {
+	if (QFontDatabase::families().contains(QString::fromLatin1("Consolas"))) {
 		result = "Consolas";
 	}
 #endif

@@ -54,7 +54,7 @@ void TextDocument::insertText(const QString &text, const Shared::Analizer::Insta
 	tl.changed = true;
 	data_[line] = tl;
 
-	const QStringList lines = text.split("\n", QString::KeepEmptyParts);
+	const QStringList lines = text.split("\n", Qt::KeepEmptyParts);
 	if (lines.size() == 1) {
 		// Insert text fragment into line
 		data_[line].text.insert(pos, lines[0]);
@@ -684,7 +684,7 @@ static QList<Chunk> splitLineIntoChunks(const ExtensionSystem::SettingsPtr s,
 			chunk.text += screenCharacter(text[i]);
 			result.push_back(chunk);
 		} else if (result.last().format == highlight[i] &&
-			result.last().italic != (latin && !primaryAlphabetIsLatin)) {
+			result.last().italic == (latin && !primaryAlphabetIsLatin)) {
 			// Continue the same format chunk of text
 			Chunk &chunk = result.last();
 			chunk.text += screenCharacter(text[i]);
@@ -788,7 +788,7 @@ static QList<Chunk> splitLineIntoChunks(const ExtensionSystem::SettingsPtr s,
 		}
 
 		static QTextCodec *codec = QTextCodec::codecForName("CP1251");
-		d.append(codec->fromUnicode(chunk.text));
+		d.append(codec ? codec->fromUnicode(chunk.text) : chunk.text.toUtf8());
 
 		d.append("}");
 	}
@@ -845,7 +845,7 @@ QByteArray TextDocument::toRtf(uint fromLine, uint toLine) const
 	result.append(QString(
 			"{\\fonttbl{\\f0\\fmodern\\fcharset204 %1;}}\r\n"
 		)
-		.arg(fontName)
+		.arg(fontName).toUtf8()
 	);
 
 	// Begin color table
@@ -859,13 +859,13 @@ QByteArray TextDocument::toRtf(uint fromLine, uint toLine) const
 	result.append(rtfColor(editor_->mySettings(), SettingsPage::KeyColorNumeric, SettingsPage::DefaultColorNumeric));
 	result.append(rtfColor(editor_->mySettings(), SettingsPage::KeyColorDoc, SettingsPage::DefaultColorDoc));
 	result.append(rtfColor(editor_->mySettings(), SettingsPage::KeyColorComment, SettingsPage::DefaultColorComment));
-	result.append("\\red255;\\green0\\blue0;"); // for errors
+	result.append("\\red255\\green0\\blue0;"); // for errors
 
 	// End color table
 	result.append("}\r\n");
 
 	// Begin code style
-	result.append(QString("{\\f0\\fs%1\\lang1024\r\n").arg(fontSize * 2));
+	result.append(QString("{\\f0\\fs%1\\lang1024\r\n").arg(fontSize * 2).toUtf8());
 
 	// Begin table row
 
@@ -933,11 +933,11 @@ QByteArray TextDocument::toRtf(uint fromLine, uint toLine) const
 			static QTextCodec *codec = QTextCodec::codecForName("CP1251");
 			result.append("\\intbl");
 			if (text.length() > 0) {
-				result.append(QString("{\\fs%1 ").arg(fontSize * 2));
+				result.append(QString("{\\fs%1 ").arg(fontSize * 2).toUtf8());
 				if (red) {
 					result.append("\\cf9 ");
 				}
-				result.append(codec->fromUnicode(text));
+				result.append(codec ? codec->fromUnicode(text) : text.toUtf8());
 				result.append("}");
 			}
 			if (fromLine != toLine && i < toLine) {

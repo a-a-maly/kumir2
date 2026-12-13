@@ -1,5 +1,8 @@
 #include "editorplugin.h"
 #include "editor.h"
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+#include "ktexteditorinstance.h"
+#endif
 #include "settingspage.h"
 
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
@@ -22,6 +25,7 @@ EditorPlugin::EditorPlugin()
 	editors_ = QVector< Ed > (128, Ed(0, 0, -1));
 	settingsPage_ = 0;
 	teacherMode_ = false;
+	useKTextEditor_ = false;
 	bundledFontsLoaded_ = false;
 //    helpViewer_ = nullptr;
 }
@@ -60,6 +64,36 @@ EditorInstance::InstanceInterface *EditorPlugin::newDocument(
 		}
 	}
 
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	if (useKTextEditor_) {
+		KteEditorInstance *editor =
+			new KteEditorInstance(this, analizerPlugin, analizerInstance);
+		connectGlobalSignalsToEditor(editor);
+		if (analizerPlugin) {
+			QString initialTextFileName =
+				mySettings()->value(SettingsPage::KeyProgramTemplateFile,
+					SettingsPage::DefaultProgramTemplateFile
+					+ "." + analizerPlugin->defaultDocumentFileNameSuffix()
+				).toString();
+			static const QString resourcesRoot =
+				QDir(qApp->applicationDirPath() + "/../share/kumir2/").canonicalPath();
+			initialTextFileName.replace("${RESOURCES}", resourcesRoot);
+			QFile f(initialTextFileName);
+			if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+				const QByteArray bytes = f.readAll();
+				f.close();
+				const Shared::Analizer::SourceFileInterface::Data data =
+					analizerPlugin->sourceFileHandler()->fromBytes(bytes);
+				editor->setKumFile(data);
+			} else {
+				Shared::Analizer::SourceFileInterface::Data empty;
+				editor->setKumFile(empty);
+			}
+		}
+		editor->setNotModified();
+		return editor;
+	}
+#endif
 	EditorInstance *editor = new EditorInstance(this, true, analizerPlugin, analizerInstance);
 	connectGlobalSignalsToEditor(editor);
 
@@ -90,6 +124,14 @@ EditorInstance::InstanceInterface *EditorPlugin::newDocument(
 
 Shared::Editor::InstanceInterface *EditorPlugin::loadDocument(const Shared::Analizer::SourceFileInterface::Data &data, QString *error)
 {
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	if (useKTextEditor_) {
+		KteEditorInstance *editor = new KteEditorInstance(this, nullptr, nullptr);
+		connectGlobalSignalsToEditor(editor);
+		editor->loadDocument(data, error);
+		return editor;
+	}
+#endif
 	EditorInstance *editor = new EditorInstance(this, true, nullptr, nullptr);
 	connectGlobalSignalsToEditor(editor);
 	editor->loadDocument(data, error);
@@ -117,6 +159,15 @@ Shared::Editor::InstanceInterface *EditorPlugin::loadDocument(
 		}
 	}
 
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	if (useKTextEditor_) {
+		KteEditorInstance *editor =
+			new KteEditorInstance(this, analizerPlugin, nullptr);
+		connectGlobalSignalsToEditor(editor);
+		editor->loadDocument(device, fileNameSuffix, sourceEncoding, sourceUrl, error);
+		return editor;
+	}
+#endif
 	EditorInstance *editor = new EditorInstance(this, true, analizerPlugin, nullptr);
 	connectGlobalSignalsToEditor(editor);
 	editor->loadDocument(device, fileNameSuffix, sourceEncoding, sourceUrl, error);
@@ -139,6 +190,15 @@ Shared::Editor::InstanceInterface *EditorPlugin::loadDocument(const QString &fil
 		}
 	}
 
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	if (useKTextEditor_) {
+		KteEditorInstance *editor =
+			new KteEditorInstance(this, analizerPlugin, nullptr);
+		connectGlobalSignalsToEditor(editor);
+		editor->loadDocument(fileName, error);
+		return editor;
+	}
+#endif
 	EditorInstance *editor = new EditorInstance(this, true, analizerPlugin, nullptr);
 	connectGlobalSignalsToEditor(editor);
 	editor->loadDocument(fileName, error);
@@ -231,7 +291,7 @@ void EditorPlugin::changeGlobalState(ExtensionSystem::GlobalState prev, Extensio
 	emit globalStateUpdateRequest(quint32(prev), quint32(current));
 }
 
-void EditorPlugin::connectGlobalSignalsToEditor(EditorInstance *editor)
+void EditorPlugin::connectGlobalSignalsToEditor(QObject *editor)
 {
 	connect(this, SIGNAL(settingsUpdateRequest(QStringList)),
 		editor, SLOT(updateSettings(QStringList)), Qt::DirectConnection);
@@ -249,6 +309,25 @@ void EditorPlugin::connectGlobalSignalsToEditor(EditorInstance *editor)
 		connect(actor, SIGNAL(notifyOnTemplateParametersChanged()),
 			editor, SLOT(forceCompleteCompilation()));
 	}
+}
+
+void EditorPlugin::setUseKTextEditor(bool enabled)
+{
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	useKTextEditor_ = enabled;
+#else
+	Q_UNUSED(enabled);
+	useKTextEditor_ = false;
+#endif
+}
+
+bool EditorPlugin::isKTextEditorAvailable() const
+{
+#ifdef KUMIR2_HAVE_KTEXTEDITOR
+	return true;
+#else
+	return false;
+#endif
 }
 
 

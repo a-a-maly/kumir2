@@ -73,7 +73,10 @@ bool Clipboard::hasContent() const
 {
 	if (selection_ == -1) {
 		QClipboard *cl = QApplication::clipboard();
-		const QMimeData *data = cl->mimeData();
+		const QMimeData *data = cl ? cl->mimeData() : nullptr;
+		if (!data) {
+			return false;
+		}
 		bool text = data->hasText();
 		bool block = data->hasFormat(BlockMimeType);
 		if (text) {
