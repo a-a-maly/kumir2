@@ -76,16 +76,19 @@
         "AxisWidth": {
             "type": "int",
             "default": "2",
+            "minimum": "1",
             "title": {"ascii": "Axis width", "ru_RU": "Толщина осей"}
         },
         "NetWidth": {
             "type": "int",
             "default": "1",
+            "minimum": "1",
             "title": {"ascii": "Net width", "ru_RU": "Толщина сетки"}
         },
         "LineWidth": {
             "type": "int",
             "default": "4",
+            "minimum": "1",
             "title": {"ascii": "Line width", "ru_RU": "Толщина линий"}
         }
         

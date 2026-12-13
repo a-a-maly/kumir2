@@ -32,6 +32,7 @@
 #include <QFileDialog>
 #include <QAction>
 #include <QDebug>
+#include <QThread>
 
 #define MAX_SIZE 160.0
 //static const double Pi = 4.1415926535897932384626433832795028841971694;
@@ -40,7 +41,7 @@
 Vodoley::Vodoley()
 {
 	autoClose = false;
-	pult = new VodoleyPult(0, 0, this);
+	pult = new VodoleyPult(0, Qt::WindowFlags(), this);
 
 	scene = new QGraphicsScene(this);
 	view = new QGraphicsView(this);
@@ -213,7 +214,7 @@ void Vodoley::reset()
 	mutex.tryLock(30);
 	setBaseFill(Afill, Bfill, Cfill);
 	mutex.unlock();
-	updateMenzur();
+	requestRedraw();
 }
 
 
@@ -222,7 +223,7 @@ void Vodoley::FillA()
 	mutex.lock();
 	Curfill[0] = Asize();
 	mutex.unlock();
-	// updateMenzur();
+	requestRedraw();
 }
 
 void Vodoley::FillB()
@@ -230,7 +231,7 @@ void Vodoley::FillB()
 	mutex.lock();
 	Curfill[1] = Bsize();
 	mutex.unlock();
-	// updateMenzur();
+	requestRedraw();
 }
 
 void Vodoley::FillC()
@@ -238,7 +239,7 @@ void Vodoley::FillC()
 	mutex.lock();
 	Curfill[2] = Csize();
 	mutex.unlock();
-	//updateMenzur();
+	requestRedraw();
 }
 
 
@@ -248,7 +249,7 @@ void Vodoley::MoveFromTo(uint from, uint to)
 	if (to > 2) {
 		Curfill[from] = 0;
 		mutex.unlock();
-		updateMenzur();
+		requestRedraw();
 		return;
 	};//Выливаем
 	int svobodno = Maxfill[to] - Curfill[to];
@@ -263,8 +264,7 @@ void Vodoley::MoveFromTo(uint from, uint to)
 		Curfill[from] = Curfill[from] - svobodno;
 	}
 	mutex.unlock();
-	// updateMenzur();
-	QApplication::processEvents();
+	requestRedraw();
 
 }
 
@@ -321,22 +321,22 @@ bool Vodoley::loadIoDevice(QIODevice *source)
 
 		QStringList data = curLine.split(" ");
 		if (data.count() != 3) {
-			QMessageBox::information(0, "", trUtf8("Ошибка чтения задания! "), 0, 0, 0);
+			QMessageBox::information(0, "", tr("Ошибка чтения задания! "), 0, 0, 0);
 		}
 		if (!size) { //Читаем размер
 			bool ok;
 			Maxfill[0] = data[0].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения задания: размер не верен!"), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения задания: размер не верен!"), 0, 0, 0);
 			}
 
 			Maxfill[1] = data[1].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения задания: размер не верен! "), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения задания: размер не верен! "), 0, 0, 0);
 			}
 			Maxfill[2] = data[2].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения задания: размер не верен!"), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения задания: размер не верен!"), 0, 0, 0);
 			}
 			size = true;
 			continue;
@@ -346,15 +346,15 @@ bool Vodoley::loadIoDevice(QIODevice *source)
 			bool ok;
 			Afill = data[0].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения:наполненость A не верна! "), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения:наполненость A не верна! "), 0, 0, 0);
 			}
 			Bfill = data[1].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения:наполненость B не верна!"), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения:наполненость B не верна!"), 0, 0, 0);
 			}
 			Cfill = data[2].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения:наполненость C не верна!"), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения:наполненость C не верна!"), 0, 0, 0);
 			}
 			fill = true;
 			continue;
@@ -364,17 +364,17 @@ bool Vodoley::loadIoDevice(QIODevice *source)
 			bool ok;
 			AfillR = data[0].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: необходимое количество!"), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: необходимое количество!"), 0, 0, 0);
 				return false;
 			}
 			BfillR = data[1].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения:необходимое количество! "), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения:необходимое количество! "), 0, 0, 0);
 				return false;
 			}
 			CfillR = data[2].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: необходимое количество!"), 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: необходимое количество!"), 0, 0, 0);
 				return false;
 			}
 			need = true;
@@ -389,12 +389,12 @@ bool Vodoley::loadFile(QString fileName)
 {
 	QFile VodFile(fileName);
 	if (!VodFile.open(QIODevice::ReadOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 		return false;
 	}
 
 	if (VodFile.atEnd()) {
-		QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 	}
 
 	QString curLine;
@@ -411,23 +411,23 @@ bool Vodoley::loadFile(QString fileName)
 
 		QStringList data = curLine.split(" ");
 		if (data.count() != 3) {
-			QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+			QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 		}
 
 		if (!size) { //Читаем размер
 			bool ok;
 			Maxfill[0] = data[0].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения размера: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения размера: ") + fileName, 0, 0, 0);
 			}
 
 			Maxfill[1] = data[1].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения размера:  ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения размера:  ") + fileName, 0, 0, 0);
 			}
 			Maxfill[2] = data[2].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения размера:  ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения размера:  ") + fileName, 0, 0, 0);
 			}
 			size = true;
 			continue;
@@ -437,15 +437,15 @@ bool Vodoley::loadFile(QString fileName)
 			bool ok;
 			Afill = data[0].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 			}
 			Bfill = data[1].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 			}
 			Cfill = data[2].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 			}
 			fill = true;
 			continue;
@@ -455,17 +455,17 @@ bool Vodoley::loadFile(QString fileName)
 			bool ok;
 			AfillR = data[0].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 				return false;
 			};
 			BfillR = data[1].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 				return false;
 			};
 			CfillR = data[2].toInt(&ok);
 			if (!ok) {
-				QMessageBox::information(0, "", trUtf8("Ошибка чтения: ") + fileName, 0, 0, 0);
+				QMessageBox::information(0, "", tr("Ошибка чтения: ") + fileName, 0, 0, 0);
 				return false;
 			};
 			need = true;
@@ -510,7 +510,7 @@ void Vodoley::saveZ()
 	}
 	QFile vFile(VodFile);
 	if (!vFile.open(QIODevice::WriteOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка записи: ") + VodFile, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка записи: ") + VodFile, 0, 0, 0);
 		return;
 	};
 
@@ -590,6 +590,17 @@ void Vodoley::redraw()
 	mutex.unlock();
 }
 
+void Vodoley::requestRedraw()
+{
+	// Pult actions run in the GUI thread and must repaint immediately,
+	// while the executor calls the same code from a worker thread.
+	if (QThread::currentThread() == thread()) {
+		redraw();
+	} else {
+		QMetaObject::invokeMethod(this, "redraw", Qt::QueuedConnection);
+	}
+}
+
 void Vodoley::updateNeedBirka()
 {
 	if (needFrame) {
@@ -628,9 +639,9 @@ NewDialog::NewDialog()
 
 	btnOK = new QToolButton(buttonFrame);
 	btnOK->move(150, 5);
-	btnOK->setText(trUtf8("OK"));
+	btnOK->setText(tr("OK"));
 	btnCancel = new QToolButton(buttonFrame);
-	btnCancel->setText(trUtf8("Отмена"));
+	btnCancel->setText(tr("Отмена"));
 	btnCancel->move(50, 5);
 	connect(btnCancel, SIGNAL(pressed()), this, SLOT(close()));
 

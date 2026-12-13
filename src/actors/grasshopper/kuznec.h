@@ -75,9 +75,16 @@ public:
 		update();
 	}
 
+	void setColor(const QColor &color)
+	{
+		color_ = color;
+		update();
+	}
+
 private:
 	int St, Fn;
 	int Intens;
+	QColor color_;
 };
 
 //_____________________________________________________
@@ -159,6 +166,11 @@ public:
 
 	void closeEvent(QCloseEvent *event);
 	void SetWindowSize(int x1, int y1, int x2, int y2);
+
+	void setBackgroundColor(const QColor &color);
+	void setRulerColor(const QColor &color);
+	void setGrasshopperColor(const QColor &color);
+	void setTrackColor(const QColor &color);
 
 	//void DrawText(QString Text, qreal Scale);
 
@@ -441,6 +453,11 @@ private:
 	uint MenuHigth;
 	QGraphicsScene *Panel;
 	QGraphicsView *view;
+
+	QColor backgroundColor_;
+	QColor rulerColor_;
+	QColor grasshopperColor_;
+	QColor trackColor_;
 
 	QList<QGraphicsLineItem *> lines;
 	QList<QGraphicsLineItem *> Netlines;

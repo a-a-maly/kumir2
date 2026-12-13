@@ -243,24 +243,28 @@
 			"order": 8,
 			"type": "int",
 			"default": "2",
+			"minimum": "1",
 			"title": {"ascii": "Letters Shift", "ru_RU": "Сдвиг символов вверх/вниз"}
 		},
 		"MarkShift": {
 			"order": 9,
 			"type": "int",
 			"default": "3",
+			"minimum": "1",
 			"title": {"ascii": "Marks Shift", "ru_RU": "Сдвиг точки вверх/вниз"}
 		},
 		"MarkShiftLeft": {
 			"order": 10,
 			"type": "int",
 			"default": "6",
+			"minimum": "1",
 			"title": {"ascii": "Letters Shift", "ru_RU": "Сдвиг точки право/лево"}
 		},
 		"ImageSize": {
 			"order": 11,
 			"type": "double",
 			"default": "100",
+			"minimum": "1",
 			"maximum": "5000",
 			"title": {"ascii": "ImageSize", "ru_RU": "Пикселей/клетку при сохранении картинки"}
 		},
@@ -268,18 +272,21 @@
 			"order": 12,
 			"type": "int",
 			"default": "6",
+			"minimum": "1",
 			"title": {"ascii": "BortW", "ru_RU": "Толщина борта"}
 		},
 		"StW": {
 			"order": 13,
 			"type": "int",
 			"default": "1",
+			"minimum": "1",
 			"title": {"ascii": "GridW", "ru_RU": "Толщина линий"}
 		},
 		"WallW": {
 			"order": 14,
 			"type": "int",
 			"default": "5",
+			"minimum": "1",
 			"title": {"ascii": "WallW", "ru_RU": "Толщина стен"}
 		}
 	}

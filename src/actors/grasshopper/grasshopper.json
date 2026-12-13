@@ -56,22 +56,22 @@
 	"settings": {
 		"BackgroundColor": {
 			"type": "color",
-			"default": "#green",
+			"default": "#90EE90",
 			"title": {"ascii": "Background Color", "ru_RU": "Цвет фона"}
 		},
         "RulerColor": {
 			"type": "color",
-			"default": "#white",
+			"default": "#0000FF",
 			"title": {"ascii": "Ruler Color", "ru_RU": "Цвет линейки"}
 		},
         "GrasshopperColor": {
 			"type": "color",
-			"default": "#white",
+			"default": "#FFFFFF",
 			"title": {"ascii": "Grasshopper Color", "ru_RU": "Цвет кузнечика"}
 		},
         "TrackColor": {
 			"type": "color",
-			"default": "#gray",
+			"default": "#808080",
 			"title": {"ascii": "Track Color", "ru_RU": "Цвет следа"}
 		}
 	}

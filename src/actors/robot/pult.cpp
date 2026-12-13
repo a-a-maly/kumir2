@@ -65,7 +65,7 @@ RoboPult::RoboPult(QWidget *parent, Qt::WindowFlags fl) :
 	askStena = new MainButton(resDir, this);
 	askStena->move(StenaB->pos());
 	askStena->setCheckable(true);
-	askStena->setText(trUtf8("  "));
+	askStena->setText(tr("  "));
 	askStena->setIconOffset(5);
 	askStena->loadIcon(resDir.absoluteFilePath("stena.png"));
 	askStena->setCheckable(true);
@@ -74,7 +74,7 @@ RoboPult::RoboPult(QWidget *parent, Qt::WindowFlags fl) :
 	askFree = new MainButton(resDir, this);
 	askFree->move(SvobodnoB->pos());
 	askFree->setCheckable(true);
-	askFree->setText(trUtf8(" "));
+	askFree->setText(tr(" "));
 	askFree->loadIcon(resDir.absoluteFilePath("svobodno.png"));
 	askFree->setIconOffset(10);
 	askFree->setCheckable(true);
@@ -83,7 +83,7 @@ RoboPult::RoboPult(QWidget *parent, Qt::WindowFlags fl) :
 	buttRad = new MainButton(resDir, this);
 	buttRad->move(RadB->pos());
 
-	buttRad->setText(trUtf8(" "));
+	buttRad->setText(tr(" "));
 	buttRad->setIconOffset(10);
 	if (!buttRad->loadIcon(resDir.absoluteFilePath("radiation.png"))) {
 		qWarning("Image not loaded!");
@@ -98,7 +98,7 @@ RoboPult::RoboPult(QWidget *parent, Qt::WindowFlags fl) :
 
 	buttCenter = new MainButton(resDir, this);
 	CenterB->hide();
-	buttCenter->setText(trUtf8(" "));
+	buttCenter->setText(tr(" "));
 	buttCenter->move(CenterB->pos());
 	buttCenter->loadIcon(resDir.absoluteFilePath("btn_paint.png"));
 	buttCenter->setIconOffset(19);

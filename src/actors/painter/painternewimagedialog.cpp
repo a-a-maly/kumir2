@@ -14,7 +14,7 @@ PainterNewImageDialog::PainterNewImageDialog(QWidget *parent, PainterModule *mod
 	m_module = module;
 	ui->setupUi(this);
 	ui->scrollable->setLayout(new QVBoxLayout);
-	connect(ui->colorBox, SIGNAL(currentIndexChanged(QString)), this, SLOT(handleColorChanged(QString)));
+	connect(ui->colorBox, SIGNAL(currentIndexChanged(int)), this, SLOT(handleColorChanged(int)));
 	connect(ui->radioButtonTemplate, SIGNAL(toggled(bool)), ui->pageTemplate, SLOT(setVisible(bool)));
 	connect(ui->radioButtonCustom, SIGNAL(toggled(bool)), ui->pageCustom, SLOT(setVisible(bool)));
 	connect(ui->listWidget, SIGNAL(itemClicked(QListWidgetItem *)), this, SLOT(handleTemplateClicked(QListWidgetItem *)));
@@ -51,7 +51,6 @@ int PainterNewImageDialog::exec()
 	QSettings *s = NULL;
 	if (QFile::exists(directory_ini)) {
 		s = new QSettings(directory_ini, QSettings::IniFormat);
-		s->setIniCodec("UTF-8");
 	}
 	sl_templateNames.clear();
 	foreach (const QString &fileName, sl_templateFiles) {
@@ -127,8 +126,9 @@ void PainterNewImageDialog::handleTemplateClicked(QListWidgetItem *item)
 	}
 }
 
-void PainterNewImageDialog::handleColorChanged(const QString &text)
+void PainterNewImageDialog::handleColorChanged(int index)
 {
+	const QString text = ui->colorBox->itemText(index);
 	if (text.endsWith("...")) {
 		QColor newColor = QColorDialog::getColor(QColor(s_color), this);
 		if (newColor.isValid()) {

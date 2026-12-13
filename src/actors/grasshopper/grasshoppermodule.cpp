@@ -12,9 +12,23 @@ You should change it corresponding to functionality.
 #include "kuznec.h"
 #include <QLayout>
 #include <QAction>
+#include <QColor>
 
 namespace ActorGrasshopper
 {
+
+static void applyKuznecColors(
+	KumKuznec *kuznec,
+	const ExtensionSystem::SettingsPtr &settings
+) {
+	if (!kuznec || !settings) {
+		return;
+	}
+	kuznec->setBackgroundColor(QColor(settings->value("BackgroundColor", "#90EE90").toString()));
+	kuznec->setRulerColor(QColor(settings->value("RulerColor", "#0000FF").toString()));
+	kuznec->setGrasshopperColor(QColor(settings->value("GrasshopperColor", "#FFFFFF").toString()));
+	kuznec->setTrackColor(QColor(settings->value("TrackColor", "#808080").toString()));
+}
 
 class AAA : public QWidget
 {
@@ -47,6 +61,7 @@ void GrasshopperModule::createGui()
 {
 	kuznec = new KumKuznec(myResourcesDir());
 	kuznec->myModule = this;
+	applyKuznecColors(kuznec, mySettings());
 	connect(m_actionGrasshopperNewEnvironment, SIGNAL(triggered()), kuznec, SLOT(ClearPicture()));
 	connect(m_actionGrasshopperLoadEnvironment, SIGNAL(triggered()), kuznec, SLOT(LoadFromFileActivated()));
 	connect(m_actionGrasshopperSave, SIGNAL(triggered()), kuznec, SLOT(SaveToFileActivated()));
@@ -140,9 +155,44 @@ void GrasshopperModule::jumpsChanged()
 {
 	// Updates setting on module load, workspace change or appliyng settings dialog.
 	// If @param keys is empty -- should reload all settings, otherwise load only setting specified by @param keys
-	// TODO implement me
-	Q_UNUSED(settings);  // Remove this line on implementation
-	Q_UNUSED(keys);  // Remove this line on implementation
+	Q_UNUSED(keys);
+	if (!settings) {
+		return;
+	}
+
+	// Old versions filled the color settings with invalid color names, which
+	// were saved as black. The actor never used those values, so restore the
+	// colors it actually draws with once, in the active workspace settings.
+	const QString versionKey = "SettingsVersion";
+	if (!settings->value(versionKey).isValid()) {
+		struct ColorDefault {
+			const char *key;
+			const char *value;
+		};
+		static const ColorDefault colorDefaults[] = {
+			{"BackgroundColor", "#90EE90"},
+			{"RulerColor", "#0000FF"},
+			{"GrasshopperColor", "#FFFFFF"},
+			{"TrackColor", "#808080"},
+		};
+		for (const ColorDefault &item : colorDefaults) {
+			const QColor current(settings->value(item.key).toString());
+			if (!current.isValid() || current == QColor(Qt::black)) {
+				settings->setValue(item.key, item.value);
+			}
+		}
+		settings->setValue(versionKey, 1);
+	}
+	const int version = settings->value(versionKey).toInt();
+	if (version < 2) {
+		// The actor always drew the ruler in blue. Earlier versions exposed a
+		// white placeholder instead, so restore the original color once.
+		if (settings->value("RulerColor").toString().compare("#FFFFFF", Qt::CaseInsensitive) == 0) {
+			settings->setValue("RulerColor", "#0000FF");
+		}
+		settings->setValue(versionKey, 2);
+	}
+	applyKuznecColors(kuznec, settings);
 }
 
 /* public slot */ void GrasshopperModule::reset()

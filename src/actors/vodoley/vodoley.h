@@ -177,6 +177,7 @@ signals:
 	void FileLoaded(QString fname);
 
 private:
+	void requestRedraw();
 	void updateMenzur();
 	void updateNeedBirka();
 

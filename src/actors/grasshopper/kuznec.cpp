@@ -23,6 +23,7 @@
 
 #include <QGraphicsSimpleTextItem>
 #include <QCloseEvent>
+#include <QStandardPaths>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsSceneWheelEvent>
 #include <QMessageBox>
@@ -114,6 +115,7 @@ KuznSled::KuznSled(int start, int fin)
 	St = start;
 	Fn = fin;
 	Intens = 0;
+	color_ = Qt::black;
 }
 
 void KuznSled::paint(
@@ -121,7 +123,9 @@ void KuznSled::paint(
 	const QStyleOptionGraphicsItem *option,
 	QWidget *widget
 ) {
-	QPen black(QColor(Intens, Intens, Intens));
+	QColor color = color_;
+	color.setAlpha(Intens);
+	QPen black(color);
 	qDebug() << "ABS " << abs(Fn - St);
 	painter->setPen(black);
 	painter->drawArc(St, 0, Fn, 32, 0, 360 * 8);
@@ -168,6 +172,10 @@ void KumKuznec::resizeEvent(QResizeEvent *event)
 KumKuznec::KumKuznec(const QDir &mresd)
 {
 	autoClose = false;
+	backgroundColor_ = QColor("lightgreen");
+	rulerColor_ = QColor("blue");
+	grasshopperColor_ = QColor(200, 200, 200);
+	trackColor_ = QColor(Qt::black);
 #if QT_VERSION >= 0x050000
 	curDir = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).first();
 #else
@@ -184,8 +192,9 @@ KumKuznec::KumKuznec(const QDir &mresd)
 	MV->setAttribute(Qt::WA_KeyboardFocusChange, false);
 	MV->setGeometry(10, 10, 500, 500);
 	QIcon icon(":/grasshopper.png");
-	Q_ASSERT(!icon.isNull());
-	MV->setWindowIcon(icon);
+	if (!icon.isNull()) {
+		MV->setWindowIcon(icon);
+	}
 
 	MV->setWindowTitle(QString::fromUtf8("Кузнечик - нет файла"));
 	QPalette PallGrey;
@@ -205,7 +214,7 @@ KumKuznec::KumKuznec(const QDir &mresd)
 	connect(scene, SIGNAL(MouseWheel(int)), this, SLOT(MouseWheel(int)));
 	this->setGeometry(MV->geometry());
 
-	scene->setBackgroundBrush(QBrush(QColor("lightgreen")));
+	scene->setBackgroundBrush(QBrush(backgroundColor_));
 	StepX = 1.;
 	StepY = 1.;
 	SizeX = DEFAULT_SIZEX;
@@ -291,7 +300,7 @@ KumKuznec::KumKuznec(const QDir &mresd)
 
 	//Reset();
 	mPen->setPos(0, -0.25);
-	mPen->setBrush(QBrush(QColor("blue")));
+	mPen->setBrush(QBrush(grasshopperColor_));
 	scene->addItem(new QGraphicsLineItem(0, -ZOOMMULTIP * 2, 0, -ZOOMMULTIP * 2 + 0.0005));
 
 	fileName = "";
@@ -706,7 +715,7 @@ int KumKuznec::LoadFromFile(QString p_FileName)
 	qDebug() << ttt;
 	l_String = QString::fromUtf8(ttt);
 	l_String = l_String.simplified();
-	zadanie = l_String.split(" ", QString::SkipEmptyParts);
+	zadanie = l_String.split(" ", Qt::SkipEmptyParts);
 	for (int i = 0; i < zadanie.count() - 1; i++) {
 		qDebug() << "flag:" << zadanie[i];
 		flags_pos.append(zadanie[i].toInt(&ok));
@@ -925,7 +934,7 @@ void KumKuznec::ClearPicture(void)
 	CurY = 0;
 	mPen->setPos(startPos * ZOOMMULTIP, 0);
 	CurX = ZOOMMULTIP * startPos;
-	mPen->setBrush(QBrush(QColor("blue")));
+	mPen->setBrush(QBrush(grasshopperColor_));
 	createFlags();
 	ClearSledi();
 	ClearZakr();
@@ -945,10 +954,43 @@ void KumKuznec::CreatePen(void)
 	mPen = new QGraphicsPolygonItem();
 	mPen->setPolygon(polygonf);
 	mPen->setZValue(100);
-	mPen->setBrush(QBrush(QColor(200, 200, 200)));
+	mPen->setBrush(QBrush(grasshopperColor_));
 
 	scene->addItem(mPen);
 	mPen->moveBy(0, -0.25);
+}
+
+void KumKuznec::setBackgroundColor(const QColor &color)
+{
+	backgroundColor_ = color;
+	if (scene) {
+		scene->setBackgroundBrush(QBrush(backgroundColor_));
+		scene->update();
+	}
+}
+
+void KumKuznec::setRulerColor(const QColor &color)
+{
+	rulerColor_ = color;
+	if (scene) {
+		DrawNet();
+	}
+}
+
+void KumKuznec::setGrasshopperColor(const QColor &color)
+{
+	grasshopperColor_ = color;
+	if (mPen) {
+		mPen->setBrush(QBrush(grasshopperColor_));
+	}
+}
+
+void KumKuznec::setTrackColor(const QColor &color)
+{
+	trackColor_ = color;
+	for (int i = 0; i < sledi.count(); i++) {
+		sledi[i]->setColor(trackColor_);
+	}
 }
 
 void KumKuznec::SetLineColor(int LRed, int LGreen, int LBlue)
@@ -1007,7 +1049,7 @@ void KumKuznec::Createbtn11()
 	btn11 = new QToolButton(MV);
 	btn11->setIcon(QIcon(QString::fromUtf8(":/icons/media-skip-forward.png")));
 	btn11->setIconSize(QSize(20, 20));
-	btn11->setToolTip(trUtf8("Крупнее"));
+	btn11->setToolTip(tr("Крупнее"));
 	btn11->move(ButtonSdwig, 5);
 	btn11->resize(BUTTON_SIZE, BUTTON_SIZE);
 	btn11->show();
@@ -1018,7 +1060,7 @@ void KumKuznec::Createbtn12()
 	btn12 = new QToolButton(MV);
 	btn12->setIcon(QIcon(QString::fromUtf8(":/icons/document-open.png")));
 	btn12->setIconSize(QSize(20, 20));
-	btn12->setToolTip(trUtf8("Загрузить"));
+	btn12->setToolTip(tr("Загрузить"));
 	btn12->move(100 + BUTTON_SIZE, 5);
 	btn12->resize(BUTTON_SIZE, BUTTON_SIZE);
 	btn12->hide();
@@ -1029,7 +1071,7 @@ void KumKuznec::Createbtn13()
 	btn13 = new QToolButton(MV);
 	btn13->setIcon(QIcon(QString::fromUtf8(":/icons/media-skip-backward.png")));
 	btn13->setIconSize(QSize(20, 20));
-	btn13->setToolTip(trUtf8("Мельче"));
+	btn13->setToolTip(tr("Мельче"));
 	btn13->move(ButtonSdwig + BUTTON_SIZE, 5);
 	btn13->resize(BUTTON_SIZE, BUTTON_SIZE);
 	btn13->hide();
@@ -1077,23 +1119,23 @@ void KumKuznec::DrawNet()
 
 		Netlines.append(scene->addLine((fx1 - 0.2 * ZOOMMULTIP), 0.2 * ZOOMMULTIP, fx1 - 0.2 * ZOOMMULTIP, -0.2 * ZOOMMULTIP));
 		Netlines.last()->setZValue(0.5);
-		Netlines.last()->setPen(QPen(QColor("blue"))); // Левая вертикаль
+		Netlines.last()->setPen(QPen(rulerColor_)); // Левая вертикаль
 
 		Netlines.append(scene->addLine((fx1 + 0.2 * ZOOMMULTIP), 0.2 * ZOOMMULTIP, fx1 + 0.2 * ZOOMMULTIP, -0.2 * ZOOMMULTIP));
 		Netlines.last()->setZValue(0.5);
-		Netlines.last()->setPen(QPen(QColor("blue")));//Правая вертикаль
+		Netlines.last()->setPen(QPen(rulerColor_));//Правая вертикаль
 
 		Netlines.append(scene->addLine((fx1 - 0.2 * ZOOMMULTIP), -0.2 * ZOOMMULTIP, fx1 + 0.2 * ZOOMMULTIP, -0.2 * ZOOMMULTIP));
 		Netlines.last()->setZValue(0.5);
-		Netlines.last()->setPen(QPen(QColor("blue")));//верх
+		Netlines.last()->setPen(QPen(rulerColor_));//верх
 
 		Netlines.append(scene->addLine((fx1 - 0.2 * ZOOMMULTIP), 0.2 * ZOOMMULTIP, fx1 + 0.2 * ZOOMMULTIP, 0.2 * ZOOMMULTIP));
 		Netlines.last()->setZValue(0.5);
-		Netlines.last()->setPen(QPen(QColor("blue")));//Низ
+		Netlines.last()->setPen(QPen(rulerColor_));//Низ
 
 		Netlines.append(scene->addLine((fx1 + 0.2 * ZOOMMULTIP), 0, fx2 - 0.2 * ZOOMMULTIP, 0));
 		Netlines.last()->setZValue(0.5);
-		Netlines.last()->setPen(QPen(QColor("blue")));//соединялка
+		Netlines.last()->setPen(QPen(rulerColor_));//соединялка
 
 		if ((borderEnable) && ((fx1 / ZOOMMULTIP == rightBorder) || (fx1 / ZOOMMULTIP == leftBorder))) {
 			qreal zdvig = Step / 2;
@@ -1452,11 +1494,11 @@ void KumKuznec::InfoOKClick(void)
 
 void KumKuznec::CreateXYLabel(void)
 {
-	lXCur = new QLabel(QString::fromUtf8("X= "), MV, 0);
+	lXCur = new QLabel(QString::fromUtf8("X= "), MV, Qt::WindowFlags());
 	lXCur->setGeometry(QRect(ButtonSdwig + 90, 0, 80, 20));
 	lXCur->hide();
 
-	lYCur = new QLabel(QString::fromUtf8("Y= "), MV, 0);
+	lYCur = new QLabel(QString::fromUtf8("Y= "), MV, Qt::WindowFlags());
 	lYCur->setGeometry(QRect(ButtonSdwig + 90, 12, 80, 20));
 	lYCur->hide();
 //qWarning("XYYYYYYYY");
@@ -1501,7 +1543,7 @@ void KumKuznec::LoadFromFileActivated()
 
 	sett.setValue("Last", VodFileN);
 	if (LoadFromFile(VodFileN) > 0) {
-		QMessageBox::information(0, "", trUtf8("Чтение записи: ") + VodFileN, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Чтение записи: ") + VodFileN, 0, 0, 0);
 		return;
 	}
 	myModule->jumpsChanged();
@@ -1511,7 +1553,7 @@ void KumKuznec::SaveToFileActivated()
 {
 	QSettings sett("NIISI RAS", "Grasshopper");
 	QString cd = sett.value("Last", curDir).toString();
-	QFileDialog dialog(MV, trUtf8("Сохранить файл"), curDir, "(*.kz)");
+	QFileDialog dialog(MV, tr("Сохранить файл"), curDir, "(*.kz)");
 	dialog.setAcceptMode(QFileDialog::AcceptSave);
 	if (!dialog.exec()) {
 		return;
@@ -1523,7 +1565,7 @@ void KumKuznec::SaveToFileActivated()
 	sett.setValue("Last", VodFile);
 	QFile vFile(VodFile);
 	if (!vFile.open(QIODevice::WriteOnly)) {
-		QMessageBox::information(0, "", trUtf8("Ошибка записи: ") + VodFile, 0, 0, 0);
+		QMessageBox::information(0, "", tr("Ошибка записи: ") + VodFile, 0, 0, 0);
 		return;
 	};
 	if (!borderEnable) {
@@ -1675,6 +1717,7 @@ void KumKuznec::addSled(int start, int fin)
 	int delitel = sledi.count() + 1;
 	int step = maxColor / delitel;
 	sledi.append(new KuznSled(start, fin * ZOOMMULTIP));
+	sledi.last()->setColor(trackColor_);
 	scene->addItem(sledi.last());
 	sledi.last()->moveBy(0, -1.1 * ZOOMMULTIP);
 	sledi.last()->setZValue(1);

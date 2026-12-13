@@ -12,6 +12,7 @@ You should change it corresponding to functionality.
 
 // Kumir includes
 #include <kumir2-libs/widgets/draw_turtle_field.h>
+#include <kumir2-libs/widgets/iconprovider.h>
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
 
 #include <QLayout>
@@ -33,6 +34,17 @@ const int KumMulti = 50;
 const int NetReserve = 15;
 const double Pi = 3.14159265;
 static const qreal MAX_ZOOM = 1000000;
+
+// Standard thicknesses for the turtle field, in pixels.
+const qreal DEFAULT_LINE_WIDTH = 4.0;
+const qreal DEFAULT_NET_WIDTH = 1.0;
+const qreal DEFAULT_AXIS_WIDTH = 2.0;
+
+static qreal lineWidthSetting(const QVariant &value, qreal fallback)
+{
+	const qreal width = value.toDouble();
+	return width > 0.0 ? width : fallback;
+}
 
 class AAA : public QWidget
 {
@@ -705,7 +717,7 @@ void    TurtleView::wheelEvent(QWheelEvent *event)
 	if (!dr_mutex->tryLock(20)) {
 		return;
 	}
-	float numDegrees = event->delta() / 8;
+	float numDegrees = event->angleDelta().y() / 8;
 	qDebug() << "whell:" << numDegrees;
 	//        c_scale=c_scale*0.8;
 	qDebug() << "Scale" << c_scale;
@@ -758,24 +770,28 @@ void TurtleModule::createGui()
 	netStepX = 1;
 	netStepY = 1;
 	autoNet = true;
-	netColor = QColor("gray");
+	netColor = QColor(TurtleSettings()->value("LineColor", "#669966").toString());
 	penIsDrawing = false;
 	CurScene = new TurtleScene(CurView);
 	navigator = new DrawNavigator(CurView);
 	showToolsBut = new QToolButton(CurView);
-	showToolsBut->move(20, 20);
+	showToolsBut->setFixedSize(28, 28);
+	showToolsBut->move(8, 8);
 	showToolsBut->setCheckable(true);
 
 
 	connect(showToolsBut, SIGNAL(toggled(bool)), this, SLOT(showNavigator(bool)));
 
-	showToolsBut->setIcon(QIcon(myResourcesDir().absoluteFilePath("menu-24x24-black.png")));
+	showToolsBut->setIcon(Widgets::IconProvider::iconFromPath(
+		myResourcesDir().absoluteFilePath("menu-24x24-black.png")));
 
 
 	showTurtleBut = new QToolButton(CurView);
-	showTurtleBut->move(50, 20);
+	showTurtleBut->setFixedSize(28, 28);
+	showTurtleBut->move(showToolsBut->x() + showToolsBut->width() + 4, 8);
 	showTurtleBut->setCheckable(true);
-	showTurtleBut->setIcon(QIcon(myResourcesDir().absoluteFilePath("Trtl1.svg")));
+	showTurtleBut->setIcon(Widgets::IconProvider::iconFromPath(
+		myResourcesDir().absoluteFilePath("Trtl1.svg")));
 	showTurtleBut->setChecked(true);
 	connect(showTurtleBut, SIGNAL(toggled(bool)), this, SLOT(showTurtleSlt(bool)));
 	// connect(m_actionDrawSaveDrawing,SIGNAL(triggered()),this,SLOT(saveFile()));
@@ -792,9 +808,9 @@ void TurtleModule::createGui()
 
 
 	navigator->setParent(CurView);
-	navigator->setFixedSize(QSize(120, 175));
+	navigator->setFixedSize(QSize(150, 190));
 
-	navigator->move(20, showToolsBut->pos().y() + showToolsBut->height());
+	navigator->move(8, showToolsBut->pos().y() + showToolsBut->height() + 4);
 	navigator->hide();
 
 	CurScene->setDraw(this, &mutex);
@@ -815,7 +831,7 @@ void TurtleModule::createGui()
 
 	CurView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	CurView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-	QBrush curBackground = QBrush(QColor(TurtleSettings()->value("BackColor", "#FFFFCC").toString()));
+	QBrush curBackground = QBrush(QColor(TurtleSettings()->value("BackColor", "#99FF99").toString()));
 
 	CurScene->setBackgroundBrush(curBackground);
 	Color Black;
@@ -924,9 +940,13 @@ QString TurtleModule::initialize(const QStringList &configurationParameters, con
 {
 	// Updates setting on module load, workspace change or appliyng settings dialog.
 	// If @param keys is empty -- should reload all settings, otherwise load only setting specified by @param keys
-	// TODO implement me
-	Q_UNUSED(settings);  // Remove this line on implementation
-	Q_UNUSED(keys);  // Remove this line on implementation
+	Q_UNUSED(keys);
+	if (!settings || !CurScene) {
+		return;
+	}
+	CurScene->setBackgroundBrush(QBrush(QColor(settings->value("BackColor", "#99FF99").toString())));
+	netColor = QColor(settings->value("LineColor", "#669966").toString());
+	redraw();
 }
 
 /* public slot */ void TurtleModule::reset()
@@ -996,7 +1016,7 @@ QString TurtleModule::initialize(const QStringList &configurationParameters, con
 	mPen->movePen(moveX, moveY);
 
 	if (!mPen->isTailUp()) {
-		CurScene->addDrawLine(QLineF(QPointF(oldX, oldY), mPen->penPos()), QColor(penColor.r, penColor.g, penColor.b, penColor.a), mySettings()->value("LineWidth", 4).toFloat());
+		CurScene->addDrawLine(QLineF(QPointF(oldX, oldY), mPen->penPos()), QColor(penColor.r, penColor.g, penColor.b, penColor.a), lineWidthSetting(mySettings()->value("LineWidth", DEFAULT_LINE_WIDTH), DEFAULT_LINE_WIDTH));
 	}
 	// CurScene->update();
 	mutex.unlock();
@@ -1022,7 +1042,7 @@ QString TurtleModule::initialize(const QStringList &configurationParameters, con
 
 
 	if (!mPen->isTailUp()) {
-		CurScene->addDrawLine(QLineF(QPointF(oldX, oldY), mPen->penPos()), QColor(penColor.r, penColor.g, penColor.b, penColor.a), mySettings()->value("LineWidth", 4).toFloat());
+		CurScene->addDrawLine(QLineF(QPointF(oldX, oldY), mPen->penPos()), QColor(penColor.r, penColor.g, penColor.b, penColor.a), lineWidthSetting(mySettings()->value("LineWidth", DEFAULT_LINE_WIDTH), DEFAULT_LINE_WIDTH));
 	}
 	mutex.unlock();
 	//  CurScene->update();
@@ -1167,7 +1187,7 @@ void TurtleModule::drawNet()
 	// mutex.unlock();
 	QPointF start = CurView->sceneRect().topLeft();
 	QPointF end = CurView->sceneRect().bottomRight();
-	CurScene->drawNet(start.x(), end.x(), start.y(), end.y(), netColor, netStepX, NetStepY(), CurView->isNet(), mySettings()->value("NetWidth", 1).toFloat(), mySettings()->value("AxisWidth", 2).toFloat());
+	CurScene->drawNet(start.x(), end.x(), start.y(), end.y(), netColor, netStepX, NetStepY(), CurView->isNet(), lineWidthSetting(mySettings()->value("NetWidth", DEFAULT_NET_WIDTH), DEFAULT_NET_WIDTH), lineWidthSetting(mySettings()->value("AxisWidth", DEFAULT_AXIS_WIDTH), DEFAULT_AXIS_WIDTH));
 
 
 	//  mutex.unlock();
@@ -1312,7 +1332,7 @@ TurtlePen::TurtlePen(QGraphicsItem *parent, QString svgFileName):
 	// See Qt documentation!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	turtle->setTransform(QTransform::fromScale(0.01, 0.01), true);
 
-	QMatrix mat;
+	QTransform mat;
 	mat.rotate(180);
 	mat.scale(0.5, 0.5);
 	// turtle.setBoundingRect(QRect(-15,-15,15,15));

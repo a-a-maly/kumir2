@@ -28,7 +28,7 @@ public:
 public slots:
 	int exec();
 private slots:
-	void handleColorChanged(const QString &text);
+	void handleColorChanged(int index);
 	void handleTemplateClicked(QListWidgetItem *item);
 private:
 	QString s_color;

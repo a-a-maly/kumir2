@@ -11,6 +11,7 @@ You should change it corresponding to functionality.
 #include "drawscene.h"
 #include "drawview.h"
 #include <kumir2-libs/widgets/draw_turtle_field.h>
+#include <kumir2-libs/widgets/iconprovider.h>
 
 // Kumir includes
 #include <kumir2-libs/extensionsystem/pluginmanager.h>
@@ -29,6 +30,17 @@ You should change it corresponding to functionality.
 namespace ActorDraw
 {
 const int maxBuff = 1500;
+
+// Standard thicknesses for the drawing field, in pixels.
+const qreal DEFAULT_LINE_WIDTH = 4.0;
+const qreal DEFAULT_NET_WIDTH = 1.0;
+const qreal DEFAULT_AXIS_WIDTH = 2.0;
+
+static qreal lineWidthSetting(const QVariant &value, qreal fallback)
+{
+	const qreal width = value.toDouble();
+	return width > 0.0 ? width : fallback;
+}
 
 
 
@@ -100,12 +112,14 @@ void DrawModule::createGui()
 	navigator = new DrawNavigator(CurView);
 
 	showToolsBut = new QToolButton(CurView);
-	showToolsBut->move(20, 20);
+	showToolsBut->setFixedSize(28, 28);
+	showToolsBut->move(8, 8);
 	showToolsBut->setCheckable(true);
 
 	connect(showToolsBut, SIGNAL(toggled(bool)), this, SLOT(showNavigator(bool)));
 
-	showToolsBut->setIcon(QIcon(myResourcesDir().absoluteFilePath("menu-24x24-black.png")));
+	showToolsBut->setIcon(Widgets::IconProvider::iconFromPath(
+		myResourcesDir().absoluteFilePath("menu-24x24-black.png")));
 	connect(m_actionDrawSaveDrawing, SIGNAL(triggered()), this, SLOT(saveFile()));
 	connect(m_actionDrawLoadDrawing, SIGNAL(triggered()), this, SLOT(openFile()));
 	connect(navigator, SIGNAL(redrawNet()), this, SLOT(drawNet()));
@@ -118,9 +132,9 @@ void DrawModule::createGui()
 	connect(navigator->zoomFullDraw, SIGNAL(pressed()), this, SLOT(zoomFullDraw()));
 
 	navigator->setParent(CurView);
-	navigator->setFixedSize(QSize(120, 175));
+	navigator->setFixedSize(QSize(150, 190));
 
-	navigator->move(20, showToolsBut->pos().y() + showToolsBut->height());
+	navigator->move(8, showToolsBut->pos().y() + showToolsBut->height() + 4);
 	navigator->hide();
 
 	CurView->setScene(CurScene);
@@ -135,7 +149,7 @@ void DrawModule::createGui()
 
 	CurView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	CurView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-	QBrush curBackground = QBrush(QColor(DrawSettings()->value("Draw/BackColor", "#99FF99").toString()));
+	QBrush curBackground = QBrush(QColor(DrawSettings()->value("BackColor", "#99FF99").toString()));
 
 	CurScene->setBackgroundBrush(curBackground);
 	mPen->setBrush(QBrush(QColor("white")));
@@ -331,7 +345,7 @@ void DrawModule::showNavigator(bool state)
 	QPointF start = mPen->pos();
 	mPen->setPos(x, -y);
 	if (penIsDrawing) {
-		CurScene->addDrawLine(QLineF(start, mPen->pos()), penColor, mySettings()->value("LineWidth", 4).toFloat());
+		CurScene->addDrawLine(QLineF(start, mPen->pos()), penColor, lineWidthSetting(mySettings()->value("LineWidth", DEFAULT_LINE_WIDTH), DEFAULT_LINE_WIDTH));
 	}
 	curBuffSize = CurScene->buffSize();
 	mutex.unlock();
@@ -353,7 +367,7 @@ void DrawModule::showNavigator(bool state)
 	QPointF start = mPen->pos();
 	mPen->moveBy(dX, -dY);
 	if (penIsDrawing) {
-		CurScene->addDrawLine(QLineF(start, mPen->pos()), penColor, mySettings()->value("LineWidth", 4).toFloat());
+		CurScene->addDrawLine(QLineF(start, mPen->pos()), penColor, lineWidthSetting(mySettings()->value("LineWidth", DEFAULT_LINE_WIDTH), DEFAULT_LINE_WIDTH));
 	}
 	//CurView->update();
 	//if(animate)redrawPicture();
@@ -372,7 +386,7 @@ void DrawModule::showNavigator(bool state)
 	/* алг надпись(вещ width, лит text) */
 
 	if (width <= 0) {
-		setError(trUtf8("Отрицательная или нулевая ширина надписи!"));
+		setError(tr("Отрицательная или нулевая ширина надписи!"));
 		return;
 	}
 	qreal offset = CurScene->drawText(text, width, mPen->pos(), penColor);
@@ -401,7 +415,7 @@ void DrawModule::drawNet()
 	QPointF start = CurView->sceneRect().topLeft();
 	QPointF end = CurView->sceneRect().bottomRight();
 	CurScene->drawNet(start.x(), end.x(), start.y(), end.y(), netColor, netStepX, NetStepY(), CurView->isNet(),
-		mySettings()->value("NetWidth", 1).toFloat(), mySettings()->value("AxisWidth", 2).toFloat());
+		lineWidthSetting(mySettings()->value("NetWidth", DEFAULT_NET_WIDTH), DEFAULT_NET_WIDTH), lineWidthSetting(mySettings()->value("AxisWidth", DEFAULT_AXIS_WIDTH), DEFAULT_AXIS_WIDTH));
 
 	// CurView->centerOn(center);
 	mutex.unlock();

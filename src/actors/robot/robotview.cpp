@@ -3,6 +3,8 @@
 #include "robotview.h"
 #include "robotmodule.h"
 
+#include <kumir2-libs/widgets/iconprovider.h>
+
 #include <QToolButton>
 #include <QDebug>
 #include <QCoreApplication>
@@ -23,12 +25,12 @@ RobotView::RobotView(RoboField *roboField)
 	textEditBtn = new QToolButton(this);
 	textEditBtn->hide();
 	textEditBtn->setCheckable(true);
-	textEditBtn->setIcon(QIcon(RobotModule::self->myResourcesDir()
-		.absoluteFilePath("text.png")));
+	textEditBtn->setIcon(Widgets::IconProvider::iconFromPath(
+		RobotModule::self->myResourcesDir().absoluteFilePath("text.png")));
 
 	radEditBtn = new QToolButton(this);
-	radEditBtn->setIcon(QIcon(RobotModule::self->myResourcesDir()
-		.absoluteFilePath("btn_radiation.png")));
+	radEditBtn->setIcon(Widgets::IconProvider::iconFromPath(
+		RobotModule::self->myResourcesDir().absoluteFilePath("btn_radiation.png")));
 
 	radEditBtn->hide();
 	radEditBtn->setCheckable(true);
@@ -36,8 +38,8 @@ RobotView::RobotView(RoboField *roboField)
 	tmpEditBtn = new QToolButton(this);
 	tmpEditBtn->hide();
 	tmpEditBtn->setCheckable(true);
-	tmpEditBtn->setIcon(QIcon(RobotModule::self->myResourcesDir()
-		.absoluteFilePath("btn_temperature.png")));
+	tmpEditBtn->setIcon(Widgets::IconProvider::iconFromPath(
+		RobotModule::self->myResourcesDir().absoluteFilePath("btn_temperature.png")));
 	tmpEditBtn->move(textEditBtn->height() * 2 + 2, 0);
 
 	connect(textEditBtn, SIGNAL(toggled(bool)), this, SLOT(changeEditMode(bool)));
@@ -128,7 +130,7 @@ void RobotView::mouseMoveEvent(QMouseEvent *event)
 
 void RobotView::wheelEvent(QWheelEvent *event)
 {
-	float numDegrees = event->delta() / 8;
+	float numDegrees = event->angleDelta().y() / 8;
 	qDebug() << "wheel: " << numDegrees;
 	qDebug() << "Scale: " << c_scale;
 

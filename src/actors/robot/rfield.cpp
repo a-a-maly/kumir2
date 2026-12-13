@@ -55,8 +55,8 @@ FieldItm::FieldItm(QGraphicsItem *par, QGraphicsScene *scene)
 	font.setStyleHint(QFont::SansSerif);
 	radiation = 0;
 	temperature = 0;
-	font.setWeight(2);
-	TextColor = QColor(sett->value("Robot/TextColor", "#FFFFFF").toString());
+	font.setWeight(QFont::Weight(2));
+	TextColor = QColor(sett->value("TextColor", "#FFFFFF").toString());
 	upCharFld = NULL;
 	downCharFld = NULL;
 
@@ -896,6 +896,19 @@ void RoboField::reloadSettings()
 	GridWidth = sett->value("StW", "1").toInt();
 	WallWidth = sett->value("WallW", "5").toInt();
 
+	// Old configurations may contain zero widths. A zero pen is drawn as a
+	// one pixel cosmetic line, which makes the field borders and walls look
+	// broken, so fall back to the bundled defaults instead.
+	if (BortWidth <= 0) {
+		BortWidth = 6;
+	}
+	if (GridWidth <= 0) {
+		GridWidth = 1;
+	}
+	if (WallWidth <= 0) {
+		WallWidth = 5;
+	}
+
 	BortLine = QPen(WallColor, BortWidth);
 	WallLine = QPen(WallColor, WallWidth);
 	ShowLine = QPen(QColor(0, 255, 0, 125), WallWidth);
@@ -1399,7 +1412,7 @@ void RoboField::redrawEditFields()
 
 			if (mode == TEXT_MODE)
 				row->at(j)->showCharFld(upLeftCorner(i, j).x(),
-					upLeftCorner(i, j).y(), FIELD_SIZE_SMALL);
+					upLeftCorner(i, j).y(), fieldSize);
 			else {
 				row->at(j)->hideCharFld();
 			}
@@ -1415,7 +1428,7 @@ void RoboField::redrawRTFields()
 
 			if (mode == RAD_MODE || mode == TEMP_MODE)
 				row->at(j)->showRTItm(upLeftCorner(i, j).x(),
-					upLeftCorner(i, j).y(), FIELD_SIZE_SMALL, mode);
+					upLeftCorner(i, j).y(), fieldSize, mode);
 			else {
 				row->at(j)->hideRTItm();
 			}
@@ -1679,8 +1692,9 @@ void RoboField::setRoboPos(int roboX, int roboY)
 
 void RoboField::roboMoved(QPointF pos)
 {
-	int roboRow = pos.y() / FIELD_SIZE_SMALL;
-	int roboCol = pos.x() / FIELD_SIZE_SMALL;
+	const QPoint origin = upLeftCorner(0, 0);
+	int roboRow = int((pos.y() - origin.y()) / fieldSize);
+	int roboCol = int((pos.x() - origin.x()) / fieldSize);
 	if (roboRow >= rows()) {
 		roboRow = rows() - 1;
 	}
@@ -1705,7 +1719,6 @@ void RoboField::drawNet()
 
 	destroyNet();
 
-	int ddx = 2 + FIELD_SIZE_SMALL / 2;
 	QColor gridColor, bgColor;
 
 	if (mode == NORMAL_MODE) {
@@ -1719,25 +1732,24 @@ void RoboField::drawNet()
 	this->setBackgroundBrush(QBrush(bgColor));
 	QPen gridLine = QPen(gridColor, GridWidth);
 
-	for (int i = -1; i < columns(); i++) { // Vertical lines
-		setka.append(this->addLine(
-			i * FIELD_SIZE_SMALL + ddx + FIELD_SIZE_SMALL / 2 + 2,
-			-FIELD_SIZE_SMALL,
-			i * FIELD_SIZE_SMALL + ddx + 2 + FIELD_SIZE_SMALL / 2,
-			(rows() + 1) * FIELD_SIZE_SMALL,
-			gridLine
-		));
+	// Keep the grid aligned with the cells. The field may be rendered with a
+	// custom cell size and border width, so derive all coordinates from the
+	// same origin that the cell items use instead of fixed constants.
+	const QPoint origin = upLeftCorner(0, 0);
+	const qreal left = origin.x();
+	const qreal top = origin.y();
+	const qreal right = left + columns() * fieldSize;
+	const qreal bottom = top + rows() * fieldSize;
+
+	for (int i = 0; i <= columns(); i++) { // Vertical lines
+		const qreal x = left + i * fieldSize;
+		setka.append(this->addLine(x, top, x, bottom, gridLine));
 		setka.last()->setZValue(0.5);
 	}
 
-	for (int i = -1; i < rows(); i++) { // Horizontal lines
-		setka.append(this->addLine(
-			-FIELD_SIZE_SMALL,
-			i * FIELD_SIZE_SMALL + ddx - 1 + FIELD_SIZE_SMALL / 2,
-			(columns() + 1)* FIELD_SIZE_SMALL + 5,
-			i * FIELD_SIZE_SMALL + ddx - 1 + FIELD_SIZE_SMALL / 2,
-			gridLine
-		));
+	for (int i = 0; i <= rows(); i++) { // Horizontal lines
+		const qreal y = top + i * fieldSize;
+		setka.append(this->addLine(left, y, right, y, gridLine));
 		setka.last()->setZValue(0.5);
 	}
 }
@@ -1748,7 +1760,7 @@ qreal RoboField::m_height() const
 }
 qreal RoboField::m_width() const
 {
-	return FIELD_SIZE_SMALL *  rows();
+	return FIELD_SIZE_SMALL *  columns();
 }
 /**
  * Загрузка обстановки из файла, отображение не производится.
